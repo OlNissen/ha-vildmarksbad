@@ -1,383 +1,461 @@
 # Visning til Home Assistant: opret et dashboard, vælg "Rå konfigurationseditor" og indsæt.
 # Prognosegrafen kræver apexcharts-card; resten er indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
 views:
-  - title: Advanced Hot Tub
-    path: vildmarksbad
-    icon: mdi:hot-tub
+- title: Familie
+  path: familie
+  icon: mdi:hot-tub
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
     cards:
-      # Kræver ApexCharts-kortet (apexcharts-card) fra Marketplace/HACS.
-      - type: custom:apexcharts-card
-        header:
-          show: true
-          title: Prognose for temperatur og drift
-          show_states: false
-        all_series_config:
-          show:
-            legend_value: false
-        graph_span: 60h
-        span:
-          start: hour
-          offset: -12h
-        now:
-          show: true
-          label: Nu
-        apex_config:
-          chart:
-            height: 320px
-          legend:
-            show: true
-        yaxis:
-          - id: temp
-            decimals: 0
-          - id: drift
-            min: 0
-            max: 4
-            show: false
-          - id: pris
-            opposite: true
-            min: 0
-            decimals: 1
-        series:
-          - entity: sensor.vildmarksbad_temperatur
-            name: Målt temperatur
-            yaxis_id: temp
-            type: line
-            stroke_width: 3
-            color: "#2196f3"
-            extend_to: now
-            group_by:
-              duration: 15min
-              func: last
-          - entity: sensor.badeplan_next_heat
-            name: Ventet temperatur
-            yaxis_id: temp
-            type: line
-            stroke_width: 2
-            color: "#90caf9"
-            extend_to: false
-            data_generator: |
-              const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
-              const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
-              return [[Date.now(), nu], ...punkter];
-          - entity: sensor.badeplan_next_heat
-            name: Planlagt varme
-            yaxis_id: drift
-            type: area
-            curve: stepline
-            color: "#ff7043"
-            extend_to: false
-            data_generator: |
-              const ud = [[Date.now(), 0]];
-              for (const p of entity.attributes.plan || []) {
-                const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
-                ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
-              }
-              ud.push([Date.now() + 48 * 3600000, 0]);
-              return ud.sort((a, b) => a[0] - b[0]);
-          - entity: sensor.badeplan_next_heat
-            name: Planlagt pumpe
-            yaxis_id: drift
-            type: area
-            curve: stepline
-            color: "#66bb6a"
-            opacity: 0.25
-            extend_to: false
-            data_generator: |
-              // Pumpen kører under varme, 5 min efter, og ved målekørslerne.
-              const slut = Date.now() + 48 * 3600000;
-              const perioder = (entity.attributes.plan || []).map(p =>
-                [new Date(p.start).getTime(), new Date(p.slut).getTime() + 300000]);
-              for (const p of hass.states['sensor.badeplan_filter_today']?.attributes.filter || [])
-                perioder.push([new Date(p.start).getTime(), new Date(p.slut).getTime()]);
-              const timer = Number(hass.states['number.badeplan_circulation_hours'].state);
-              const laengde = Number(hass.states['number.badeplan_circulation_minutes'].state) * 60000;
-              if (timer > 0) {
-                const dag = new Date(); dag.setHours(0, 0, 0, 0);
-                for (let d = 0; d < 3; d++) {
-                  for (let h = 0; h < 24; h += timer) {
-                    const fra = new Date(dag.getTime()); fra.setDate(fra.getDate() + d); fra.setHours(h);
-                    perioder.push([fra.getTime(), fra.getTime() + laengde]);
-                  }
-                }
-              }
-              const samlet = [];
-              for (const [a, b] of perioder.sort((x, y) => x[0] - y[0])) {
-                if (b <= Date.now() || a >= slut) continue;
-                const fra = Math.max(a, Date.now()), sidste = samlet[samlet.length - 1];
-                if (sidste && fra <= sidste[1]) sidste[1] = Math.max(sidste[1], b);
-                else samlet.push([fra, b]);
-              }
-              const ud = [[Date.now(), 0]];
-              for (const [a, b] of samlet) ud.push([a, 0], [a, 1], [b, 1], [b, 0]);
-              ud.push([slut, 0]);
-              return ud;
-          - entity: switch.vildmarksbad_varme
-            name: Varme har kørt
-            yaxis_id: drift
-            type: area
-            curve: stepline
-            color: "#bf360c"
-            extend_to: now
-            transform: "return x === 'on' ? 1 : 0;"
-          - entity: sensor.elpris
-            name: Elpris
-            yaxis_id: pris
-            type: line
-            curve: stepline
-            stroke_width: 1
-            color: "#ffca28"
-            extend_to: false
-            data_generator: |
-              return [...(entity.attributes.raw_today || []), ...(entity.attributes.raw_tomorrow || [])]
-                .map(p => [new Date(p.hour).getTime(), p.price]);
+    - type: gauge
+      entity: sensor.vildmarksbad_temperatur
+      name: Vandet er
+      min: 10
+      max: 42
+      needle: true
+      grid_options:
+        columns: full
+        rows: 4
+      segments:
+      - from: 10
+        color: '#2196f3'
+      - from: 36
+        color: '#ffb300'
+      - from: 39
+        color: '#43a047'
+    - type: markdown
+      content: |-
+        {% set t = states('sensor.vildmarksbad_temperatur') | float(0) %}
+        {% set maal = states('number.badeplan_target') | float(40) %}
+        {% set dage = ['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'] %}
+        {% if is_state('binary_sensor.badeplan_fault', 'on') %}
+        ## ⚠️ Badet har en fejl
+        Se fanen Indstillinger.
+        {% elif is_state('switch.badeplan_empty', 'on') %}
+        ## Badet er tømt
+        {% elif is_state('switch.badeplan_bathing', 'on') %}
+        ## 🛁 God fornøjelse
+        Husk låget, når I går op.
+        {% elif t >= maal - 1.5 %}
+        ## ✅ Badet er klar
+        Tryk **Jeg går i bad nu**.
+        {% else %}
+        ## ⏳ Ikke varmt endnu
+        {% set r = states('sensor.badeplan_ready_time') %}
+        {% if r not in ['unknown', 'unavailable'] %}
+        Kan tidligst være varmt {{ dage[as_timestamp(r) | timestamp_custom('%w') | int - 1] }} kl. **{{ as_timestamp(r) | timestamp_custom('%H:%M') }}**.
+        {% endif %}
+        Vælg herunder, hvornår I vil bade.
+        {% endif %}
+        {% set n = states('sensor.badeplan_next_bath') %}
+        {% if n not in ['unknown', 'unavailable'] %}
 
-      - type: custom:apexcharts-card
-        header:
-          show: true
-          title: Ugens plan
-          show_states: false
-        all_series_config:
-          show:
-            legend_value: false
-        graph_span: 7d
-        span:
-          start: hour
-        apex_config:
-          chart:
-            height: 300px
-        yaxis:
-          - id: temp
-            decimals: 0
-          - id: drift
-            min: 0
-            max: 4
-            show: false
-          - id: pris
-            opposite: true
-            min: 0
-            decimals: 1
-        series:
-          - entity: sensor.badeplan_next_heat
-            name: Ventet temperatur
-            yaxis_id: temp
-            type: line
-            stroke_width: 2
-            color: "#90caf9"
-            extend_to: false
-            data_generator: |
-              const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
-              const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
-              return [[Date.now(), nu], ...punkter];
-          - entity: sensor.badeplan_next_heat
-            name: Planlagt varme
-            yaxis_id: drift
-            type: area
-            curve: stepline
-            color: "#ff7043"
-            extend_to: false
-            data_generator: |
-              const ud = [[Date.now(), 0]];
-              for (const p of entity.attributes.plan || []) {
-                const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
-                ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
-              }
-              ud.push([Date.now() + 7 * 86400000, 0]);
-              return ud.sort((a, b) => a[0] - b[0]);
-          - entity: sensor.elpris
-            name: Elpris (kendt og prognose)
-            yaxis_id: pris
-            type: line
-            curve: stepline
-            stroke_width: 1
-            color: "#ffca28"
-            extend_to: false
-            data_generator: |
-              const a = entity.attributes;
-              return [...(a.raw_today || []), ...(a.raw_tomorrow || []), ...(a.forecast || [])]
-                .map(p => [new Date(p.hour).getTime(), p.price]);
+        Næste planlagte bad: **{{ dage[as_timestamp(n) | timestamp_custom('%w') | int - 1] }} kl. {{ as_timestamp(n) | timestamp_custom('%H:%M') }}**
+        {% endif %}
+      grid_options:
+        columns: full
+  - type: grid
+    cards:
+    - type: tile
+      entity: switch.badeplan_bathing
+      name: Jeg går i bad nu
+      icon: mdi:hot-tub
+      color: orange
+      vertical: true
+      tap_action:
+        action: toggle
+      icon_tap_action:
+        action: toggle
+      grid_options:
+        columns: full
+        rows: 3
+    - type: tile
+      entity: datetime.badeplan_extra
+      name: Vi vil bade – vælg dag og tid
+      icon: mdi:calendar-clock
+      tap_action:
+        action: more-info
+      icon_tap_action:
+        action: more-info
+      grid_options:
+        columns: full
+    - type: tile
+      entity: sensor.badeplan_cost_week
+      name: Strøm til badet i denne uge
+      icon: mdi:cash
+      grid_options:
+        columns: full
+- title: Indstillinger
+  path: indstillinger
+  icon: mdi:cog
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: entities
+      title: Styring
+      show_header_toggle: false
+      entities:
+      - entity: select.badeplan_mode
+        name: Tilstand
+      - entity: switch.badeplan_trial
+        name: Prøvekørsel (styrer intet)
+      - entity: switch.badeplan_empty
+        name: Badet er tømt
+      - entity: sensor.badeplan_status
+        name: Status lige nu
+      - entity: binary_sensor.badeplan_fault
+        name: Fejl
+      - entity: button.badeplan_reset_fault
+        name: Nulstil fejl
+    - type: entities
+      title: Temperatur og pris
+      show_header_toggle: false
+      entities:
+      - entity: number.badeplan_target
+        name: Badetemp.
+      - entity: number.badeplan_smart_min
+        name: 'Smart: bund'
+      - entity: number.badeplan_min_temp
+        name: Aldrig under
+      - entity: number.badeplan_max_price
+        name: 'Eco: pris'
+      - entity: number.badeplan_duration
+        name: Badets længde
+  - type: grid
+    cards:
+    - type: entities
+      title: Faste badedage
+      show_header_toggle: false
+      entities:
+      - entity: switch.badeplan_day_mandag
+        name: 'Mandag: bad'
+      - entity: time.badeplan_time_mandag
+        name: 'Mandag: klokken'
+      - entity: switch.badeplan_day_tirsdag
+        name: 'Tirsdag: bad'
+      - entity: time.badeplan_time_tirsdag
+        name: 'Tirsdag: klokken'
+      - entity: switch.badeplan_day_onsdag
+        name: 'Onsdag: bad'
+      - entity: time.badeplan_time_onsdag
+        name: 'Onsdag: klokken'
+      - entity: switch.badeplan_day_torsdag
+        name: 'Torsdag: bad'
+      - entity: time.badeplan_time_torsdag
+        name: 'Torsdag: klokken'
+      - entity: switch.badeplan_day_fredag
+        name: 'Fredag: bad'
+      - entity: time.badeplan_time_fredag
+        name: 'Fredag: klokken'
+      - entity: switch.badeplan_day_loerdag
+        name: 'Lørdag: bad'
+      - entity: time.badeplan_time_loerdag
+        name: 'Lørdag: klokken'
+      - entity: switch.badeplan_day_soendag
+        name: 'Søndag: bad'
+      - entity: time.badeplan_time_soendag
+        name: 'Søndag: klokken'
+    - type: entities
+      title: Et ekstra bad
+      show_header_toggle: false
+      entities:
+      - entity: datetime.badeplan_extra
+        name: Dag og tid
+  - type: grid
+    cards:
+    - type: entities
+      title: Pumpe og filter
+      show_header_toggle: false
+      entities:
+      - entity: number.badeplan_filter_day
+        name: Mindste filtertid pr. dag
+      - entity: number.badeplan_filter_week
+        name: Mindste filtertid pr. uge
+      - entity: number.badeplan_circulation_hours
+        name: Cirkulation hver
+      - entity: number.badeplan_circulation_minutes
+        name: Cirkulationens længde
+      - entity: sensor.badeplan_filter_today
+        name: Pumpetid i dag
+      - entity: sensor.badeplan_filter_week_done
+        name: Pumpetid i ugen
+- title: Detaljer
+  path: vildmarksbad
+  icon: mdi:chart-line
+  cards:
+  - type: custom:apexcharts-card
+    header:
+      show: true
+      title: Prognose for temperatur og drift
+      show_states: false
+    all_series_config:
+      show:
+        legend_value: false
+    graph_span: 60h
+    span:
+      start: hour
+      offset: -12h
+    now:
+      show: true
+      label: Nu
+    apex_config:
+      chart:
+        height: 320px
+      legend:
+        show: true
+    yaxis:
+    - id: temp
+      decimals: 0
+    - id: drift
+      min: 0
+      max: 4
+      show: false
+    - id: pris
+      opposite: true
+      min: 0
+      decimals: 1
+    series:
+    - entity: sensor.vildmarksbad_temperatur
+      name: Målt temperatur
+      yaxis_id: temp
+      type: line
+      stroke_width: 3
+      color: '#2196f3'
+      extend_to: now
+      group_by:
+        duration: 15min
+        func: last
+    - entity: sensor.badeplan_next_heat
+      name: Ventet temperatur
+      yaxis_id: temp
+      type: line
+      stroke_width: 2
+      color: '#90caf9'
+      extend_to: false
+      data_generator: |
+        const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
+        const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
+        return [[Date.now(), nu], ...punkter];
+    - entity: sensor.badeplan_next_heat
+      name: Planlagt varme
+      yaxis_id: drift
+      type: area
+      curve: stepline
+      color: '#ff7043'
+      extend_to: false
+      data_generator: |
+        const ud = [[Date.now(), 0]];
+        for (const p of entity.attributes.plan || []) {
+          const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+          ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
+        }
+        ud.push([Date.now() + 48 * 3600000, 0]);
+        return ud.sort((a, b) => a[0] - b[0]);
+    - entity: sensor.badeplan_next_heat
+      name: Planlagt pumpe
+      yaxis_id: drift
+      type: area
+      curve: stepline
+      color: '#66bb6a'
+      opacity: 0.25
+      extend_to: false
+      data_generator: |
+        // Pumpen kører under varme, 5 min efter, og ved målekørslerne.
+        const slut = Date.now() + 48 * 3600000;
+        const perioder = (entity.attributes.plan || []).map(p =>
+          [new Date(p.start).getTime(), new Date(p.slut).getTime() + 300000]);
+        for (const p of hass.states['sensor.badeplan_filter_today']?.attributes.filter || [])
+          perioder.push([new Date(p.start).getTime(), new Date(p.slut).getTime()]);
+        const timer = Number(hass.states['number.badeplan_circulation_hours'].state);
+        const laengde = Number(hass.states['number.badeplan_circulation_minutes'].state) * 60000;
+        if (timer > 0) {
+          const dag = new Date(); dag.setHours(0, 0, 0, 0);
+          for (let d = 0; d < 3; d++) {
+            for (let h = 0; h < 24; h += timer) {
+              const fra = new Date(dag.getTime()); fra.setDate(fra.getDate() + d); fra.setHours(h);
+              perioder.push([fra.getTime(), fra.getTime() + laengde]);
+            }
+          }
+        }
+        const samlet = [];
+        for (const [a, b] of perioder.sort((x, y) => x[0] - y[0])) {
+          if (b <= Date.now() || a >= slut) continue;
+          const fra = Math.max(a, Date.now()), sidste = samlet[samlet.length - 1];
+          if (sidste && fra <= sidste[1]) sidste[1] = Math.max(sidste[1], b);
+          else samlet.push([fra, b]);
+        }
+        const ud = [[Date.now(), 0]];
+        for (const [a, b] of samlet) ud.push([a, 0], [a, 1], [b, 1], [b, 0]);
+        ud.push([slut, 0]);
+        return ud;
+    - entity: switch.vildmarksbad_varme
+      name: Varme har kørt
+      yaxis_id: drift
+      type: area
+      curve: stepline
+      color: '#bf360c'
+      extend_to: now
+      transform: 'return x === ''on'' ? 1 : 0;'
+    - entity: sensor.elpris
+      name: Elpris
+      yaxis_id: pris
+      type: line
+      curve: stepline
+      stroke_width: 1
+      color: '#ffca28'
+      extend_to: false
+      data_generator: |
+        return [...(entity.attributes.raw_today || []), ...(entity.attributes.raw_tomorrow || [])]
+          .map(p => [new Date(p.hour).getTime(), p.price]);
+  - type: custom:apexcharts-card
+    header:
+      show: true
+      title: Ugens plan
+      show_states: false
+    all_series_config:
+      show:
+        legend_value: false
+    graph_span: 7d
+    span:
+      start: hour
+    apex_config:
+      chart:
+        height: 300px
+    yaxis:
+    - id: temp
+      decimals: 0
+    - id: drift
+      min: 0
+      max: 4
+      show: false
+    - id: pris
+      opposite: true
+      min: 0
+      decimals: 1
+    series:
+    - entity: sensor.badeplan_next_heat
+      name: Ventet temperatur
+      yaxis_id: temp
+      type: line
+      stroke_width: 2
+      color: '#90caf9'
+      extend_to: false
+      data_generator: |
+        const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
+        const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
+        return [[Date.now(), nu], ...punkter];
+    - entity: sensor.badeplan_next_heat
+      name: Planlagt varme
+      yaxis_id: drift
+      type: area
+      curve: stepline
+      color: '#ff7043'
+      extend_to: false
+      data_generator: |
+        const ud = [[Date.now(), 0]];
+        for (const p of entity.attributes.plan || []) {
+          const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+          ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
+        }
+        ud.push([Date.now() + 7 * 86400000, 0]);
+        return ud.sort((a, b) => a[0] - b[0]);
+    - entity: sensor.elpris
+      name: Elpris (kendt og prognose)
+      yaxis_id: pris
+      type: line
+      curve: stepline
+      stroke_width: 1
+      color: '#ffca28'
+      extend_to: false
+      data_generator: |
+        const a = entity.attributes;
+        return [...(a.raw_today || []), ...(a.raw_tomorrow || []), ...(a.forecast || [])]
+          .map(p => [new Date(p.hour).getTime(), p.price]);
+  - type: entities
+    show_header_toggle: false
+    title: Forbrug og pris
+    entities:
+    - entity: sensor.badeplan_energy_today
+    - entity: sensor.badeplan_cost_today
+    - entity: sensor.badeplan_energy_week
+    - entity: sensor.badeplan_cost_week
+    - entity: sensor.badeplan_energy_month
+    - entity: sensor.badeplan_cost_month
+    - entity: sensor.badeplan_forecast_cost
+  - type: custom:apexcharts-card
+    header:
+      show: true
+      title: Pris pr. dag
+      show_states: false
+    all_series_config:
+      type: column
+      show:
+        legend_value: false
+    graph_span: 21d
+    span:
+      start: day
+      offset: -14d
+    stacked: true
+    yaxis:
+    - decimals: 0
+      min: 0
+    series:
+    - entity: sensor.badeplan_cost_today
+      name: Brugt (kr.)
+      color: '#2196f3'
+      data_generator: |
+        return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
+    - entity: sensor.badeplan_forecast_cost
+      name: Ventet (kr.)
+      color: '#ffb74d'
+      data_generator: |
+        return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
+  - type: markdown
+    title: Prisprognose
+    content: |-
+      {% set dage = state_attr('sensor.badeplan_forecast_cost', 'dage') %}
+      {% if dage %}
+      | Dag | kWh | kr. |
+      | --- | ---: | ---: |
+      {% for d in dage -%}
+      | {{ 'Resten af i dag' if loop.first else as_timestamp(d.dato) | timestamp_custom('%d/%m') }} | {{ '%.1f' | format(d.kwh) }} | {{ '%.0f' | format(d.kr) }}{{ ' *' if d.skoen else '' }} |
+      {% endfor %}
 
-      - type: entities
-        show_header_toggle: false
-        title: Badet
-        entities:
-          - entity: switch.badeplan_bathing
-          - entity: number.badeplan_duration
-          - entity: select.badeplan_mode
-          - entity: sensor.badeplan_status
-          - entity: sensor.vildmarksbad_temperatur
-            name: Vandtemperatur
-          - entity: number.badeplan_target
-          - entity: switch.badeplan_trial
-          - entity: switch.badeplan_empty
-
-      - type: entities
-        show_header_toggle: false
-        title: Pumpe og filter
-        entities:
-          - entity: number.badeplan_filter_day
-          - entity: number.badeplan_filter_week
-          - entity: sensor.badeplan_filter_today
-          - entity: sensor.badeplan_filter_week_done
-          - entity: number.badeplan_circulation_hours
-          - entity: number.badeplan_circulation_minutes
-
-      - type: entities
-        show_header_toggle: false
-        title: Forbrug og pris
-        entities:
-          - entity: sensor.badeplan_energy_today
-          - entity: sensor.badeplan_cost_today
-          - entity: sensor.badeplan_energy_week
-          - entity: sensor.badeplan_cost_week
-          - entity: sensor.badeplan_energy_month
-          - entity: sensor.badeplan_cost_month
-          - entity: sensor.badeplan_forecast_cost
-
-      # Målt pris pr. dag bagud og ventet pris frem.
-      - type: custom:apexcharts-card
-        header:
-          show: true
-          title: Pris pr. dag
-          show_states: false
-        all_series_config:
-          type: column
-          show:
-            legend_value: false
-        graph_span: 21d
-        span:
-          start: day
-          offset: -14d
-        stacked: true
-        yaxis:
-          - decimals: 0
-            min: 0
-        series:
-          - entity: sensor.badeplan_cost_today
-            name: Brugt (kr.)
-            color: "#2196f3"
-            data_generator: |
-              return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
-          - entity: sensor.badeplan_forecast_cost
-            name: Ventet (kr.)
-            color: "#ffb74d"
-            data_generator: |
-              return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
-
-      - type: markdown
-        title: Prisprognose
-        content: |-
-          {% set dage = state_attr('sensor.badeplan_forecast_cost', 'dage') %}
-          {% if dage %}
-          | Dag | kWh | kr. |
-          | --- | ---: | ---: |
-          {% for d in dage -%}
-          | {{ 'Resten af i dag' if loop.first else as_timestamp(d.dato) | timestamp_custom('%d/%m') }} | {{ '%.1f' | format(d.kwh) }} | {{ '%.0f' | format(d.kr) }}{{ ' *' if d.skoen else '' }} |
-          {% endfor %}
-
-          \* bygger på prisprognose
-          {% else %}
-          Ingen prognose lige nu.
-          {% endif %}
-
-      - type: entities
-        show_header_toggle: false
-        title: Klar nu?
-        entities:
-          - entity: sensor.badeplan_ready_time
-          - entity: sensor.badeplan_ready_cost
-
-      - type: conditional
-        conditions:
-          - condition: state
-            entity: select.badeplan_mode
-            state: smart
-        card:
-          type: entities
-          show_header_toggle: false
-          title: Smart
-          entities:
-            - entity: number.badeplan_smart_min
-            - entity: sensor.badeplan_next_heat
-            - entity: sensor.badeplan_plan_cost
-
-      - type: conditional
-        conditions:
-          - condition: state
-            entity: select.badeplan_mode
-            state: eco
-        card:
-          type: entities
-          show_header_toggle: false
-          title: Eco
-          entities:
-            - entity: number.badeplan_max_price
-            - entity: sensor.badeplan_next_heat
-
-      - type: conditional
-        conditions:
-          - condition: state
-            entity: select.badeplan_mode
-            state: planlaeg
-        card:
-          type: vertical-stack
-          cards:
-            - type: entities
-              show_header_toggle: false
-              title: Næste bad
-              entities:
-                - entity: sensor.badeplan_next_bath
-                - entity: sensor.badeplan_expected_temp
-                - entity: datetime.badeplan_extra
-                - entity: number.badeplan_duration
-                - entity: number.badeplan_min_temp
-            - type: entities
-              show_header_toggle: false
-              title: Ugeplan
-              entities:
-                - entity: switch.badeplan_day_mandag
-                - entity: time.badeplan_time_mandag
-                - entity: switch.badeplan_day_tirsdag
-                - entity: time.badeplan_time_tirsdag
-                - entity: switch.badeplan_day_onsdag
-                - entity: time.badeplan_time_onsdag
-                - entity: switch.badeplan_day_torsdag
-                - entity: time.badeplan_time_torsdag
-                - entity: switch.badeplan_day_fredag
-                - entity: time.badeplan_time_fredag
-                - entity: switch.badeplan_day_loerdag
-                - entity: time.badeplan_time_loerdag
-                - entity: switch.badeplan_day_soendag
-                - entity: time.badeplan_time_soendag
-
-      - type: markdown
-        title: Planlagte varmeperioder
-        content: |-
-          {% set plan = state_attr('sensor.badeplan_next_heat', 'plan') %}
-          {% if plan %}
-          | Fra | Til | kr./kWh |
-          | --- | --- | --- |
-          {% for p in plan[:12] -%}
-          | {{ as_timestamp(p.start) | timestamp_custom('%d/%m %H:%M') }} | {{ as_timestamp(p.slut) | timestamp_custom('%d/%m %H:%M') }} | {{ '%.2f' | format(p.pris) }} |
-          {% endfor %}
-          {% else %}
-          Ingen opvarmning planlagt.
-          {% endif %}
-
-      - type: history-graph
-        title: Temperatur, varme og pris
-        hours_to_show: 48
-        entities:
-          - entity: sensor.vildmarksbad_temperatur
-          - entity: binary_sensor.badeplan_heat_planned
-          - entity: sensor.elpris
-
-      - type: entities
-        show_header_toggle: false
-        title: Planen og modellen
-        entities:
-          - entity: sensor.badeplan_plan_energy
-          - entity: sensor.badeplan_plan_cost
-          - entity: sensor.badeplan_heat_rate
-          - entity: sensor.badeplan_heat_loss
-          - entity: binary_sensor.badeplan_fault
-          - entity: button.badeplan_reset_fault
+      \* bygger på prisprognose
+      {% else %}
+      Ingen prognose lige nu.
+      {% endif %}
+  - type: markdown
+    title: Planlagte varmeperioder
+    content: |-
+      {% set plan = state_attr('sensor.badeplan_next_heat', 'plan') %}
+      {% if plan %}
+      | Fra | Til | kr./kWh |
+      | --- | --- | --- |
+      {% for p in plan[:12] -%}
+      | {{ as_timestamp(p.start) | timestamp_custom('%d/%m %H:%M') }} | {{ as_timestamp(p.slut) | timestamp_custom('%d/%m %H:%M') }} | {{ '%.2f' | format(p.pris) }} |
+      {% endfor %}
+      {% else %}
+      Ingen opvarmning planlagt.
+      {% endif %}
+  - type: history-graph
+    title: Temperatur, varme og pris
+    hours_to_show: 48
+    entities:
+    - entity: sensor.vildmarksbad_temperatur
+    - entity: binary_sensor.badeplan_heat_planned
+    - entity: sensor.elpris
+  - type: entities
+    show_header_toggle: false
+    title: Planen og modellen
+    entities:
+    - entity: sensor.badeplan_plan_energy
+    - entity: sensor.badeplan_plan_cost
+    - entity: sensor.badeplan_heat_rate
+    - entity: sensor.badeplan_heat_loss
+    - entity: binary_sensor.badeplan_fault
+    - entity: button.badeplan_reset_fault

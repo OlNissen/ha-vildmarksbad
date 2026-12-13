@@ -74,6 +74,10 @@ badets længde, eller tidligere når temperaturen tyder på, at låget er lagt p
 et fald på 0,5 °C og derefter en stigning på 0,5 °C). Det er et skøn: en lågføler findes ikke. Imens
 læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
 
+## Dashboard
+
+`dashboard/badeplan.yaml` har tre faner: **Familie** (enkel), **Indstillinger** (alt) og **Detaljer** (grafer).
+
 ## Forbrug og pris
 
 Forbruget måles på varmelegemets og pumpens effektsensorer og ganges med elprisen i samme øjeblik.
