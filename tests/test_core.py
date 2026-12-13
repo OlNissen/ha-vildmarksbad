@@ -71,6 +71,12 @@ class PlannerTest(unittest.TestCase):
     def test_minimum_temperature_heats_now(self):
         self.assertTrue(run(3, [], min_temp=8).heat_now)
 
+    def test_week_horizon_is_fast_even_in_the_worst_case(self):
+        start = datetime.now()
+        result = run(8, [bath(24 * d + 8) for d in range(7)], min_temp=35, hours=168)
+        self.assertEqual(len(result.slots), 672)
+        self.assertLess((datetime.now() - start).total_seconds(), 15)
+
     def test_long_horizon_is_fast(self):
         start = datetime.now()
         run(12, [bath(24 * d + 8) for d in range(5)], min_temp=30, hours=120)

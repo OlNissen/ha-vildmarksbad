@@ -32,7 +32,7 @@ from .thermal import ThermalModel
 
 _LOGGER = logging.getLogger(__name__)
 
-HORIZON = timedelta(days=5)
+HORIZON = timedelta(days=7)
 HOLD_HORIZON = timedelta(days=1)  # Bade, Eco og Frostsikker
 REPLAN = timedelta(minutes=5)
 SETTLE = timedelta(minutes=5)  # pumpetid foer foeleren viser badets vand
@@ -154,7 +154,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         length = timedelta(hours=self.settings["duration"])
         today = dt_util.as_local(now).date()
         starts = []
-        for offset in range(-1, 7):
+        for offset in range(-1, 8):
             day = today + timedelta(days=offset)
             setting = self.settings["days"][str(day.weekday())]
             if setting["on"]:

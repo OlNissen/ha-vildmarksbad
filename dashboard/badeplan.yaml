@@ -129,6 +129,71 @@ views:
               return [...(entity.attributes.raw_today || []), ...(entity.attributes.raw_tomorrow || [])]
                 .map(p => [new Date(p.hour).getTime(), p.price]);
 
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Ugens plan (Planlæg tid)
+          show_states: false
+        all_series_config:
+          show:
+            legend_value: false
+        graph_span: 7d
+        span:
+          start: hour
+        apex_config:
+          chart:
+            height: 300px
+        yaxis:
+          - id: temp
+            decimals: 0
+          - id: drift
+            min: 0
+            max: 4
+            show: false
+          - id: pris
+            opposite: true
+            min: 0
+            decimals: 1
+        series:
+          - entity: sensor.badeplan_next_heat
+            name: Ventet temperatur
+            yaxis_id: temp
+            type: line
+            stroke_width: 2
+            color: "#90caf9"
+            extend_to: false
+            data_generator: |
+              const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
+              const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
+              return [[Date.now(), nu], ...punkter];
+          - entity: sensor.badeplan_next_heat
+            name: Planlagt varme
+            yaxis_id: drift
+            type: area
+            curve: stepline
+            color: "#ff7043"
+            extend_to: false
+            data_generator: |
+              const ud = [[Date.now(), 0]];
+              for (const p of entity.attributes.plan || []) {
+                const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+                ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
+              }
+              ud.push([Date.now() + 7 * 86400000, 0]);
+              return ud.sort((a, b) => a[0] - b[0]);
+          - entity: sensor.elpris
+            name: Elpris (kendt og prognose)
+            yaxis_id: pris
+            type: line
+            curve: stepline
+            stroke_width: 1
+            color: "#ffca28"
+            extend_to: false
+            data_generator: |
+              const a = entity.attributes;
+              return [...(a.raw_today || []), ...(a.raw_tomorrow || []), ...(a.forecast || [])]
+                .map(p => [new Date(p.hour).getTime(), p.price]);
+
       - type: entities
         show_header_toggle: false
         title: Badet
