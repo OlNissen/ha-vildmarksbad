@@ -6,6 +6,7 @@ views:
     icon: mdi:hot-tub
     cards:
       - type: entities
+        show_header_toggle: false
         title: Badet
         entities:
           - entity: select.badeplan_mode
@@ -17,6 +18,7 @@ views:
           - entity: switch.badeplan_empty
 
       - type: entities
+        show_header_toggle: false
         title: Klar nu?
         entities:
           - entity: sensor.badeplan_ready_time
@@ -29,6 +31,7 @@ views:
             state: eco
         card:
           type: entities
+          show_header_toggle: false
           title: Eco
           entities:
             - entity: number.badeplan_max_price
@@ -43,6 +46,7 @@ views:
           type: vertical-stack
           cards:
             - type: entities
+              show_header_toggle: false
               title: Næste bad
               entities:
                 - entity: sensor.badeplan_next_bath
@@ -51,6 +55,7 @@ views:
                 - entity: number.badeplan_duration
                 - entity: number.badeplan_min_temp
             - type: entities
+              show_header_toggle: false
               title: Ugeplan
               entities:
                 - entity: switch.badeplan_day_mandag
@@ -91,6 +96,7 @@ views:
           - entity: sensor.elpris
 
       - type: entities
+        show_header_toggle: false
         title: Planen og modellen
         entities:
           - entity: sensor.badeplan_plan_energy
