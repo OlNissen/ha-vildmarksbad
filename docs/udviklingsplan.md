@@ -17,7 +17,7 @@ Version 0.2.0 er skrevet og ligger i et lokalt git-repo.
 | Planlægger, priser, varmemodel, pumpesekvens, fire tilstande, Klar nu? | Skrevet og testet |
 | Home Assistant-delen | Kørt mod en efterligning, **aldrig i en rigtig Home Assistant** |
 | Dashboard med indbyggede kort | Skrevet, ikke set i Home Assistant |
-| Installation | Ikke på GitHub, ikke installeret |
+| Installation | På GitHub, ikke installeret |
 
 ## Tilstande
 
