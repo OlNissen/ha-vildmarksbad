@@ -87,6 +87,8 @@ views:
               const slut = Date.now() + 48 * 3600000;
               const perioder = (entity.attributes.plan || []).map(p =>
                 [new Date(p.start).getTime(), new Date(p.slut).getTime() + 300000]);
+              for (const p of hass.states['sensor.badeplan_filter_today']?.attributes.filter || [])
+                perioder.push([new Date(p.start).getTime(), new Date(p.slut).getTime()]);
               const timer = Number(hass.states['number.badeplan_circulation_hours'].state);
               const laengde = Number(hass.states['number.badeplan_circulation_minutes'].state) * 60000;
               if (timer > 0) {
@@ -205,6 +207,17 @@ views:
           - entity: number.badeplan_target
           - entity: switch.badeplan_trial
           - entity: switch.badeplan_empty
+
+      - type: entities
+        show_header_toggle: false
+        title: Pumpe og filter
+        entities:
+          - entity: number.badeplan_filter_day
+          - entity: number.badeplan_filter_week
+          - entity: sensor.badeplan_filter_today
+          - entity: sensor.badeplan_filter_week_done
+          - entity: number.badeplan_circulation_hours
+          - entity: number.badeplan_circulation_minutes
 
       - type: entities
         show_header_toggle: false

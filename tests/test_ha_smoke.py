@@ -324,6 +324,27 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertFalse(self.on("switch.heater"))
 
+    def test_filter_runs_pump_without_heat(self):
+        self.set("circulation_hours", 0)
+        self.set("trial", False)
+        self.set("filter_day", 1.0)
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.pump"))
+        self.assertFalse(self.on("switch.heater"))
+        self.tick()
+        self.assertGreater(self.co.data["runtime"][0], 0)
+
+    def test_unavailable_equipment_is_not_a_flow_fault(self):
+        self.set("mode", "bade")
+        self.hass.values["binary_sensor.flow"] = State("unavailable")
+        self.set("trial", False)
+        self.hass.values["binary_sensor.flow"] = State("unavailable")
+        self.assertEqual(self.tick(), "venter_paa_udstyr")
+        self.assertEqual(self.tick(120), "venter_paa_udstyr")
+        self.assertIsNone(self.co.data["fault"])
+        self.assertFalse(self.on("switch.heater"))
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

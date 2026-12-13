@@ -4,7 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from copy import deepcopy
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from math import exp
 
 from homeassistant.components import persistent_notification
@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 
 from . import const as c
 from .controller import Controller, Inputs
+from .filterplan import measuring_hours, plan_filter
 from .planner import (
     TOLERANCE,
     Plan,
@@ -62,6 +63,11 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._reliable: tuple[datetime, float] | None = None
         self._outdoor = 5.0
         self._releasing = False
+        self._runtime: dict[str, float] = {}  # timer med pumpe pr. lokal dato
+        self._last_tick: datetime | None = None
+        self._unsaved = 0.0
+        self._filter: list[tuple[datetime, datetime]] = []
+        self._filter_now = False
         self._stopped = False
         self._prices_missing = False
 
@@ -73,6 +79,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self.model.heat_rate = saved.get("heat_rate", self.model.heat_rate)
             self.model.loss = saved.get("loss", self.model.loss)
         self.controller.fault = saved.get("fault")
+        self._runtime = saved.get("runtime", {})
         watched = [
             self.conf[key]
             for key in (
@@ -100,6 +107,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "heat_rate": self.model.heat_rate,
                 "loss": self.model.loss,
                 "fault": self.controller.fault,
+                "runtime": self._runtime,
             }
         )
 
@@ -280,7 +288,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
             estimate < c.FROST_TEMP - TOLERANCE or (self._want_heat and estimate < c.FROST_TEMP)
         )
         want_heat = not empty and (frost or bool(self._plan and self._plan.heat_now))
-        want_pump = not empty and self._circulate(now)
+        running = pump_on
+        if running and self.conf.get(c.CONF_PUMP_POWER):
+            running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
+        await self._count_runtime(now, running)
+        if empty:
+            self._filter, self._filter_now = [], False
+        else:
+            self._plan_filter(now)
+        want_pump = not empty and (self._circulate(now) or self._filter_now)
         self._want_heat = want_heat
 
         trial = self.settings["trial"]
@@ -297,9 +313,86 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "temp": estimate,
             "sessions": sessions,
             "want_heat": want_heat,
+            "filter": self._filter,
+            "runtime": self.runtime(now),
             "fault": self.controller.fault,
             "prices_missing": self._prices_missing,
         }
+
+    async def _count_runtime(self, now: datetime, running: bool) -> None:
+        """Laegger tiden siden sidst til dagens pumpetid."""
+        previous, self._last_tick = self._last_tick, now
+        if previous is None or not running:
+            return
+        seconds = min((now - previous).total_seconds(), 120)  # huller taeller ikke
+        today = dt_util.as_local(now).date()
+        key = today.isoformat()
+        self._runtime[key] = self._runtime.get(key, 0.0) + seconds / 3600
+        oldest = (today - timedelta(days=8)).isoformat()
+        self._runtime = {k: v for k, v in self._runtime.items() if k >= oldest}
+        self._unsaved += seconds
+        if self._unsaved >= 300:
+            self._unsaved = 0.0
+            await self._save()
+
+    def runtime(self, now: datetime) -> tuple[float, float]:
+        """Pumpetimer i dag og i denne uge."""
+        today = dt_util.as_local(now).date()
+        monday = (today - timedelta(days=today.weekday())).isoformat()
+        week = sum(v for k, v in self._runtime.items() if k >= monday)
+        return self._runtime.get(today.isoformat(), 0.0), week
+
+    def _plan_filter(self, now: datetime) -> None:
+        """Ekstra pumpekoersel, saa dagens og ugens minimum naas."""
+        self._filter, self._filter_now = [], False
+        day_min, week_min = self.settings["filter_day"], self.settings["filter_week"]
+        if day_min <= 0 and week_min <= 0:
+            return
+        state = self.hass.states.get(self.conf[c.CONF_PRICE])
+        table = PriceTable(state.attributes if state else {})
+        slots = make_slots(now, HORIZON, table.at if table else lambda when: (0.0, True))
+        heating = [(b["start"], b["end"]) for b in self._plan.blocks()] if self._plan else []
+        busy = []
+        for slot in slots:
+            if any(start <= slot.start < end for start, end in heating):
+                busy.append(slot.hours)
+            else:
+                busy.append(
+                    measuring_hours(
+                        dt_util.as_local(slot.start),
+                        slot.hours,
+                        self.settings["circulation_hours"],
+                        self.settings["circulation_minutes"],
+                    )
+                )
+        chosen = plan_filter(
+            [s.price for s in slots],
+            [s.hours for s in slots],
+            [dt_util.as_local(s.start).date() for s in slots],
+            busy,
+            {date.fromisoformat(k): v for k, v in self._runtime.items()},
+            day_min,
+            week_min,
+        )
+        for slot, run in zip(slots, chosen):
+            if not run:
+                continue
+            if self._filter and self._filter[-1][1] == slot.start:
+                self._filter[-1] = (self._filter[-1][0], slot.end)
+            else:
+                self._filter.append((slot.start, slot.end))
+        self._filter_now = chosen[0]
+
+    def _equipment_ready(self) -> bool:
+        """Efter en genstart melder udstyret sig ikke paa en gang: vent i stedet for at fejle."""
+        keys = (c.CONF_PUMP, c.CONF_HEATER, c.CONF_PUMP_POWER, c.CONF_FLOW)
+        for key in keys:
+            if not self.conf.get(key):
+                continue
+            state = self.hass.states.get(self.conf[key])
+            if state is None or state.state in ("unavailable", "unknown"):
+                return False
+        return True
 
     def _circulate(self, now: datetime) -> bool:
         """Maalekoersel med jaevne mellemrum og frostsikring."""
@@ -326,6 +419,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if self.conf.get(c.CONF_FLOW):
             pump_ok = pump_ok and self._is_on(self.conf[c.CONF_FLOW])
         fault_before = self.controller.fault
+        ready = self._equipment_ready()
         second = None
         if self.conf.get(c.CONF_SECOND_TEMP):
             second = self._number(c.CONF_SECOND_TEMP)
@@ -334,7 +428,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         command = self.controller.update(
             Inputs(
                 now=now,
-                want_heat=want_heat and not releasing,
+                want_heat=want_heat and ready and not releasing,
                 want_pump=want_pump and not releasing,
                 temp=temp,
                 second_temp=second,
@@ -352,6 +446,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if command.pump != pump_on:
             await self._switch(self.conf[c.CONF_PUMP], command.pump)
         state = command.state
+        if want_heat and not ready and not releasing and not self.controller.fault:
+            state = "venter_paa_udstyr"
         if command.heater:
             if not self.conf.get(c.CONF_SHELLY_HOST):
                 if not heater_on:

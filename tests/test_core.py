@@ -22,6 +22,7 @@ Session, make_slots, plan = planner.Session, planner.make_slots, planner.plan
 earliest_ready, thermostat = planner.earliest_ready, planner.thermostat
 PriceTable = load("prices").PriceTable
 ThermalModel = load("thermal").ThermalModel
+filterplan = load("filterplan")
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 
@@ -112,6 +113,41 @@ class HoldTest(unittest.TestCase):
         self.assertGreater(cost, 0)
         self.assertEqual(earliest_ready(slots, 41.0, 2.0, 40.0, 1.46, 0.008, 1.7), (NOW, 0.0))
         self.assertIsNone(earliest_ready(slots, 10.0, 2.0, 40.0, 0.3, 0.02, 1.7))
+
+
+class FilterTest(unittest.TestCase):
+    def week(self, day_min, week_min, done=None, busy=0.0, start=datetime(2026, 12, 14)):
+        slots = [start + timedelta(minutes=15 * i) for i in range(7 * 96)]
+        prices = [1.0 if s.hour < 6 else 3.0 for s in slots]
+        chosen = filterplan.plan_filter(
+            prices, [0.25] * len(slots), [s.date() for s in slots], [busy] * len(slots),
+            done or {}, day_min, week_min,
+        )
+        per_day = {}
+        for slot, run in zip(slots, chosen):
+            if run:
+                self.assertEqual(slot.hour < 6 or day_min > 6, True)
+                per_day[slot.date()] = per_day.get(slot.date(), 0) + 0.25
+        return per_day
+
+    def test_daily_minimum_in_cheap_hours(self):
+        per_day = self.week(2.0, 0)
+        self.assertEqual(set(per_day.values()), {2.0})
+        self.assertEqual(len(per_day), 7)
+
+    def test_run_time_already_done_counts(self):
+        monday = datetime(2026, 12, 14).date()
+        self.assertEqual(self.week(2.0, 0, done={monday: 1.5})[monday], 0.5)
+
+    def test_week_minimum_tops_up(self):
+        self.assertEqual(sum(self.week(1.0, 20.0).values()), 20.0)
+
+    def test_nothing_extra_when_pump_runs_anyway(self):
+        self.assertEqual(self.week(2.0, 10.0, busy=0.25), {})
+
+    def test_measuring_runs_cover_part_of_a_quarter(self):
+        hours = filterplan.measuring_hours(datetime(2026, 12, 14, 4, 0), 0.25, 2, 10)
+        self.assertAlmostEqual(hours, 10 / 60)
 
 
 class PriceTest(unittest.TestCase):

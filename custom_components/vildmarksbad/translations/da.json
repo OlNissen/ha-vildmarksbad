@@ -66,7 +66,8 @@
           "ville_varme": "Prøvekørsel: ville varme",
           "ville_vente": "Prøvekørsel: ville vente",
           "toemt": "Badet er tømt",
-          "shelly_svarer_ikke": "Shelly svarer ikke"
+          "shelly_svarer_ikke": "Shelly svarer ikke",
+          "venter_paa_udstyr": "Venter på udstyret"
         }
       },
       "next_heat": {
@@ -95,6 +96,12 @@
       },
       "ready_cost": {
         "name": "Klar nu: pris"
+      },
+      "filter_today": {
+        "name": "Pumpetid i dag"
+      },
+      "filter_week_done": {
+        "name": "Pumpetid i ugen"
       }
     },
     "binary_sensor": {
@@ -139,6 +146,12 @@
       },
       "max_price": {
         "name": "Maxpris i Eco"
+      },
+      "filter_day": {
+        "name": "Mindste filtertid pr. dag"
+      },
+      "filter_week": {
+        "name": "Mindste filtertid pr. uge"
       }
     },
     "switch": {

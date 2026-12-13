@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.3.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.4.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
@@ -34,6 +34,7 @@ Vandet holdes over 5 °C i alle tilstande, også når prisen er over maxprisen.
 | Maxpris i Eco | Højeste pris i kr./kWh, der må varmes til |
 | Klar nu: tidligst / pris | Hvornår badet kan være varmt, hvis der varmes fra nu |
 | Målekørsel | Pumpen kører med mellemrum, så føleren viser badets temperatur |
+| Mindste filtertid pr. dag / uge | Pumpen kører mindst så længe; anden pumpetid tæller med (ugen er mandag–søndag) |
 | Prøvekørsel | Viser, hvad den ville gøre. Rører ingen relæer |
 | Badet er tømt | Slukker pumpe og varme |
 

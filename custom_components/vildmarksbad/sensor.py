@@ -17,6 +17,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (EnergySensor, "plan_energy"),
             (ReadySensor, "ready_time"),
             (ReadyCostSensor, "ready_cost"),
+            (FilterTodaySensor, "filter_today"),
+            (FilterWeekSensor, "filter_week_done"),
             (RateSensor, "heat_rate"),
             (LossSensor, "heat_loss"),
         )
@@ -125,6 +127,36 @@ class ReadyCostSensor(BathEntity, SensorEntity):
     def native_value(self):
         ready = self.coordinator.data["ready"]
         return ready[1] if ready else None
+
+
+class FilterTodaySensor(BathEntity, SensorEntity):
+    """Pumpetid i dag. Attributten viser de planlagte filterkoersler."""
+
+    _attr_native_unit_of_measurement = "h"
+    _attr_suggested_display_precision = 1
+    _unrecorded_attributes = frozenset({"filter"})
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["runtime"][0]
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "filter": [
+                {"start": start.isoformat(), "slut": end.isoformat()}
+                for start, end in self.coordinator.data["filter"]
+            ]
+        }
+
+
+class FilterWeekSensor(BathEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "h"
+    _attr_suggested_display_precision = 1
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["runtime"][1]
 
 
 class RateSensor(BathEntity, SensorEntity):

@@ -10,6 +10,8 @@ NUMBERS = {
     "max_price": (0, 10, 0.05, "DKK/kWh"),
     "circulation_hours": (0, 12, 1, "h"),
     "circulation_minutes": (6, 30, 1, "min"),
+    "filter_day": (0, 24, 0.5, "h"),
+    "filter_week": (0, 100, 1, "h"),
 }
 
 

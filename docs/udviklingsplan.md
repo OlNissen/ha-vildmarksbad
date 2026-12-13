@@ -72,7 +72,7 @@ Ingen relæer røres. Den gamle styring kører videre.
 | Går HA ned under opvarmning, slukker ingen for varmen | Shelly'en tændes med 5 minutters udløb, der fornyes | Kodet i 0.3.0 |
 | En føler, der er frosset fast, opdages ikke | Ekstra føler, og stop hvis temperaturen ikke stiger på to timer | Kodet i 0.3.0 |
 | Planen forvarmer til 42 °C | Højst 41 °C | Kodet i 0.3.0 |
-| Genstart, før pumpens entiteter er klar, kan give falsk flowfejl | Vent på entiteterne efter opstart | Mangler |
+| Genstart, før pumpens entiteter er klar, kan give falsk flowfejl | Vent på entiteterne efter opstart | Kodet i 0.4.0 |
 | Intet stopper pumpen i et tømt bad | Kontakten Badet er tømt | Kodet i 0.2.0 |
 | Prøvekørsel giver ingen frostsikring | Den gamle styring kører videre imens | Ved overtagelsen |
 
@@ -82,7 +82,7 @@ Ingen relæer røres. Den gamle styring kører videre.
 
 ### Fase 3: Overtag styringen (0.4)
 
-- Minimum pumpe- og filtertid pr. dag og pr. uge. Den skal virke, før vi overtager.
+- Minimum pumpe- og filtertid pr. dag og pr. uge (kodet i 0.4.0).
 - Slå Node-RED-fanen, EV Smart Charging for badet og `climate.vildmarkbad` fra.
 - Slå Prøvekørsel fra, første gang mens du er hjemme og kan holde øje.
 - Vej tilbage: slå Prøvekørsel til og de tre gamle styringer til igen.

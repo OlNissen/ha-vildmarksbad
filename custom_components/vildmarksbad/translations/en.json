@@ -66,7 +66,8 @@
           "ville_varme": "Trial: would heat",
           "ville_vente": "Trial: would wait",
           "toemt": "Tub is drained",
-          "shelly_svarer_ikke": "Shelly not responding"
+          "shelly_svarer_ikke": "Shelly not responding",
+          "venter_paa_udstyr": "Waiting for equipment"
         }
       },
       "next_heat": {
@@ -95,6 +96,12 @@
       },
       "ready_cost": {
         "name": "Ready now: cost"
+      },
+      "filter_today": {
+        "name": "Pump time today"
+      },
+      "filter_week_done": {
+        "name": "Pump time this week"
       }
     },
     "binary_sensor": {
@@ -139,6 +146,12 @@
       },
       "max_price": {
         "name": "Max price in Eco"
+      },
+      "filter_day": {
+        "name": "Minimum filter time per day"
+      },
+      "filter_week": {
+        "name": "Minimum filter time per week"
       }
     },
     "switch": {
