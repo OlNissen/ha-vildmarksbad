@@ -36,6 +36,18 @@ Du vælger én af fire. De erstatter "Fra / Kun plan / Aktiv" fra 0.1.0.
 - "Fra" udgår. Når badet er tømt, slukkes alt med kontakten **Badet er tømt**, så pumpen
   ikke kører tør.
 
+## Pumpe- og filtertid
+
+Du sætter, hvor meget pumpen mindst skal køre:
+
+- **Pr. dag:** mindste antal timer hvert døgn.
+- **Pr. uge:** mindste antal timer i alt. Mangler der timer ud over de daglige, lægges de
+  på de billigste dage og timer.
+
+Tid, hvor pumpen alligevel kører (opvarmning, efterløb, målekørsel og frostsikring),
+tæller med. Resten lægges i de billigste kvarterer. Det gælder i alle fire tilstande, men
+ikke når **Badet er tømt**.
+
 ## Faser
 
 Vi går først videre, når fasens krav er opfyldt.
@@ -70,6 +82,7 @@ Disse huller findes i 0.1.0:
 
 ### Fase 3: Overtag styringen (0.4)
 
+- Minimum pumpe- og filtertid pr. dag og pr. uge. Den skal virke, før vi overtager.
 - Slå Node-RED-fanen, EV Smart Charging for badet og `climate.vildmarkbad` fra.
 - Slå Prøvekørsel fra, første gang mens du er hjemme og kan holde øje.
 - Vej tilbage: slå Prøvekørsel til og de tre gamle styringer til igen.
@@ -89,7 +102,6 @@ Disse huller findes i 0.1.0:
 
 - **Feriemode:** datoer uden bade. Badet går i Frostsikker og vender tilbage bagefter.
 - **Vandpleje:** påmindelser om klor, filterrens og vandskift.
-- **Daglig filtrering:** pumpen kører et valgt antal timer i de billigste timer.
 - **Låg-alarm:** besked, hvis vandet taber varme hurtigere end normalt.
 - **Ekstra billig strøm:** varm lidt mere, når prisen er meget lav.
 - **Soloverskud:** kun hvis du har solceller, der skal bruges til badet.
@@ -107,3 +119,4 @@ Disse huller findes i 0.1.0:
 2. Hvilke dage og tidspunkter bruger I normalt badet?
 3. Hvad skal maxprisen i Eco være i kr./kWh?
 4. Er der solceller eller en lågføler, vi skal tage højde for?
+5. Hvor mange timer skal pumpen mindst køre pr. dag og pr. uge?
