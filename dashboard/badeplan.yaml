@@ -1,10 +1,134 @@
 # Visning til Home Assistant: opret et dashboard, vælg "Rå konfigurationseditor" og indsæt.
-# Kun indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
+# Prognosegrafen kræver apexcharts-card; resten er indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
 views:
   - title: Vildmarksbad
     path: vildmarksbad
     icon: mdi:hot-tub
     cards:
+      # Kræver ApexCharts-kortet (apexcharts-card) fra Marketplace/HACS.
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Prognose for temperatur og drift
+          show_states: false
+        all_series_config:
+          show:
+            legend_value: false
+        graph_span: 60h
+        span:
+          start: hour
+          offset: -12h
+        now:
+          show: true
+          label: Nu
+        apex_config:
+          chart:
+            height: 320px
+          legend:
+            show: true
+        yaxis:
+          - id: temp
+            decimals: 0
+          - id: drift
+            min: 0
+            max: 4
+            show: false
+          - id: pris
+            opposite: true
+            min: 0
+            decimals: 1
+        series:
+          - entity: sensor.vildmarksbad_temperatur
+            name: Målt temperatur
+            yaxis_id: temp
+            type: line
+            stroke_width: 3
+            color: "#2196f3"
+            extend_to: now
+            group_by:
+              duration: 15min
+              func: last
+          - entity: sensor.badeplan_next_heat
+            name: Ventet temperatur
+            yaxis_id: temp
+            type: line
+            stroke_width: 2
+            color: "#90caf9"
+            extend_to: false
+            data_generator: |
+              const nu = Number(hass.states['sensor.vildmarksbad_temperatur'].state);
+              const punkter = (entity.attributes.temperatur || []).map(p => [new Date(p[0]).getTime(), p[1]]);
+              return [[Date.now(), nu], ...punkter];
+          - entity: sensor.badeplan_next_heat
+            name: Planlagt varme
+            yaxis_id: drift
+            type: area
+            curve: stepline
+            color: "#ff7043"
+            extend_to: false
+            data_generator: |
+              const ud = [[Date.now(), 0]];
+              for (const p of entity.attributes.plan || []) {
+                const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+                ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
+              }
+              ud.push([Date.now() + 48 * 3600000, 0]);
+              return ud.sort((a, b) => a[0] - b[0]);
+          - entity: sensor.badeplan_next_heat
+            name: Planlagt pumpe
+            yaxis_id: drift
+            type: area
+            curve: stepline
+            color: "#66bb6a"
+            opacity: 0.25
+            extend_to: false
+            data_generator: |
+              // Pumpen kører under varme, 5 min efter, og ved målekørslerne.
+              const slut = Date.now() + 48 * 3600000;
+              const perioder = (entity.attributes.plan || []).map(p =>
+                [new Date(p.start).getTime(), new Date(p.slut).getTime() + 300000]);
+              const timer = Number(hass.states['number.badeplan_circulation_hours'].state);
+              const laengde = Number(hass.states['number.badeplan_circulation_minutes'].state) * 60000;
+              if (timer > 0) {
+                const dag = new Date(); dag.setHours(0, 0, 0, 0);
+                for (let d = 0; d < 3; d++) {
+                  for (let h = 0; h < 24; h += timer) {
+                    const fra = new Date(dag.getTime()); fra.setDate(fra.getDate() + d); fra.setHours(h);
+                    perioder.push([fra.getTime(), fra.getTime() + laengde]);
+                  }
+                }
+              }
+              const samlet = [];
+              for (const [a, b] of perioder.sort((x, y) => x[0] - y[0])) {
+                if (b <= Date.now() || a >= slut) continue;
+                const fra = Math.max(a, Date.now()), sidste = samlet[samlet.length - 1];
+                if (sidste && fra <= sidste[1]) sidste[1] = Math.max(sidste[1], b);
+                else samlet.push([fra, b]);
+              }
+              const ud = [[Date.now(), 0]];
+              for (const [a, b] of samlet) ud.push([a, 0], [a, 1], [b, 1], [b, 0]);
+              ud.push([slut, 0]);
+              return ud;
+          - entity: switch.vildmarksbad_varme
+            name: Varme har kørt
+            yaxis_id: drift
+            type: area
+            curve: stepline
+            color: "#bf360c"
+            extend_to: now
+            transform: "return x === 'on' ? 1 : 0;"
+          - entity: sensor.elpris
+            name: Elpris
+            yaxis_id: pris
+            type: line
+            curve: stepline
+            stroke_width: 1
+            color: "#ffca28"
+            extend_to: false
+            data_generator: |
+              return [...(entity.attributes.raw_today || []), ...(entity.attributes.raw_tomorrow || [])]
+                .map(p => [new Date(p.hour).getTime(), p.price]);
+
       - type: entities
         show_header_toggle: false
         title: Badet

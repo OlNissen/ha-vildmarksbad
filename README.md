@@ -10,6 +10,7 @@ Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kv
 Kopiér `custom_components/vildmarksbad` til Home Assistants `custom_components`, genstart,
 og tilføj integrationen **Vildmarksbad** under Enheder og tjenester. Dashboardet ligger i
 `dashboard/badeplan.yaml`.
+Prognosegrafen øverst kræver apexcharts-card.
 
 ## Tilstande
 
