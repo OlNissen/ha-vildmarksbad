@@ -132,7 +132,7 @@ views:
       - type: custom:apexcharts-card
         header:
           show: true
-          title: Ugens plan (Planlæg tid)
+          title: Ugens plan
           show_states: false
         all_series_config:
           show:

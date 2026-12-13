@@ -33,7 +33,6 @@ from .thermal import ThermalModel
 _LOGGER = logging.getLogger(__name__)
 
 HORIZON = timedelta(days=7)
-HOLD_HORIZON = timedelta(days=1)  # Bade, Eco og Frostsikker
 REPLAN = timedelta(minutes=5)
 SETTLE = timedelta(minutes=5)  # pumpetid foer foeleren viser badets vand
 FROST_OUTDOOR = 1.0
@@ -195,7 +194,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                     c.MAX_TEMP, rate, loss, power,
                 )
             else:
-                hold = [s for s in slots if s.start < now + HOLD_HORIZON]
+                hold = slots
                 if mode == c.MODE_ECO:
                     # Uden priser kan maxprisen ikke overholdes: saa varmes der ikke.
                     allowed = [not missing and s.price <= settings["max_price"] for s in hold]
