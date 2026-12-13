@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vildmarksbad",
+        "data": {
+          "temperature_sensor": "Water temperature",
+          "outdoor_sensor": "Outdoor temperature",
+          "price_sensor": "Electricity price",
+          "heater_switch": "Heater switch",
+          "pump_switch": "Pump switch",
+          "pump_power_sensor": "Pump power",
+          "heater_power_sensor": "Heater power",
+          "flow_sensor": "Flow sensor",
+          "overheat_sensors": "Overheat sensors",
+          "litres": "Water volume",
+          "heater_watts": "Heater rating",
+          "pump_min_watts": "Minimum pump power before heating"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vildmarksbad",
+        "data": {
+          "temperature_sensor": "Water temperature",
+          "outdoor_sensor": "Outdoor temperature",
+          "price_sensor": "Electricity price",
+          "heater_switch": "Heater switch",
+          "pump_switch": "Pump switch",
+          "pump_power_sensor": "Pump power",
+          "heater_power_sensor": "Heater power",
+          "flow_sensor": "Flow sensor",
+          "overheat_sensors": "Overheat sensors",
+          "litres": "Water volume",
+          "heater_watts": "Heater rating",
+          "pump_min_watts": "Minimum pump power before heating"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "fra": "Off",
+          "varmer": "Heating",
+          "venter": "Waiting",
+          "starter_pumpe": "Starting pump",
+          "efterloeb": "After-run",
+          "cirkulerer": "Circulating",
+          "fejl": "Fault",
+          "sensor_mangler": "Temperature sensor missing",
+          "max_temperatur": "Maximum temperature",
+          "ville_varme": "Plan only: would heat",
+          "ville_vente": "Plan only: would wait"
+        }
+      },
+      "next_heat": {
+        "name": "Next heating"
+      },
+      "next_bath": {
+        "name": "Next bath"
+      },
+      "expected_temp": {
+        "name": "Expected temperature at next bath"
+      },
+      "plan_cost": {
+        "name": "Plan cost"
+      },
+      "plan_energy": {
+        "name": "Plan energy"
+      },
+      "heat_rate": {
+        "name": "Heating rate"
+      },
+      "heat_loss": {
+        "name": "Heat loss"
+      }
+    },
+    "binary_sensor": {
+      "heat_planned": {
+        "name": "Heat planned now"
+      },
+      "fault": {
+        "name": "Fault"
+      }
+    },
+    "button": {
+      "reset_fault": {
+        "name": "Reset fault"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "fra": "Off",
+          "kun_plan": "Plan only",
+          "aktiv": "Active"
+        }
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Bath temperature"
+      },
+      "min_temp": {
+        "name": "Minimum temperature"
+      },
+      "duration": {
+        "name": "Bath duration"
+      },
+      "circulation_hours": {
+        "name": "Measuring run every"
+      },
+      "circulation_minutes": {
+        "name": "Measuring run length"
+      }
+    },
+    "switch": {
+      "boost": {
+        "name": "Heat now"
+      },
+      "day_mandag": {
+        "name": "Bath Monday"
+      },
+      "day_tirsdag": {
+        "name": "Bath Tuesday"
+      },
+      "day_onsdag": {
+        "name": "Bath Wednesday"
+      },
+      "day_torsdag": {
+        "name": "Bath Thursday"
+      },
+      "day_fredag": {
+        "name": "Bath Friday"
+      },
+      "day_loerdag": {
+        "name": "Bath Saturday"
+      },
+      "day_soendag": {
+        "name": "Bath Sunday"
+      }
+    },
+    "time": {
+      "time_mandag": {
+        "name": "Monday ready at"
+      },
+      "time_tirsdag": {
+        "name": "Tuesday ready at"
+      },
+      "time_onsdag": {
+        "name": "Wednesday ready at"
+      },
+      "time_torsdag": {
+        "name": "Thursday ready at"
+      },
+      "time_fredag": {
+        "name": "Friday ready at"
+      },
+      "time_loerdag": {
+        "name": "Saturday ready at"
+      },
+      "time_soendag": {
+        "name": "Sunday ready at"
+      }
+    },
+    "datetime": {
+      "extra": {
+        "name": "Extra bath ready"
+      }
+    }
+  }
+}

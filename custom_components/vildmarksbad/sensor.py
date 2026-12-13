@@ -1,0 +1,124 @@
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+
+from .const import STATES
+from .entity import BathEntity
+
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    coordinator = entry.runtime_data
+    async_add_entities(
+        cls(coordinator, key)
+        for cls, key in (
+            (StatusSensor, "status"),
+            (NextHeatSensor, "next_heat"),
+            (NextBathSensor, "next_bath"),
+            (ExpectedSensor, "expected_temp"),
+            (CostSensor, "plan_cost"),
+            (EnergySensor, "plan_energy"),
+            (RateSensor, "heat_rate"),
+            (LossSensor, "heat_loss"),
+        )
+    )
+
+
+class StatusSensor(BathEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = STATES
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["state"]
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data
+        return {"fejl": data["fault"], "priser_mangler": data["prices_missing"]}
+
+
+class NextHeatSensor(BathEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _unrecorded_attributes = frozenset({"plan", "temperatur"})
+
+    @property
+    def native_value(self):
+        plan = self.coordinator.data["plan"]
+        return plan.next_heat if plan else None
+
+    @property
+    def extra_state_attributes(self):
+        plan = self.coordinator.data["plan"]
+        if not plan:
+            return {}
+        return {
+            "plan": [
+                {"start": b["start"].isoformat(), "slut": b["end"].isoformat(), "pris": b["price"]}
+                for b in plan.blocks()
+            ],
+            "temperatur": [
+                [s.end.isoformat(), round(t, 1)]
+                for s, t in zip(plan.slots, plan.temps)
+                if s.end.minute == 0
+            ],
+        }
+
+
+class NextBathSensor(BathEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        sessions = self.coordinator.data["sessions"]
+        return sessions[0].start if sessions else None
+
+
+class ExpectedSensor(BathEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = "°C"
+    _attr_suggested_display_precision = 1
+
+    @property
+    def native_value(self):
+        data = self.coordinator.data
+        if not data["plan"] or not data["sessions"]:
+            return None
+        return data["plan"].temp_at(data["sessions"][0].start)
+
+
+class CostSensor(BathEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "DKK"
+    _attr_suggested_display_precision = 0
+
+    @property
+    def native_value(self):
+        data = self.coordinator.data
+        return None if not data["plan"] or data["prices_missing"] else data["plan"].cost
+
+
+class EnergySensor(BathEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "kWh"
+    _attr_suggested_display_precision = 1
+
+    @property
+    def native_value(self):
+        plan = self.coordinator.data["plan"]
+        return plan.energy_kwh if plan else None
+
+
+class RateSensor(BathEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "°C/h"
+    _attr_suggested_display_precision = 2
+
+    @property
+    def native_value(self):
+        return self.coordinator.model.heat_rate
+
+
+class LossSensor(BathEntity, SensorEntity):
+    """Varmetab pr. time ved 30 graders forskel til udetemperaturen."""
+
+    _attr_native_unit_of_measurement = "°C/h"
+    _attr_suggested_display_precision = 2
+
+    @property
+    def native_value(self):
+        return self.coordinator.model.loss * 30

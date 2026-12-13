@@ -1,0 +1,153 @@
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components" / "vildmarksbad"))
+
+from controller import AFTERRUN, Controller, Inputs  # noqa: E402
+from planner import Session, make_slots, plan  # noqa: E402
+from prices import PriceTable  # noqa: E402
+from thermal import ThermalModel  # noqa: E402
+
+NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+
+
+def price_at(when):
+    return (1.0 if when.hour < 6 else 3.0), False
+
+
+def run(temp, sessions, min_temp=5.0, hours=48, loss=0.008, now=NOW):
+    slots = make_slots(now, timedelta(hours=hours), price_at)
+    return plan(slots, temp, 2.0, sessions, min_temp, 41.0, 1.46, loss, 1.7)
+
+
+def bath(hours_ahead, target=40.0, duration=3):
+    start = NOW + timedelta(hours=hours_ahead)
+    return Session(start, start + timedelta(hours=duration), target)
+
+
+class PlannerTest(unittest.TestCase):
+    def test_no_bath_no_heat(self):
+        self.assertFalse(any(run(20, []).heat))
+
+    def test_warm_for_the_bath_and_during_it(self):
+        session = bath(30)
+        result = run(30, [session])
+        self.assertEqual(result.shortfalls, [])
+        for slot, temp in zip(result.slots, result.temps):
+            if session.start <= slot.end <= session.end:
+                self.assertGreaterEqual(temp, session.target - 0.3)
+        self.assertLessEqual(max(result.temps), 41.0 + 1e-6)
+
+    def test_uses_cheap_night_hours(self):
+        result = run(35, [bath(30)])
+        cheap = sum(h for s, h in zip(result.slots, result.heat) if s.price == 1.0)
+        self.assertGreater(cheap, sum(result.heat) / 2)
+
+    def test_nothing_after_last_bath(self):
+        session = bath(20)
+        result = run(35, [session])
+        self.assertFalse(any(h for s, h in zip(result.slots, result.heat) if s.start >= session.end))
+
+    def test_reports_shortfall_and_heats_flat_out(self):
+        result = run(10, [bath(5)])
+        self.assertEqual(len(result.shortfalls), 1)
+        self.assertTrue(all(result.heat[:20]))
+
+    def test_minimum_temperature_heats_now(self):
+        self.assertTrue(run(3, [], min_temp=8).heat_now)
+
+    def test_long_horizon_is_fast(self):
+        start = datetime.now()
+        run(12, [bath(24 * d + 8) for d in range(5)], min_temp=30, hours=120)
+        self.assertLess((datetime.now() - start).total_seconds(), 5)
+
+
+class PriceTest(unittest.TestCase):
+    def test_both_formats_and_forecast(self):
+        table = PriceTable(
+            {
+                "raw_today": [{"hour": "2026-12-13T13:00:00+01:00", "price": 2.0}],
+                "raw_tomorrow": [
+                    {"start": "2026-12-14T13:00:00+01:00", "end": "2026-12-14T13:15:00+01:00", "value": 4.0}
+                ],
+                "forecast": [{"hour": "2026-12-15T13:00:00+01:00", "price": 1.0}],
+            }
+        )
+        self.assertEqual(table.at(NOW + timedelta(minutes=30)), (2.0, False))
+        self.assertEqual(table.at(NOW + timedelta(days=2)), (1.05, True))
+        self.assertEqual(table.at(NOW + timedelta(days=3)), (3.0, True))
+
+    def test_empty(self):
+        self.assertFalse(PriceTable({}))
+
+
+def inputs(seconds=0, **kw):
+    base = dict(
+        now=NOW + timedelta(seconds=seconds), want_heat=True, want_pump=False, temp=35.0,
+        max_temp=42.0, pump_on=False, heater_on=False, pump_ok=False, overheat=False,
+    )
+    base.update(kw)
+    return Inputs(**base)
+
+
+class ControllerTest(unittest.TestCase):
+    def test_pump_before_heater_and_afterrun(self):
+        c = Controller()
+        first = c.update(inputs())
+        self.assertEqual((first.pump, first.heater), (True, False))
+        second = c.update(inputs(10, pump_on=True, pump_ok=True))
+        self.assertTrue(second.heater)
+        stop = c.update(inputs(60, want_heat=False, pump_on=True, heater_on=True, pump_ok=True))
+        self.assertEqual((stop.pump, stop.heater), (True, False))
+        later = c.update(inputs(61 + AFTERRUN.total_seconds(), want_heat=False, pump_on=True))
+        self.assertFalse(later.pump)
+
+    def test_no_flow_latches_fault(self):
+        c = Controller()
+        c.update(inputs(pump_on=True))
+        out = c.update(inputs(31, pump_on=True))
+        self.assertEqual((out.pump, out.heater, out.state), (False, False, "fejl"))
+        self.assertFalse(c.update(inputs(600, pump_on=True, pump_ok=True)).heater)
+        c.reset()
+        self.assertTrue(c.update(inputs(900, pump_on=True, pump_ok=True)).heater)
+
+    def test_flow_lost_while_heating_stops_heater(self):
+        c = Controller()
+        c.update(inputs(pump_on=True, pump_ok=True))
+        out = c.update(inputs(10, pump_on=True, heater_on=True, pump_ok=False))
+        self.assertFalse(out.heater)
+
+    def test_no_flow_during_minimum_off_time_still_faults(self):
+        c = Controller()
+        c.update(inputs(pump_on=True, pump_ok=True))
+        c.update(inputs(10, want_heat=False, pump_on=True, heater_on=True, pump_ok=True))
+        c.update(inputs(20, pump_on=True))
+        self.assertEqual(c.update(inputs(60, pump_on=True)).state, "fejl")
+
+    def test_overheat_missing_sensor_and_max(self):
+        ok = dict(pump_on=True, pump_ok=True)
+        self.assertFalse(Controller().update(inputs(overheat=True, **ok)).heater)
+        self.assertFalse(Controller().update(inputs(temp=None, **ok)).heater)
+        self.assertFalse(Controller().update(inputs(temp=42.0, **ok)).heater)
+
+
+class ThermalTest(unittest.TestCase):
+    def test_learns_loss_and_rate(self):
+        model = ThermalModel(1.46, 0.008)
+        model.observe(NOW, 40.0, 0.0, False, True)
+        self.assertTrue(model.observe(NOW + timedelta(hours=10), 36.0, 0.0, False, True))
+        self.assertGreater(model.loss, 0.008)
+        model.observe(NOW + timedelta(hours=11), 36.0, 0.0, True, True)
+        self.assertTrue(model.observe(NOW + timedelta(hours=13), 37.0, 0.0, True, True))
+        self.assertLess(model.heat_rate, 1.46)
+
+    def test_ignores_unreliable(self):
+        model = ThermalModel(1.46, 0.008)
+        model.observe(NOW, 40.0, 0.0, False, False)
+        self.assertFalse(model.observe(NOW + timedelta(hours=10), 20.0, 0.0, False, False))
+
+
+if __name__ == "__main__":
+    unittest.main()

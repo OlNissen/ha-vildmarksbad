@@ -1,0 +1,182 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vildmarksbad",
+        "data": {
+          "temperature_sensor": "Vandtemperatur",
+          "outdoor_sensor": "Udetemperatur",
+          "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
+          "heater_switch": "Varmerelæ",
+          "pump_switch": "Pumperelæ",
+          "pump_power_sensor": "Pumpens effekt",
+          "heater_power_sensor": "Varmelegemets effekt",
+          "flow_sensor": "Flowvagt",
+          "overheat_sensors": "Overophedningsfølere",
+          "litres": "Vandmængde",
+          "heater_watts": "Varmelegemets størrelse",
+          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Allerede sat op"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Vildmarksbad",
+        "data": {
+          "temperature_sensor": "Vandtemperatur",
+          "outdoor_sensor": "Udetemperatur",
+          "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
+          "heater_switch": "Varmerelæ",
+          "pump_switch": "Pumperelæ",
+          "pump_power_sensor": "Pumpens effekt",
+          "heater_power_sensor": "Varmelegemets effekt",
+          "flow_sensor": "Flowvagt",
+          "overheat_sensors": "Overophedningsfølere",
+          "litres": "Vandmængde",
+          "heater_watts": "Varmelegemets størrelse",
+          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "fra": "Fra",
+          "varmer": "Varmer",
+          "venter": "Venter",
+          "starter_pumpe": "Starter pumpen",
+          "efterloeb": "Efterløb",
+          "cirkulerer": "Cirkulerer",
+          "fejl": "Fejl",
+          "sensor_mangler": "Temperaturføler mangler",
+          "max_temperatur": "Maksimal temperatur",
+          "ville_varme": "Kun plan: ville varme",
+          "ville_vente": "Kun plan: ville vente"
+        }
+      },
+      "next_heat": {
+        "name": "Næste opvarmning"
+      },
+      "next_bath": {
+        "name": "Næste bad"
+      },
+      "expected_temp": {
+        "name": "Ventet temperatur ved næste bad"
+      },
+      "plan_cost": {
+        "name": "Planens pris"
+      },
+      "plan_energy": {
+        "name": "Planens forbrug"
+      },
+      "heat_rate": {
+        "name": "Opvarmningshastighed"
+      },
+      "heat_loss": {
+        "name": "Varmetab"
+      }
+    },
+    "binary_sensor": {
+      "heat_planned": {
+        "name": "Varme planlagt nu"
+      },
+      "fault": {
+        "name": "Fejl"
+      }
+    },
+    "button": {
+      "reset_fault": {
+        "name": "Nulstil fejl"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Tilstand",
+        "state": {
+          "fra": "Fra",
+          "kun_plan": "Kun plan",
+          "aktiv": "Aktiv"
+        }
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Badetemperatur"
+      },
+      "min_temp": {
+        "name": "Laveste temperatur"
+      },
+      "duration": {
+        "name": "Badets varighed"
+      },
+      "circulation_hours": {
+        "name": "Målekørsel hver"
+      },
+      "circulation_minutes": {
+        "name": "Målekørslens længde"
+      }
+    },
+    "switch": {
+      "boost": {
+        "name": "Varm op nu"
+      },
+      "day_mandag": {
+        "name": "Bad mandag"
+      },
+      "day_tirsdag": {
+        "name": "Bad tirsdag"
+      },
+      "day_onsdag": {
+        "name": "Bad onsdag"
+      },
+      "day_torsdag": {
+        "name": "Bad torsdag"
+      },
+      "day_fredag": {
+        "name": "Bad fredag"
+      },
+      "day_loerdag": {
+        "name": "Bad lørdag"
+      },
+      "day_soendag": {
+        "name": "Bad søndag"
+      }
+    },
+    "time": {
+      "time_mandag": {
+        "name": "Mandag klar kl."
+      },
+      "time_tirsdag": {
+        "name": "Tirsdag klar kl."
+      },
+      "time_onsdag": {
+        "name": "Onsdag klar kl."
+      },
+      "time_torsdag": {
+        "name": "Torsdag klar kl."
+      },
+      "time_fredag": {
+        "name": "Fredag klar kl."
+      },
+      "time_loerdag": {
+        "name": "Lørdag klar kl."
+      },
+      "time_soendag": {
+        "name": "Søndag klar kl."
+      }
+    },
+    "datetime": {
+      "extra": {
+        "name": "Ekstra bad klar"
+      }
+    }
+  }
+}

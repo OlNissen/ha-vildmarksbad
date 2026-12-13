@@ -1,0 +1,306 @@
+"""Samler maalinger, laegger planen og styrer relaeerne."""
+from __future__ import annotations
+
+import asyncio
+import logging
+from copy import deepcopy
+from datetime import datetime, time, timedelta
+from math import exp
+
+from homeassistant.components import persistent_notification
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
+
+from . import const as c
+from .controller import Controller, Inputs
+from .planner import Plan, Session, make_slots, plan
+from .prices import PriceTable
+from .thermal import ThermalModel
+
+_LOGGER = logging.getLogger(__name__)
+
+HORIZON = timedelta(days=5)
+REPLAN = timedelta(minutes=5)
+SETTLE = timedelta(minutes=5)  # pumpetid foer foeleren viser badets vand
+FROST_OUTDOOR = 1.0
+
+
+class Coordinator(DataUpdateCoordinator[dict]):
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=c.DOMAIN,
+            update_interval=timedelta(seconds=30),
+        )
+        self.conf = {**entry.data, **entry.options}
+        self.settings = deepcopy(c.DEFAULT_SETTINGS)
+        self.model = ThermalModel.from_specs(self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS])
+        self.controller = Controller()
+        self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
+        self._lock = asyncio.Lock()
+        self._plan: Plan | None = None
+        self._planned_at: datetime | None = None
+        self._pump_since: datetime | None = None
+        self._reliable: tuple[datetime, float] | None = None
+        self._outdoor = 5.0
+        self._releasing = False
+        self._stopped = False
+        self._prices_missing = False
+
+    async def async_setup(self) -> None:
+        saved = await self._store.async_load() or {}
+        self.settings.update(saved.get("settings", {}))
+        self.model.heat_rate = saved.get("heat_rate", self.model.heat_rate)
+        self.model.loss = saved.get("loss", self.model.loss)
+        self.controller.fault = saved.get("fault")
+        watched = [
+            self.conf[key]
+            for key in (
+                c.CONF_HEATER, c.CONF_PUMP, c.CONF_PUMP_POWER, c.CONF_FLOW, c.CONF_PRICE
+            )
+            if self.conf.get(key)
+        ] + list(self.conf.get(c.CONF_OVERHEAT) or [])
+        entry = self.config_entry
+        entry.async_on_unload(async_track_state_change_event(self.hass, watched, self._changed))
+        entry.async_on_unload(
+            self.hass.bus.async_listen(EVENT_HOMEASSISTANT_STOP, self.async_shutdown_heater)
+        )
+
+    @callback
+    def _changed(self, event: Event) -> None:
+        # Uden forsinkelse: et tabt flow skal slukke varmen med det samme.
+        self.hass.async_create_task(self.async_refresh())
+
+    async def _save(self) -> None:
+        await self._store.async_save(
+            {
+                "settings": self.settings,
+                "heat_rate": self.model.heat_rate,
+                "loss": self.model.loss,
+                "fault": self.controller.fault,
+            }
+        )
+
+    async def async_set(self, key: str, value) -> None:
+        if key == "mode" and self.settings["mode"] == c.MODE_ACTIVE and value != c.MODE_ACTIVE:
+            self._releasing = True  # sluk paent, foer relaeerne slippes
+        self.settings[key] = value
+        self._planned_at = None
+        await self._save()
+        await self.async_refresh()
+
+    async def async_set_day(self, day: int, key: str, value) -> None:
+        days = deepcopy(self.settings["days"])
+        days[str(day)][key] = value
+        await self.async_set("days", days)
+
+    async def async_reset_fault(self) -> None:
+        self.controller.reset()
+        persistent_notification.async_dismiss(self.hass, f"{c.DOMAIN}_fejl")
+        await self._save()
+        await self.async_refresh()
+
+    async def async_shutdown_heater(self, _event: Event | None = None) -> None:
+        async with self._lock:
+            self._stopped = True  # intet maa taende igen efter dette
+            if self.settings["mode"] == c.MODE_ACTIVE or self._releasing:
+                await self._switch(self.conf[c.CONF_HEATER], False)
+
+    async def _switch(self, entity_id: str, on: bool) -> None:
+        await self.hass.services.async_call(
+            "homeassistant",
+            "turn_on" if on else "turn_off",
+            {"entity_id": entity_id},
+            blocking=True,
+        )
+
+    def _number(self, key: str) -> float | None:
+        state = self.hass.states.get(self.conf.get(key) or "")
+        try:
+            return float(state.state)
+        except (AttributeError, ValueError):
+            return None
+
+    def _is_on(self, entity_id: str | None) -> bool:
+        state = self.hass.states.get(entity_id or "")
+        return state is not None and state.state == "on"
+
+    def sessions(self, now: datetime) -> list[Session]:
+        """Kommende og igangvaerende bade, i UTC."""
+        length = timedelta(hours=self.settings["duration"])
+        today = dt_util.as_local(now).date()
+        starts = []
+        for offset in range(-1, 7):
+            day = today + timedelta(days=offset)
+            setting = self.settings["days"][str(day.weekday())]
+            if setting["on"]:
+                local = datetime.combine(
+                    day, time.fromisoformat(setting["time"]), dt_util.get_default_time_zone()
+                )
+                starts.append(dt_util.as_utc(local))
+        if self.settings["extra"]:
+            starts.append(dt_util.as_utc(datetime.fromisoformat(self.settings["extra"])))
+        return sorted(
+            (Session(s, s + length, self.settings["target"]) for s in starts if s + length > now),
+            key=lambda s: s.start,
+        )
+
+    async def _make_plan(self, now: datetime, temp: float) -> Plan:
+        state = self.hass.states.get(self.conf[c.CONF_PRICE])
+        prices = PriceTable(state.attributes if state else {})
+        self._prices_missing = not prices
+        # Uden priser varmes der stadig til tiden.
+        price_at = prices.at if prices else lambda when: (0.0, True)
+        sessions = self.sessions(now)
+        settings = dict(self.settings)
+        outdoor = self._outdoor
+
+        def work() -> Plan:
+            return plan(
+                make_slots(now, HORIZON, price_at),
+                temp,
+                outdoor,
+                sessions,
+                settings["min_temp"],
+                c.MAX_TEMP,
+                self.model.heat_rate,
+                self.model.loss,
+                self.conf[c.CONF_WATTS] / 1000,
+            )
+
+        return await self.hass.async_add_executor_job(work)
+
+    async def _async_update_data(self) -> dict:
+        async with self._lock:
+            return await self._tick()
+
+    async def _tick(self) -> dict:
+        now = dt_util.utcnow()
+        temp = self._number(c.CONF_TEMP)
+        outdoor = self._number(c.CONF_OUTDOOR)
+        if outdoor is not None:
+            self._outdoor = outdoor
+        heater_on = self._is_on(self.conf[c.CONF_HEATER])
+        pump_on = self._is_on(self.conf[c.CONF_PUMP])
+        self._pump_since = (self._pump_since or now) if pump_on else None
+        reliable = bool(self._pump_since and now - self._pump_since >= SETTLE)
+
+        heating = heater_on
+        if self.conf.get(c.CONF_HEATER_POWER):
+            heating = (self._number(c.CONF_HEATER_POWER) or 0) > 200
+        if self.model.observe(now, temp, self._outdoor, heating, reliable):
+            await self._save()
+
+        # Staaende vand i roeret koeler hurtigere end badet: brug sidste gode maaling.
+        estimate = temp
+        if temp is not None and reliable:
+            self._reliable = (now, temp)
+        elif temp is not None and self._reliable and now - self._reliable[0] < timedelta(hours=6):
+            hours = (now - self._reliable[0]).total_seconds() / 3600
+            estimate = self._outdoor + (self._reliable[1] - self._outdoor) * exp(
+                -self.model.loss * hours
+            )
+
+        mode = self.settings["mode"]
+        if estimate is None:
+            self._plan = None
+        elif (
+            self._plan is None
+            or self._planned_at is None
+            or now - self._planned_at >= REPLAN
+            or self._plan.slots[0].end <= now
+        ):
+            self._plan = await self._make_plan(now, estimate)
+            self._planned_at = now
+
+        if self.settings["boost"] and estimate is not None and estimate >= self.settings["target"]:
+            self.settings["boost"] = False
+            await self._save()
+
+        want_heat = mode != c.MODE_OFF and (
+            self.settings["boost"] or bool(self._plan and self._plan.heat_now)
+        )
+        want_pump = mode != c.MODE_OFF and self._circulate(now)
+
+        if (mode == c.MODE_ACTIVE or self._releasing) and not self._stopped:
+            state = await self._control(now, temp, pump_on, heater_on, want_heat, want_pump)
+        elif mode == c.MODE_PLAN:
+            state = "ville_varme" if want_heat else "ville_vente"
+        else:
+            state = "fra"
+
+        return {
+            "state": state,
+            "plan": self._plan,
+            "temp": estimate,
+            "sessions": self.sessions(now),
+            "want_heat": want_heat,
+            "fault": self.controller.fault,
+            "prices_missing": self._prices_missing,
+        }
+
+    def _circulate(self, now: datetime) -> bool:
+        """Maalekoersel med jaevne mellemrum og frostsikring."""
+        minutes = self.settings["circulation_minutes"]
+        hours = self.settings["circulation_hours"]
+        local = dt_util.as_local(now)
+        if self._outdoor < FROST_OUTDOOR and local.minute < max(minutes, 10):
+            return True
+        return hours > 0 and (local.hour * 60 + local.minute) % (hours * 60) < minutes
+
+    async def _control(
+        self,
+        now: datetime,
+        temp: float | None,
+        pump_on: bool,
+        heater_on: bool,
+        want_heat: bool,
+        want_pump: bool,
+    ) -> str:
+        releasing = self.settings["mode"] != c.MODE_ACTIVE
+        pump_ok = True
+        if self.conf.get(c.CONF_PUMP_POWER):
+            pump_ok = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
+        if self.conf.get(c.CONF_FLOW):
+            pump_ok = pump_ok and self._is_on(self.conf[c.CONF_FLOW])
+        fault_before = self.controller.fault
+        command = self.controller.update(
+            Inputs(
+                now=now,
+                want_heat=want_heat and not releasing,
+                want_pump=want_pump and not releasing,
+                temp=temp,
+                max_temp=c.MAX_TEMP,
+                pump_on=pump_on,
+                heater_on=heater_on,
+                pump_ok=pump_ok,
+                overheat=any(self._is_on(e) for e in self.conf.get(c.CONF_OVERHEAT) or []),
+            )
+        )
+        # Varmen slukkes foer pumpen og taendes efter den.
+        if heater_on and not command.heater:
+            await self._switch(self.conf[c.CONF_HEATER], False)
+        if command.pump != pump_on:
+            await self._switch(self.conf[c.CONF_PUMP], command.pump)
+        if command.heater and not heater_on:
+            await self._switch(self.conf[c.CONF_HEATER], True)
+
+        if self.controller.fault and self.controller.fault != fault_before:
+            persistent_notification.async_create(
+                self.hass,
+                f"Varmen er slukket: {self.controller.fault.replace('_', ' ')}. "
+                "Tjek badet og tryk 'Nulstil fejl'.",
+                title="Vildmarksbad",
+                notification_id=f"{c.DOMAIN}_fejl",
+            )
+            await self._save()
+        if releasing and not command.pump:
+            self._releasing = False
+        return command.state
