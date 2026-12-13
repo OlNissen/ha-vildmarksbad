@@ -396,6 +396,19 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertFalse(self.on("switch.heater"))
 
+    def test_bathing_button_heats_to_target_then_hysteresis(self):
+        self.set("trial", False)
+        self.set("target", 41.0)
+        self.hass.values["sensor.temp"] = State("40.8")
+        asyncio.run(self.co.async_set_bathing(True))
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+        for value in ("41.0", "40.8"):
+            self.hass.values["sensor.temp"] = State(value)
+            self.tick()
+            self.assertFalse(self.on("switch.heater"))
+
     def test_bathing_button_can_be_pressed_back(self):
         self.set("trial", False)
         asyncio.run(self.co.async_set_bathing(True))

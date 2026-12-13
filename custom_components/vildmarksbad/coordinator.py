@@ -54,6 +54,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.model = ThermalModel.from_specs(self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS])
         self.controller = Controller()
         self._lid = LidGuess()
+        self._bath_heat = False  # lige trykket: varm helt op til maalet
         self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
         self._plan: Plan | None = None
@@ -133,6 +134,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
     async def async_set_bathing(self, on: bool) -> None:
         self._lid.reset()
+        self._bath_heat = on
         await self.async_set("bathing", dt_util.utcnow().isoformat() if on else None)
 
     def bathing_until(self) -> datetime | None:
@@ -317,7 +319,11 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if until and temp is not None:
             # Under badet holdes temperaturen, uanset plan og pris.
             target = self.settings["target"]
-            want_heat = want_heat or temp < target - TOLERANCE or (self._want_heat and temp < target)
+            if temp >= target:
+                self._bath_heat = False  # derefter med hysterese
+            want_heat = want_heat or temp < target - TOLERANCE or (
+                (self._bath_heat or self._want_heat) and temp < target
+            )
         running = pump_on
         if running and self.conf.get(c.CONF_PUMP_POWER):
             running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]

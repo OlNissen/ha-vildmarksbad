@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.7.2 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.7.3 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
@@ -69,7 +69,7 @@ billigste kvarterer en uge frem. Faste badedage fra ugeplanen gælder stadig: d�
 
 ## Jeg går i bad nu
 
-Kontakten holder badetemperaturen og lader pumpen køre, uanset plan og pris. Den slår selv fra efter
+Kontakten varmer straks op til badetemperaturen, hvis vandet er under den, og holder den derefter. Den lader pumpen køre, uanset plan og pris. Den slår selv fra efter
 badets længde, eller tidligere når temperaturen tyder på, at låget er lagt på igen (mindst 30 minutter,
 et fald på 0,5 °C og derefter en stigning på 0,5 °C). Det er et skøn: en lågføler findes ikke. Imens
 læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
