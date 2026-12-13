@@ -7,7 +7,7 @@ from .entity import BathEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        [Flag(coordinator, "trial"), Flag(coordinator, "empty")]
+        [Flag(coordinator, "trial"), Flag(coordinator, "empty"), Bathing(coordinator, "bathing")]
         + [BathDay(coordinator, day, name) for day, name in enumerate(DAYS)]
     )
 
@@ -24,6 +24,27 @@ class Flag(BathEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs):
         await self.coordinator.async_set(self._key, False)
+
+
+class Bathing(BathEntity, SwitchEntity):
+    """Jeg gaar i bad nu. Slaar selv fra igen."""
+
+    _attr_icon = "mdi:hot-tub"
+
+    @property
+    def is_on(self):
+        return bool(self.coordinator.settings["bathing"])
+
+    @property
+    def extra_state_attributes(self):
+        until = self.coordinator.bathing_until()
+        return {"slutter_senest": until.isoformat() if until else None}
+
+    async def async_turn_on(self, **kwargs):
+        await self.coordinator.async_set_bathing(True)
+
+    async def async_turn_off(self, **kwargs):
+        await self.coordinator.async_set_bathing(False)
 
 
 class BathDay(BathEntity, SwitchEntity):

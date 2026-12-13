@@ -382,6 +382,27 @@ class SmokeTest(unittest.TestCase):
         self.assertFalse(self.on("switch.heater"))
         self.assertIsNotNone(self.co._store.saved["control"]["afterrun"])
 
+    def test_bathing_button_heats_and_runs_out(self):
+        self.set("circulation_hours", 0)
+        self.set("trial", False)
+        self.hass.values["sensor.price"] = prices(9.0)
+        asyncio.run(self.co.async_set_bathing(True))
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.pump"))
+        self.assertTrue(self.on("switch.heater"))
+        self.tick(4 * 3600)
+        self.assertIsNone(self.co.settings["bathing"])
+        self.tick()
+        self.assertFalse(self.on("switch.heater"))
+
+    def test_bathing_button_can_be_pressed_back(self):
+        self.set("trial", False)
+        asyncio.run(self.co.async_set_bathing(True))
+        self.assertIsNotNone(self.co.bathing_until())
+        asyncio.run(self.co.async_set_bathing(False))
+        self.assertIsNone(self.co.bathing_until())
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

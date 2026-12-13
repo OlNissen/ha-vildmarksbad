@@ -18,6 +18,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import const as c
+from .bathing import LidGuess
 from .controller import Controller, Inputs
 from .filterplan import measuring_hours, plan_filter
 from .planner import (
@@ -54,6 +55,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.settings = deepcopy(c.DEFAULT_SETTINGS)
         self.model = ThermalModel.from_specs(self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS])
         self.controller = Controller()
+        self._lid = LidGuess()
         self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
         self._plan: Plan | None = None
@@ -132,6 +134,16 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._planned_at = None
         await self._save()
         await self.async_refresh()
+
+    async def async_set_bathing(self, on: bool) -> None:
+        self._lid.reset()
+        await self.async_set("bathing", dt_util.utcnow().isoformat() if on else None)
+
+    def bathing_until(self) -> datetime | None:
+        since = self.settings["bathing"]
+        if not since:
+            return None
+        return datetime.fromisoformat(since) + timedelta(hours=self.settings["duration"])
 
     async def async_set_day(self, day: int, key: str, value) -> None:
         days = deepcopy(self.settings["days"])
@@ -272,7 +284,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if self.conf.get(c.CONF_HEATER_POWER):
             heating = (self._number(c.CONF_HEATER_POWER) or 0) > 200
         empty = self.settings["empty"]
-        if not empty and self.model.observe(now, temp, self._outdoor, heating, reliable):
+        until = self.bathing_until()
+        if until and (now >= until or empty or (reliable and temp is not None and self._lid.closed(now, temp))):
+            self.settings["bathing"] = until = None
+            self._lid.reset()
+            self._planned_at = None
+            await self._save()
+        if until:
+            self.model.forget()
+        elif not empty and self.model.observe(now, temp, self._outdoor, heating, reliable):
             await self._save()
 
         # Staaende vand i roeret koeler hurtigere end badet: brug sidste gode maaling.
@@ -303,6 +323,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
             estimate < c.FROST_TEMP - TOLERANCE or (self._want_heat and estimate < c.FROST_TEMP)
         )
         want_heat = not empty and (frost or bool(self._plan and self._plan.heat_now))
+        if until and estimate is not None:
+            # Under badet holdes temperaturen, uanset plan og pris.
+            target = self.settings["target"]
+            want_heat = want_heat or estimate < target - TOLERANCE or (self._want_heat and estimate < target)
         running = pump_on
         if running and self.conf.get(c.CONF_PUMP_POWER):
             running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
@@ -312,7 +336,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._filter, self._filter_now = [], False
         else:
             self._plan_filter(now)
-        want_pump = not empty and (self._circulate(now) or self._filter_now)
+        want_pump = not empty and (bool(until) or self._circulate(now) or self._filter_now)
         self._want_heat = want_heat
 
         trial = self.settings["trial"]
@@ -499,6 +523,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 want_pump=want_pump and not releasing,
                 temp=temp,
                 second_temp=second,
+                check_stall=not self.settings["bathing"],
                 max_temp=c.MAX_TEMP,
                 pump_on=pump_on,
                 heater_on=heater_on,

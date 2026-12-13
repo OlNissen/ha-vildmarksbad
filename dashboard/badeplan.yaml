@@ -200,6 +200,8 @@ views:
         show_header_toggle: false
         title: Badet
         entities:
+          - entity: switch.badeplan_bathing
+          - entity: number.badeplan_duration
           - entity: select.badeplan_mode
           - entity: sensor.badeplan_status
           - entity: sensor.vildmarksbad_temperatur

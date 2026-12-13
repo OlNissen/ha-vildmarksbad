@@ -63,5 +63,6 @@ DEFAULT_SETTINGS = {
     "filter_day": 0.0,
     "filter_week": 0.0,
     "extra": None,
+    "bathing": None,  # hvornaar der blev trykket "Jeg gaar i bad nu"
     "days": {str(i): {"on": False, "time": "19:00"} for i in range(7)},
 }

@@ -29,6 +29,7 @@ class Inputs:
     overheat: bool
     empty: bool = False  # badet er toemt
     second_temp: float | None = None  # ekstra foeler, kun til graensen
+    check_stall: bool = True  # ikke under bad, hvor laaget er af
 
 
 @dataclass
@@ -106,7 +107,9 @@ class Controller:
                 if not self._heating and not i.heater_on:
                     if self._heater_off_at and i.now - self._heater_off_at < MIN_OFF:
                         return Command(True, False, "venter")
-                if self._stalled(i.now, i.temp):
+                if not i.check_stall:
+                    self._rise_from = None
+                elif self._stalled(i.now, i.temp):
                     self.fault = FAULT_STALL
                     self._stop_heater(i.now, True)
                     return Command(True, False, "fejl")

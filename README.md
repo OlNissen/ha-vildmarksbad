@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.5.3 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.6.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
@@ -59,6 +59,13 @@ To styringer må ikke skrive til samme relæ. Slå disse fra først:
 
 Uden Shelly-adressen kan integrationen ikke slukke, hvis Home Assistant går ned under
 opvarmning. En mekanisk overkogningssikring på varmelegemet er stadig den sikreste beskyttelse.
+
+## Jeg går i bad nu
+
+Kontakten holder badetemperaturen og lader pumpen køre, uanset plan og pris. Den slår selv fra efter
+badets længde, eller tidligere når temperaturen tyder på, at låget er lagt på igen (mindst 30 minutter,
+et fald på 0,5 °C og derefter en stigning på 0,5 °C). Det er et skøn: en lågføler findes ikke. Imens
+læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
 
 ## Forbrug og pris
 

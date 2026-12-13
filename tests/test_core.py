@@ -24,6 +24,7 @@ PriceTable = load("prices").PriceTable
 ThermalModel = load("thermal").ThermalModel
 filterplan = load("filterplan")
 usage = load("usage")
+bathing = load("bathing")
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 
@@ -149,6 +150,23 @@ class FilterTest(unittest.TestCase):
     def test_measuring_runs_cover_part_of_a_quarter(self):
         hours = filterplan.measuring_hours(datetime(2026, 12, 14, 4, 0), 0.25, 2, 10)
         self.assertAlmostEqual(hours, 10 / 60)
+
+
+class LidTest(unittest.TestCase):
+    def run_temps(self, temps):
+        lid = bathing.LidGuess()
+        start = datetime(2026, 12, 14, 19)
+        for i, temp in enumerate(temps):
+            if lid.closed(start + timedelta(minutes=10 * i), temp):
+                return 10 * i
+        return None
+
+    def test_drop_then_rise_means_lid_on(self):
+        self.assertEqual(self.run_temps([40.8, 40.0, 39.0, 38.0, 38.2, 38.6, 38.9]), 50)
+
+    def test_steady_or_still_falling_does_not_stop(self):
+        self.assertIsNone(self.run_temps([40.8] * 12))
+        self.assertIsNone(self.run_temps([40.8 - 0.3 * i for i in range(12)]))
 
 
 class UsageTest(unittest.TestCase):

@@ -27,6 +27,10 @@ class ThermalModel:
         capacity = litres * 1.163  # Wh pr. grad
         return cls(watts / capacity, ua / capacity)
 
+    def forget(self) -> None:
+        """Glem den igangvaerende maaling, fx naar laaget er af."""
+        self._anchor = None
+
     def observe(
         self, now: datetime, temp: float | None, outdoor: float, heating: bool, reliable: bool
     ) -> bool:
