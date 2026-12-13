@@ -15,6 +15,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (ExpectedSensor, "expected_temp"),
             (CostSensor, "plan_cost"),
             (EnergySensor, "plan_energy"),
+            (ReadySensor, "ready_time"),
+            (ReadyCostSensor, "ready_cost"),
             (RateSensor, "heat_rate"),
             (LossSensor, "heat_loss"),
         )
@@ -102,6 +104,27 @@ class EnergySensor(BathEntity, SensorEntity):
     def native_value(self):
         plan = self.coordinator.data["plan"]
         return plan.energy_kwh if plan else None
+
+
+class ReadySensor(BathEntity, SensorEntity):
+    """Klar nu?: hvornaar badet tidligst kan vaere varmt."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        ready = self.coordinator.data["ready"]
+        return ready[0] if ready else None
+
+
+class ReadyCostSensor(BathEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "DKK"
+    _attr_suggested_display_precision = 0
+
+    @property
+    def native_value(self):
+        ready = self.coordinator.data["ready"]
+        return ready[1] if ready else None
 
 
 class RateSensor(BathEntity, SensorEntity):

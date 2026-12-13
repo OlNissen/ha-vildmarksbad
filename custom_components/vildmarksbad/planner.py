@@ -164,3 +164,59 @@ def plan(
         if expected is not None and expected < session.target - TOLERANCE:
             result.shortfalls.append((session.start, expected, session.target))
     return result
+
+
+def thermostat(
+    slots: list[Slot],
+    temp: float,
+    outdoor: float,
+    target: float,
+    allowed: list[bool],
+    heating: bool,
+    heat_rate: float,
+    loss: float,
+    power_kw: float,
+) -> Plan:
+    """Hold maaltemperaturen i de kvarterer, hvor der maa varmes (Bade, Eco, Frostsikker)."""
+    result = Plan(slots, [], [], [target] * len(slots))
+    value, on = temp, heating
+    for slot, may_heat in zip(slots, allowed):
+        # Start lidt under maalet, og bliv ved til det er naaet.
+        on = may_heat and (value < target - TOLERANCE or (on and value < target))
+        value -= loss * (value - outdoor) * slot.hours
+        gain = max(0.0, min(heat_rate * slot.hours, target - value)) if on else 0.0
+        value += gain
+        result.heat.append(on)
+        result.temps.append(value)
+        energy = gain / heat_rate * power_kw
+        result.energy_kwh += energy
+        result.cost += energy * slot.price
+    return result
+
+
+def earliest_ready(
+    slots: list[Slot],
+    temp: float,
+    outdoor: float,
+    target: float,
+    heat_rate: float,
+    loss: float,
+    power_kw: float,
+) -> tuple[datetime, float] | None:
+    """Hvornaar badet tidligst kan vaere varmt, hvis der varmes fra nu, og hvad det koster."""
+    if not slots:
+        return None
+    goal = target - TOLERANCE
+    if temp >= goal:
+        return slots[0].start, 0.0
+    value, cost = temp, 0.0
+    for slot in slots:
+        step = (heat_rate - loss * (value - outdoor)) * slot.hours
+        if step <= 0:
+            return None
+        share = min(1.0, (goal - value) / step)
+        cost += share * slot.hours * power_kw * slot.price
+        value += share * step
+        if share < 1.0 or value >= goal - 1e-9:
+            return slot.start + (slot.end - slot.start) * share, cost
+    return None

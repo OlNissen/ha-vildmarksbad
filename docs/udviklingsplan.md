@@ -10,13 +10,13 @@ EV Smart Charging "Vildmarksbad Varme".
 
 ## Hvor vi er
 
-Version 0.1.0 er skrevet og ligger i et lokalt git-repo.
+Version 0.2.0 er skrevet og ligger i et lokalt git-repo.
 
 | Del | Status |
 | --- | --- |
-| Planlægger, priser, varmemodel, pumpesekvens | Skrevet, 16 test består |
-| Home Assistant-delen (opsætning, entiteter, styring) | Skrevet, **aldrig kørt** |
-| Dashboard | Mangler |
+| Planlægger, priser, varmemodel, pumpesekvens, fire tilstande, Klar nu? | Skrevet og testet |
+| Home Assistant-delen | Kørt mod en efterligning, **aldrig i en rigtig Home Assistant** |
+| Dashboard med indbyggede kort | Skrevet, ikke set i Home Assistant |
 | Installation | Ikke på GitHub, ikke installeret |
 
 ## Tilstande
@@ -56,7 +56,7 @@ Vi går først videre, når fasens krav er opfyldt.
 
 Ingen relæer røres. Den gamle styring kører videre.
 
-- Test af Home Assistant-delen i et rigtigt HA-testmiljø (kræver nyere Python, end denne pc har).
+- Afprøvning i din Home Assistant med Prøvekørsel slået til (denne pc kan ikke køre et testmiljø).
 - GitHub-repo og installation via HACS, eller manuel kopiering.
 - Ret de fejl, der viser sig ved opsætning og genstart.
 - De fire tilstande, maxpris til Eco og kontakten Prøvekørsel.

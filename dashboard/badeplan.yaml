@@ -1,0 +1,101 @@
+# Visning til Home Assistant: opret et dashboard, vælg "Rå konfigurationseditor" og indsæt.
+# Kun indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
+views:
+  - title: Vildmarksbad
+    path: vildmarksbad
+    icon: mdi:hot-tub
+    cards:
+      - type: entities
+        title: Badet
+        entities:
+          - entity: select.badeplan_mode
+          - entity: sensor.badeplan_status
+          - entity: sensor.vildmarksbad_temperatur
+            name: Vandtemperatur
+          - entity: number.badeplan_target
+          - entity: switch.badeplan_trial
+          - entity: switch.badeplan_empty
+
+      - type: entities
+        title: Klar nu?
+        entities:
+          - entity: sensor.badeplan_ready_time
+          - entity: sensor.badeplan_ready_cost
+
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: select.badeplan_mode
+            state: eco
+        card:
+          type: entities
+          title: Eco
+          entities:
+            - entity: number.badeplan_max_price
+            - entity: sensor.badeplan_next_heat
+
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: select.badeplan_mode
+            state: planlaeg
+        card:
+          type: vertical-stack
+          cards:
+            - type: entities
+              title: Næste bad
+              entities:
+                - entity: sensor.badeplan_next_bath
+                - entity: sensor.badeplan_expected_temp
+                - entity: datetime.badeplan_extra
+                - entity: number.badeplan_duration
+                - entity: number.badeplan_min_temp
+            - type: entities
+              title: Ugeplan
+              entities:
+                - entity: switch.badeplan_day_mandag
+                - entity: time.badeplan_time_mandag
+                - entity: switch.badeplan_day_tirsdag
+                - entity: time.badeplan_time_tirsdag
+                - entity: switch.badeplan_day_onsdag
+                - entity: time.badeplan_time_onsdag
+                - entity: switch.badeplan_day_torsdag
+                - entity: time.badeplan_time_torsdag
+                - entity: switch.badeplan_day_fredag
+                - entity: time.badeplan_time_fredag
+                - entity: switch.badeplan_day_loerdag
+                - entity: time.badeplan_time_loerdag
+                - entity: switch.badeplan_day_soendag
+                - entity: time.badeplan_time_soendag
+
+      - type: markdown
+        title: Planlagte varmeperioder
+        content: |-
+          {% set plan = state_attr('sensor.badeplan_next_heat', 'plan') %}
+          {% if plan %}
+          | Fra | Til | kr./kWh |
+          | --- | --- | --- |
+          {% for p in plan[:12] -%}
+          | {{ as_timestamp(p.start) | timestamp_custom('%d/%m %H:%M') }} | {{ as_timestamp(p.slut) | timestamp_custom('%d/%m %H:%M') }} | {{ '%.2f' | format(p.pris) }} |
+          {% endfor %}
+          {% else %}
+          Ingen opvarmning planlagt.
+          {% endif %}
+
+      - type: history-graph
+        title: Temperatur, varme og pris
+        hours_to_show: 48
+        entities:
+          - entity: sensor.vildmarksbad_temperatur
+          - entity: binary_sensor.badeplan_heat_planned
+          - entity: sensor.elpris
+
+      - type: entities
+        title: Planen og modellen
+        entities:
+          - entity: sensor.badeplan_plan_energy
+          - entity: sensor.badeplan_plan_cost
+          - entity: sensor.badeplan_heat_rate
+          - entity: sensor.badeplan_heat_loss
+          - entity: binary_sensor.badeplan_fault
+          - entity: button.badeplan_reset_fault

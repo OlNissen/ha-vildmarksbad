@@ -1,14 +1,27 @@
+import importlib.util
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "custom_components" / "vildmarksbad"))
+PACKAGE = Path(__file__).parents[1] / "custom_components" / "vildmarksbad"
 
-from controller import AFTERRUN, Controller, Inputs  # noqa: E402
-from planner import Session, make_slots, plan  # noqa: E402
-from prices import PriceTable  # noqa: E402
-from thermal import ThermalModel  # noqa: E402
+
+def load(name):
+    """Indlaeser en fil uden Home Assistant og uden at skygge for standardbiblioteket."""
+    spec = importlib.util.spec_from_file_location(f"vm_{name}", PACKAGE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+controller, planner = load("controller"), load("planner")
+AFTERRUN, Controller, Inputs = controller.AFTERRUN, controller.Controller, controller.Inputs
+Session, make_slots, plan = planner.Session, planner.make_slots, planner.plan
+earliest_ready, thermostat = planner.earliest_ready, planner.thermostat
+PriceTable = load("prices").PriceTable
+ThermalModel = load("thermal").ThermalModel
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 
@@ -62,6 +75,37 @@ class PlannerTest(unittest.TestCase):
         start = datetime.now()
         run(12, [bath(24 * d + 8) for d in range(5)], min_temp=30, hours=120)
         self.assertLess((datetime.now() - start).total_seconds(), 5)
+
+
+class HoldTest(unittest.TestCase):
+    def hold(self, temp, target=40.0, allowed=None, heating=False):
+        slots = make_slots(NOW, timedelta(hours=24), price_at)
+        allowed = allowed or [True] * len(slots)
+        return thermostat(slots, temp, 2.0, target, allowed, heating, 1.46, 0.008, 1.7)
+
+    def test_heats_now_and_stops_at_target(self):
+        self.assertTrue(self.hold(35).heat_now)
+        self.assertFalse(self.hold(40.0, heating=True).heat_now)
+        self.assertLessEqual(max(self.hold(35).temps), 40.0 + 1e-6)
+
+    def test_hysteresis(self):
+        self.assertFalse(self.hold(39.8).heat_now)
+        self.assertTrue(self.hold(39.8, heating=True).heat_now)
+
+    def test_only_when_allowed(self):
+        slots = make_slots(NOW, timedelta(hours=24), price_at)
+        result = self.hold(20, allowed=[s.price <= 1.5 for s in slots])
+        self.assertTrue(any(result.heat))
+        self.assertTrue(all(s.price <= 1.5 for s, h in zip(result.slots, result.heat) if h))
+
+    def test_earliest_ready(self):
+        slots = make_slots(NOW, timedelta(hours=48), price_at)
+        when, cost = earliest_ready(slots, 30.0, 2.0, 40.0, 1.46, 0.008, 1.7)
+        hours = (when - NOW).total_seconds() / 3600
+        self.assertTrue(7 < hours < 10, hours)
+        self.assertGreater(cost, 0)
+        self.assertEqual(earliest_ready(slots, 41.0, 2.0, 40.0, 1.46, 0.008, 1.7), (NOW, 0.0))
+        self.assertIsNone(earliest_ready(slots, 10.0, 2.0, 40.0, 0.3, 0.02, 1.7))
 
 
 class PriceTest(unittest.TestCase):
@@ -125,6 +169,12 @@ class ControllerTest(unittest.TestCase):
         c.update(inputs(10, want_heat=False, pump_on=True, heater_on=True, pump_ok=True))
         c.update(inputs(20, pump_on=True))
         self.assertEqual(c.update(inputs(60, pump_on=True)).state, "fejl")
+
+    def test_drained_tub_stops_everything_at_once(self):
+        c = Controller()
+        c.update(inputs(pump_on=True, pump_ok=True))
+        out = c.update(inputs(10, pump_on=True, heater_on=True, pump_ok=True, empty=True))
+        self.assertEqual((out.pump, out.heater, out.state), (False, False, "toemt"))
 
     def test_overheat_missing_sensor_and_max(self):
         ok = dict(pump_on=True, pump_ok=True)

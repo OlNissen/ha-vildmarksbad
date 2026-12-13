@@ -26,28 +26,33 @@ CONF_LITRES = "litres"
 CONF_WATTS = "heater_watts"
 CONF_PUMP_MIN_WATTS = "pump_min_watts"
 
-MODE_OFF = "fra"
-MODE_PLAN = "kun_plan"
-MODE_ACTIVE = "aktiv"
-MODES = [MODE_OFF, MODE_PLAN, MODE_ACTIVE]
+MODE_BATHE = "bade"
+MODE_PLANNED = "planlaeg"
+MODE_ECO = "eco"
+MODE_FROST = "frostsikker"
+MODES = [MODE_BATHE, MODE_PLANNED, MODE_ECO, MODE_FROST]
+
+FROST_TEMP = 5.0  # vandet maa aldrig blive koldere, uanset tilstand og pris
 
 DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "loerdag", "soendag"]
 
 STATES = [
-    "fra", "varmer", "venter", "starter_pumpe", "efterloeb", "cirkulerer",
+    "toemt", "varmer", "venter", "starter_pumpe", "efterloeb", "cirkulerer",
     "fejl", "sensor_mangler", "max_temperatur", "ville_varme", "ville_vente",
 ]
 
 MAX_TEMP = 42.0  # her slukker varmen altid
 
 DEFAULT_SETTINGS = {
-    "mode": MODE_PLAN,
+    "mode": MODE_PLANNED,
+    "trial": True,  # Proevekoersel: ingen relaeer roeres
+    "empty": False,
+    "max_price": 1.5,
     "target": 40.0,
     "min_temp": 5.0,
     "duration": 3.0,
     "circulation_hours": 2.0,
     "circulation_minutes": 10.0,
-    "boost": False,
     "extra": None,
     "days": {str(i): {"on": False, "time": "19:00"} for i in range(7)},
 }

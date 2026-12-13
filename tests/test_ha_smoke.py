@@ -1,0 +1,275 @@
+"""Koerer styringen og entiteterne mod en efterligning af Home Assistant.
+
+Det fanger programfejl, men er ikke en test mod en rigtig Home Assistant.
+"""
+import asyncio
+import importlib
+import sys
+import types
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import MagicMock
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+
+CLOCK = [datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)]
+
+
+class _Coordinator:
+    def __init__(self, hass, logger, **kwargs):
+        self.hass = hass
+        self.config_entry = kwargs["config_entry"]
+        self.data = None
+
+    def __class_getitem__(cls, item):
+        return cls
+
+    async def async_refresh(self):
+        self.data = await self._async_update_data()
+
+
+class _Entity:
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+
+    def __class_getitem__(cls, item):
+        return cls
+
+
+class _Store:
+    def __init__(self, *args):
+        self.saved = None
+
+    async def async_load(self):
+        return self.saved
+
+    async def async_save(self, data):
+        self.saved = data
+
+
+def _stub(name, **attributes):
+    module = types.ModuleType(name)
+    module.__dict__.update(attributes)
+    module.__getattr__ = lambda attr: MagicMock(name=f"{name}.{attr}")
+    sys.modules[name] = module
+    parent, _, child = name.rpartition(".")
+    if parent:
+        setattr(sys.modules[parent], child, module)
+
+
+def _install_stubs():
+    _stub("voluptuous")
+    _stub("homeassistant")
+    _stub("homeassistant.const", EVENT_HOMEASSISTANT_STOP="stop")
+    _stub("homeassistant.core", callback=lambda f: f)
+    _stub("homeassistant.config_entries", ConfigFlow=type("F", (), {"__init_subclass__": classmethod(lambda cls, **k: None)}), OptionsFlow=object)
+    _stub("homeassistant.helpers")
+    _stub("homeassistant.helpers.selector")
+    _stub("homeassistant.helpers.event", async_track_state_change_event=lambda *a: None)
+    _stub("homeassistant.helpers.storage", Store=_Store)
+    _stub("homeassistant.helpers.device_registry", DeviceInfo=dict)
+    _stub(
+        "homeassistant.helpers.update_coordinator",
+        DataUpdateCoordinator=_Coordinator,
+        CoordinatorEntity=_Entity,
+    )
+    _stub("homeassistant.util")
+    _stub(
+        "homeassistant.util.dt",
+        utcnow=lambda: CLOCK[0],
+        as_local=lambda value: value,
+        as_utc=lambda value: value.astimezone(timezone.utc),
+        get_default_time_zone=lambda: timezone.utc,
+    )
+    _stub("homeassistant.components")
+    _stub("homeassistant.components.persistent_notification")
+    for name, classes in {
+        "sensor": ["SensorEntity"],
+        "binary_sensor": ["BinarySensorEntity"],
+        "button": ["ButtonEntity"],
+        "select": ["SelectEntity"],
+        "number": ["NumberEntity"],
+        "switch": ["SwitchEntity"],
+        "time": ["TimeEntity"],
+        "datetime": ["DateTimeEntity"],
+    }.items():
+        _stub(f"homeassistant.components.{name}", **{c: type(c, (), {}) for c in classes})
+
+
+_install_stubs()
+PKG = "custom_components.vildmarksbad"
+const = importlib.import_module(f"{PKG}.const")
+coordinator_module = importlib.import_module(f"{PKG}.coordinator")
+importlib.import_module(f"{PKG}.config_flow")
+
+
+class State:
+    def __init__(self, state, attributes=None):
+        self.state = state
+        self.attributes = attributes or {}
+
+
+class Hass:
+    def __init__(self):
+        self.calls = []
+        self.values = {}
+        self.states = types.SimpleNamespace(get=self.values.get)
+        self.services = types.SimpleNamespace(async_call=self._call)
+        self.bus = types.SimpleNamespace(async_listen=lambda *a: None)
+
+    async def _call(self, domain, service, data, blocking):
+        on = service == "turn_on"
+        self.calls.append((data["entity_id"], on))
+        self.values[data["entity_id"]] = State("on" if on else "off")
+        if data["entity_id"] == "switch.pump":
+            self.values["sensor.pump_w"] = State("30" if on else "0")
+            self.values["binary_sensor.flow"] = State("on" if on else "off")
+
+    async def async_add_executor_job(self, job):
+        return job()
+
+
+CONF = {
+    const.CONF_TEMP: "sensor.temp",
+    const.CONF_OUTDOOR: "sensor.out",
+    const.CONF_PRICE: "sensor.price",
+    const.CONF_HEATER: "switch.heater",
+    const.CONF_PUMP: "switch.pump",
+    const.CONF_PUMP_POWER: "sensor.pump_w",
+    const.CONF_FLOW: "binary_sensor.flow",
+    const.CONF_LITRES: 1000,
+    const.CONF_WATTS: 1700,
+    const.CONF_PUMP_MIN_WATTS: 20,
+}
+
+
+def prices(value):
+    return State(
+        str(value),
+        {
+            "raw_today": [
+                {"hour": f"2026-12-13T{h:02d}:00:00+00:00", "price": value} for h in range(24)
+            ]
+        },
+    )
+
+
+class SmokeTest(unittest.TestCase):
+    def setUp(self):
+        CLOCK[0] = datetime(2026, 12, 13, 12, 1, tzinfo=timezone.utc)
+        self.hass = Hass()
+        self.hass.values.update(
+            {
+                "sensor.temp": State("30"),
+                "sensor.out": State("5"),
+                "sensor.price": prices(2.0),
+                "switch.heater": State("off"),
+                "switch.pump": State("off"),
+                "sensor.pump_w": State("0"),
+                "binary_sensor.flow": State("off"),
+            }
+        )
+        entry = types.SimpleNamespace(
+            data=CONF, options={}, entry_id="abc", async_on_unload=lambda f: None
+        )
+        self.co = coordinator_module.Coordinator(self.hass, entry)
+        entry.runtime_data = self.co
+        self.entry = entry
+        self.run_async(self.co.async_setup())
+
+    def run_async(self, coroutine):
+        return asyncio.run(coroutine)
+
+    def set(self, key, value):
+        self.run_async(self.co.async_set(key, value))
+
+    def tick(self, seconds=30):
+        CLOCK[0] += timedelta(seconds=seconds)
+        self.run_async(self.co.async_refresh())
+        return self.co.data["state"]
+
+    def on(self, entity_id):
+        return self.hass.values[entity_id].state == "on"
+
+    def test_trial_run_never_touches_relays(self):
+        self.set("mode", "bade")
+        self.assertEqual(self.tick(), "ville_varme")
+        self.assertEqual(self.hass.calls, [])
+
+    def test_bathe_starts_pump_then_heater(self):
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+        self.assertEqual(self.hass.calls[:2], [("switch.pump", True), ("switch.heater", True)])
+
+    def test_eco_respects_max_price(self):
+        self.set("trial", False)
+        self.set("mode", "eco")
+        self.tick()
+        self.assertFalse(self.on("switch.heater"))
+        self.set("max_price", 2.5)
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+
+    def test_eco_without_prices_does_not_heat(self):
+        self.hass.values["sensor.price"] = State("unavailable")
+        self.set("mode", "eco")
+        self.assertEqual(self.tick(), "ville_vente")
+
+    def test_frost_protection_beats_max_price(self):
+        self.hass.values["sensor.temp"] = State("3")
+        self.set("mode", "eco")
+        self.assertEqual(self.tick(), "ville_varme")
+
+    def test_drained_and_back_to_trial(self):
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.set("empty", True)
+        self.assertFalse(self.on("switch.heater"))
+        self.assertFalse(self.on("switch.pump"))
+        self.assertEqual(self.tick(), "toemt")
+        self.set("empty", False)
+        self.tick(600)
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+        self.set("trial", True)
+        self.assertFalse(self.on("switch.heater"))
+        self.assertTrue(self.on("switch.pump"))  # efterloeb
+        self.tick(301)
+        self.assertFalse(self.on("switch.pump"))
+        calls = len(self.hass.calls)
+        self.tick()
+        self.assertEqual(len(self.hass.calls), calls)
+
+    def test_shutdown_turns_heater_off_for_good(self):
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.run_async(self.co.async_shutdown_heater())
+        self.tick()
+        self.assertFalse(self.on("switch.heater"))
+
+    def test_every_entity_can_be_read(self):
+        for day in range(7):
+            self.run_async(self.co.async_set_day(day, "on", True))
+        for mode in const.MODES:
+            self.set("mode", mode)
+            entities = []
+            for platform in (
+                "binary_sensor", "button", "datetime", "number",
+                "select", "sensor", "switch", "time",
+            ):
+                module = importlib.import_module(f"{PKG}.{platform}")
+                self.run_async(module.async_setup_entry(self.hass, self.entry, entities.extend))
+            for entity in entities:
+                self.assertTrue(entity.entity_id.split(".")[1].startswith("badeplan_"))
+                for name in ("native_value", "is_on", "current_option", "extra_state_attributes"):
+                    getattr(entity, name, None)
+
+
+if __name__ == "__main__":
+    unittest.main()

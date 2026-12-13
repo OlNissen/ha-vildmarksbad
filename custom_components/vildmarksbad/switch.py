@@ -7,23 +7,23 @@ from .entity import BathEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        [Boost(coordinator, "boost")]
+        [Flag(coordinator, "trial"), Flag(coordinator, "empty")]
         + [BathDay(coordinator, day, name) for day, name in enumerate(DAYS)]
     )
 
 
-class Boost(BathEntity, SwitchEntity):
-    """Varm op nu, uanset pris. Slaar fra, naar maalet er naaet."""
+class Flag(BathEntity, SwitchEntity):
+    """En indstilling, der er slaaet til eller fra."""
 
     @property
     def is_on(self):
-        return self.coordinator.settings["boost"]
+        return self.coordinator.settings[self._key]
 
     async def async_turn_on(self, **kwargs):
-        await self.coordinator.async_set("boost", True)
+        await self.coordinator.async_set(self._key, True)
 
     async def async_turn_off(self, **kwargs):
-        await self.coordinator.async_set("boost", False)
+        await self.coordinator.async_set(self._key, False)
 
 
 class BathDay(BathEntity, SwitchEntity):

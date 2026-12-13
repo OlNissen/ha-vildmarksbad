@@ -7,6 +7,7 @@ NUMBERS = {
     "target": (30, 41, 0.5, "°C"),
     "min_temp": (5, 39, 1, "°C"),
     "duration": (1, 12, 0.5, "h"),
+    "max_price": (0, 10, 0.05, "DKK/kWh"),
     "circulation_hours": (0, 12, 1, "h"),
     "circulation_minutes": (6, 30, 1, "min"),
 }

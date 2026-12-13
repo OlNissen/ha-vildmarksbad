@@ -18,13 +18,22 @@ from homeassistant.util import dt as dt_util
 
 from . import const as c
 from .controller import Controller, Inputs
-from .planner import Plan, Session, make_slots, plan
+from .planner import (
+    TOLERANCE,
+    Plan,
+    Session,
+    earliest_ready,
+    make_slots,
+    plan,
+    thermostat,
+)
 from .prices import PriceTable
 from .thermal import ThermalModel
 
 _LOGGER = logging.getLogger(__name__)
 
 HORIZON = timedelta(days=5)
+HOLD_HORIZON = timedelta(days=1)  # Bade, Eco og Frostsikker
 REPLAN = timedelta(minutes=5)
 SETTLE = timedelta(minutes=5)  # pumpetid foer foeleren viser badets vand
 FROST_OUTDOOR = 1.0
@@ -47,6 +56,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._lock = asyncio.Lock()
         self._plan: Plan | None = None
         self._planned_at: datetime | None = None
+        self._ready: tuple[datetime, float] | None = None
+        self._want_heat = False
         self._pump_since: datetime | None = None
         self._reliable: tuple[datetime, float] | None = None
         self._outdoor = 5.0
@@ -89,7 +100,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         )
 
     async def async_set(self, key: str, value) -> None:
-        if key == "mode" and self.settings["mode"] == c.MODE_ACTIVE and value != c.MODE_ACTIVE:
+        if key == "trial" and value and not self.settings["trial"]:
             self._releasing = True  # sluk paent, foer relaeerne slippes
         self.settings[key] = value
         self._planned_at = None
@@ -110,7 +121,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
     async def async_shutdown_heater(self, _event: Event | None = None) -> None:
         async with self._lock:
             self._stopped = True  # intet maa taende igen efter dette
-            if self.settings["mode"] == c.MODE_ACTIVE or self._releasing:
+            if not self.settings["trial"] or self._releasing:
                 await self._switch(self.conf[c.CONF_HEATER], False)
 
     async def _switch(self, entity_id: str, on: bool) -> None:
@@ -152,7 +163,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
             key=lambda s: s.start,
         )
 
-    async def _make_plan(self, now: datetime, temp: float) -> Plan:
+    async def _make_plan(
+        self, now: datetime, temp: float
+    ) -> tuple[Plan, tuple[datetime, float] | None]:
         state = self.hass.states.get(self.conf[c.CONF_PRICE])
         prices = PriceTable(state.attributes if state else {})
         self._prices_missing = not prices
@@ -160,20 +173,33 @@ class Coordinator(DataUpdateCoordinator[dict]):
         price_at = prices.at if prices else lambda when: (0.0, True)
         sessions = self.sessions(now)
         settings = dict(self.settings)
+        mode = settings["mode"]
         outdoor = self._outdoor
+        heating = self._want_heat
+        missing = self._prices_missing
+        rate, loss = self.model.heat_rate, self.model.loss
+        power = self.conf[c.CONF_WATTS] / 1000
 
-        def work() -> Plan:
-            return plan(
-                make_slots(now, HORIZON, price_at),
-                temp,
-                outdoor,
-                sessions,
-                settings["min_temp"],
-                c.MAX_TEMP,
-                self.model.heat_rate,
-                self.model.loss,
-                self.conf[c.CONF_WATTS] / 1000,
-            )
+        def work():
+            slots = make_slots(now, HORIZON, price_at)
+            ready = earliest_ready(slots, temp, outdoor, settings["target"], rate, loss, power)
+            if mode == c.MODE_PLANNED:
+                result = plan(
+                    slots, temp, outdoor, sessions, settings["min_temp"],
+                    c.MAX_TEMP, rate, loss, power,
+                )
+            else:
+                hold = [s for s in slots if s.start < now + HOLD_HORIZON]
+                if mode == c.MODE_ECO:
+                    # Uden priser kan maxprisen ikke overholdes: saa varmes der ikke.
+                    allowed = [not missing and s.price <= settings["max_price"] for s in hold]
+                else:
+                    allowed = [True] * len(hold)
+                target = c.FROST_TEMP if mode == c.MODE_FROST else settings["target"]
+                result = thermostat(
+                    hold, temp, outdoor, target, allowed, heating, rate, loss, power
+                )
+            return result, None if missing else ready
 
         return await self.hass.async_add_executor_job(work)
 
@@ -195,7 +221,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         heating = heater_on
         if self.conf.get(c.CONF_HEATER_POWER):
             heating = (self._number(c.CONF_HEATER_POWER) or 0) > 200
-        if self.model.observe(now, temp, self._outdoor, heating, reliable):
+        empty = self.settings["empty"]
+        if not empty and self.model.observe(now, temp, self._outdoor, heating, reliable):
             await self._save()
 
         # Staaende vand i roeret koeler hurtigere end badet: brug sidste gode maaling.
@@ -209,38 +236,38 @@ class Coordinator(DataUpdateCoordinator[dict]):
             )
 
         mode = self.settings["mode"]
-        if estimate is None:
-            self._plan = None
+        if estimate is None or empty:
+            self._plan, self._ready = None, None
         elif (
             self._plan is None
             or self._planned_at is None
+            or mode != c.MODE_PLANNED  # termostatstyring skal reagere med det samme
             or now - self._planned_at >= REPLAN
             or self._plan.slots[0].end <= now
         ):
-            self._plan = await self._make_plan(now, estimate)
+            self._plan, self._ready = await self._make_plan(now, estimate)
             self._planned_at = now
 
-        if self.settings["boost"] and estimate is not None and estimate >= self.settings["target"]:
-            self.settings["boost"] = False
-            await self._save()
-
-        want_heat = mode != c.MODE_OFF and (
-            self.settings["boost"] or bool(self._plan and self._plan.heat_now)
+        frost = estimate is not None and (
+            estimate < c.FROST_TEMP - TOLERANCE or (self._want_heat and estimate < c.FROST_TEMP)
         )
-        want_pump = mode != c.MODE_OFF and self._circulate(now)
+        want_heat = not empty and (frost or bool(self._plan and self._plan.heat_now))
+        want_pump = not empty and self._circulate(now)
+        self._want_heat = want_heat
 
-        if (mode == c.MODE_ACTIVE or self._releasing) and not self._stopped:
+        trial = self.settings["trial"]
+        if (not trial or self._releasing) and not self._stopped:
             state = await self._control(now, temp, pump_on, heater_on, want_heat, want_pump)
-        elif mode == c.MODE_PLAN:
-            state = "ville_varme" if want_heat else "ville_vente"
         else:
-            state = "fra"
+            state = "ville_varme" if want_heat else "ville_vente"
 
+        sessions = self.sessions(now) if mode == c.MODE_PLANNED else []
         return {
             "state": state,
             "plan": self._plan,
+            "ready": self._ready,
             "temp": estimate,
-            "sessions": self.sessions(now),
+            "sessions": sessions,
             "want_heat": want_heat,
             "fault": self.controller.fault,
             "prices_missing": self._prices_missing,
@@ -264,7 +291,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         want_heat: bool,
         want_pump: bool,
     ) -> str:
-        releasing = self.settings["mode"] != c.MODE_ACTIVE
+        releasing = self.settings["trial"]
         pump_ok = True
         if self.conf.get(c.CONF_PUMP_POWER):
             pump_ok = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
@@ -282,6 +309,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 heater_on=heater_on,
                 pump_ok=pump_ok,
                 overheat=any(self._is_on(e) for e in self.conf.get(c.CONF_OVERHEAT) or []),
+                empty=self.settings["empty"] and not releasing,
             )
         )
         # Varmen slukkes foer pumpen og taendes efter den.

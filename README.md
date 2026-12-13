@@ -3,31 +3,40 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.1.0 er ikke afprøvet i Home Assistant endnu.** Start med tilstanden *Kun plan*.
+**Version 0.2.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
 Kopiér `custom_components/vildmarksbad` til Home Assistants `custom_components`, genstart,
-og tilføj integrationen **Vildmarksbad** under Enheder og tjenester.
-
-## Brug
-
-| Indstilling | Betydning |
-| --- | --- |
-| Bad mandag … søndag + klar kl. | Ugeplanen |
-| Ekstra bad klar | Et enkelt bad uden for ugeplanen |
-| Badetemperatur / Badets varighed | Holdes fra "klar kl." og så længe badet varer |
-| Laveste temperatur | Vandet må ikke blive koldere (5 °C = kun frostsikring) |
-| Varm op nu | Varmer straks til badetemperaturen |
-| Målekørsel | Pumpen kører med mellemrum, så føleren viser badets temperatur |
+og tilføj integrationen **Vildmarksbad** under Enheder og tjenester. Dashboardet ligger i
+`dashboard/badeplan.yaml`.
 
 ## Tilstande
 
-- **Fra**: intet planlægges eller styres.
-- **Kun plan** (standard): viser, hvad den ville gøre. Rører ingen relæer.
-- **Aktiv**: integrationen ejer pumpe- og varmerelæet.
+| Tilstand | Hvad den gør |
+| --- | --- |
+| Bade | Varmer straks og holder badetemperaturen, uanset pris. Bliver ved, til du skifter |
+| Planlæg tid | Badet er klar til "klar kl.", varmet i de billigste kvarterer |
+| Eco | Varmer kun, når prisen er højst din maxpris. Uden priser varmes der ikke |
+| Frostsikker | Holder kun vandet over 5 °C |
 
-## Før du vælger Aktiv
+Vandet holdes over 5 °C i alle tilstande, også når prisen er over maxprisen.
+
+## Indstillinger
+
+| Indstilling | Betydning |
+| --- | --- |
+| Bad mandag … søndag + klar kl. | Ugeplanen (Planlæg tid) |
+| Ekstra bad klar | Et enkelt bad uden for ugeplanen |
+| Badetemperatur / Badets varighed | Holdes fra "klar kl." og så længe badet varer |
+| Laveste temperatur | Vandet må ikke blive koldere i Planlæg tid |
+| Maxpris i Eco | Højeste pris i kr./kWh, der må varmes til |
+| Klar nu: tidligst / pris | Hvornår badet kan være varmt, hvis der varmes fra nu |
+| Målekørsel | Pumpen kører med mellemrum, så føleren viser badets temperatur |
+| Prøvekørsel | Viser, hvad den ville gøre. Rører ingen relæer |
+| Badet er tømt | Slukker pumpe og varme |
+
+## Før du slår Prøvekørsel fra
 
 To styringer må ikke skrive til samme relæ. Slå disse fra først:
 

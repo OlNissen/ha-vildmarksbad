@@ -49,7 +49,6 @@
       "status": {
         "name": "Status",
         "state": {
-          "fra": "Off",
           "varmer": "Heating",
           "venter": "Waiting",
           "starter_pumpe": "Starting pump",
@@ -58,8 +57,9 @@
           "fejl": "Fault",
           "sensor_mangler": "Temperature sensor missing",
           "max_temperatur": "Maximum temperature",
-          "ville_varme": "Plan only: would heat",
-          "ville_vente": "Plan only: would wait"
+          "ville_varme": "Trial: would heat",
+          "ville_vente": "Trial: would wait",
+          "toemt": "Tub is drained"
         }
       },
       "next_heat": {
@@ -82,6 +82,12 @@
       },
       "heat_loss": {
         "name": "Heat loss"
+      },
+      "ready_time": {
+        "name": "Ready now: earliest"
+      },
+      "ready_cost": {
+        "name": "Ready now: cost"
       }
     },
     "binary_sensor": {
@@ -101,9 +107,10 @@
       "mode": {
         "name": "Mode",
         "state": {
-          "fra": "Off",
-          "kun_plan": "Plan only",
-          "aktiv": "Active"
+          "bade": "Bathe",
+          "planlaeg": "Plan a time",
+          "eco": "Eco",
+          "frostsikker": "Frost protection"
         }
       }
     },
@@ -122,12 +129,12 @@
       },
       "circulation_minutes": {
         "name": "Measuring run length"
+      },
+      "max_price": {
+        "name": "Max price in Eco"
       }
     },
     "switch": {
-      "boost": {
-        "name": "Heat now"
-      },
       "day_mandag": {
         "name": "Bath Monday"
       },
@@ -148,6 +155,12 @@
       },
       "day_soendag": {
         "name": "Bath Sunday"
+      },
+      "trial": {
+        "name": "Trial run"
+      },
+      "empty": {
+        "name": "Tub is drained"
       }
     },
     "time": {

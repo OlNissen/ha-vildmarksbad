@@ -49,7 +49,6 @@
       "status": {
         "name": "Status",
         "state": {
-          "fra": "Fra",
           "varmer": "Varmer",
           "venter": "Venter",
           "starter_pumpe": "Starter pumpen",
@@ -58,8 +57,9 @@
           "fejl": "Fejl",
           "sensor_mangler": "Temperaturføler mangler",
           "max_temperatur": "Maksimal temperatur",
-          "ville_varme": "Kun plan: ville varme",
-          "ville_vente": "Kun plan: ville vente"
+          "ville_varme": "Prøvekørsel: ville varme",
+          "ville_vente": "Prøvekørsel: ville vente",
+          "toemt": "Badet er tømt"
         }
       },
       "next_heat": {
@@ -82,6 +82,12 @@
       },
       "heat_loss": {
         "name": "Varmetab"
+      },
+      "ready_time": {
+        "name": "Klar nu: tidligst"
+      },
+      "ready_cost": {
+        "name": "Klar nu: pris"
       }
     },
     "binary_sensor": {
@@ -101,9 +107,10 @@
       "mode": {
         "name": "Tilstand",
         "state": {
-          "fra": "Fra",
-          "kun_plan": "Kun plan",
-          "aktiv": "Aktiv"
+          "bade": "Bade",
+          "planlaeg": "Planlæg tid",
+          "eco": "Eco",
+          "frostsikker": "Frostsikker"
         }
       }
     },
@@ -122,12 +129,12 @@
       },
       "circulation_minutes": {
         "name": "Målekørslens længde"
+      },
+      "max_price": {
+        "name": "Maxpris i Eco"
       }
     },
     "switch": {
-      "boost": {
-        "name": "Varm op nu"
-      },
       "day_mandag": {
         "name": "Bad mandag"
       },
@@ -148,6 +155,12 @@
       },
       "day_soendag": {
         "name": "Bad søndag"
+      },
+      "trial": {
+        "name": "Prøvekørsel"
+      },
+      "empty": {
+        "name": "Badet er tømt"
       }
     },
     "time": {

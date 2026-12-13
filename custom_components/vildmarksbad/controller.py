@@ -23,6 +23,7 @@ class Inputs:
     heater_on: bool
     pump_ok: bool  # effekt og flow er i orden
     overheat: bool
+    empty: bool = False  # badet er toemt
 
 
 @dataclass
@@ -51,6 +52,12 @@ class Controller:
             self._afterrun_until = now + AFTERRUN
 
     def update(self, i: Inputs) -> Command:
+        if i.empty:
+            # Intet vand: sluk begge dele straks, uden efterloeb.
+            self._heating = False
+            self._afterrun_until = None
+            self._bad_since = None
+            return Command(False, False, "toemt")
         if i.overheat:
             self.fault = FAULT_OVERHEAT
         if self.fault:
