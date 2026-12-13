@@ -85,6 +85,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             if saved.get("model") == MODEL_VERSION:
                 self.model.loss = saved.get("loss", self.model.loss)
         self.controller.fault = saved.get("fault")
+        self.controller.restore(saved.get("control", {}), dt_util.utcnow())
         self._runtime = saved.get("runtime", {})
         self.usage = Usage(saved.get("usage"))
         watched = [
@@ -115,6 +116,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "heat_rate": self.model.heat_rate,
                 "loss": self.model.loss,
                 "fault": self.controller.fault,
+                "control": self.controller.memory(),
                 "runtime": self._runtime,
                 "usage": self.usage.days,
             }
@@ -146,7 +148,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
         async with self._lock:
             self._stopped = True  # intet maa taende igen efter dette
             if not self.settings["trial"] or self._releasing:
+                heater_on = self._is_on(self.conf[c.CONF_HEATER])
                 await self._switch(self.conf[c.CONF_HEATER], False)
+                self.controller.shutdown(dt_util.utcnow(), heater_on)
+                await self._save()
 
     async def _switch(self, entity_id: str, on: bool) -> None:
         await self.hass.services.async_call(
@@ -486,6 +491,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             second = self._number(c.CONF_SECOND_TEMP)
             if second is None:
                 temp = None  # uden begge foelere varmes der ikke
+        memory_before = self.controller.memory()
         command = self.controller.update(
             Inputs(
                 now=now,
@@ -526,6 +532,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 title="Vildmarksbad",
                 notification_id=f"{c.DOMAIN}_fejl",
             )
+            await self._save()
+        if self.controller.memory() != memory_before:
             await self._save()
         if releasing and not command.pump:
             self._releasing = False

@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.5.2 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.5.3 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 

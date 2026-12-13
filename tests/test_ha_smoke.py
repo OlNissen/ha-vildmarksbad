@@ -371,6 +371,17 @@ class SmokeTest(unittest.TestCase):
         asyncio.run(self.co.async_setup())
         self.assertEqual(self.co.model.loss, 0.005)
 
+    def test_shutdown_while_heating_is_remembered(self):
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+        self.assertTrue(self.co._store.saved["control"]["heating"])
+        asyncio.run(self.co.async_shutdown_heater())
+        self.assertFalse(self.on("switch.heater"))
+        self.assertIsNotNone(self.co._store.saved["control"]["afterrun"])
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

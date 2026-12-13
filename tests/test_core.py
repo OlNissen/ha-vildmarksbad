@@ -238,6 +238,16 @@ class ControllerTest(unittest.TestCase):
         out = c.update(inputs(10, pump_on=True, heater_on=True, pump_ok=True, empty=True))
         self.assertEqual((out.pump, out.heater, out.state), (False, False, "toemt"))
 
+    def test_afterrun_survives_a_restart(self):
+        old = Controller()
+        old.update(inputs(pump_on=True, pump_ok=True))
+        for memory in (old.memory(), {"heating": True, "afterrun": None}):
+            new = Controller()
+            new.restore(memory, inputs().now)
+            out = new.update(inputs(60, want_heat=False, pump_on=True))
+            self.assertEqual((out.pump, out.heater, out.state), (True, False, "efterloeb"))
+            self.assertFalse(new.update(inputs(400, want_heat=False, pump_on=True)).pump)
+
     def test_second_sensor_limits(self):
         out = Controller().update(inputs(pump_on=True, pump_ok=True, second_temp=42.5))
         self.assertFalse(out.heater)

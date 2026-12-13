@@ -47,6 +47,21 @@ class Controller:
         self._heating = False
         self._rise_from: tuple[datetime, float] | None = None
 
+    def memory(self) -> dict:
+        """Det, der skal overleve en genstart."""
+        until = self._afterrun_until
+        return {"heating": self._heating, "afterrun": until.isoformat() if until else None}
+
+    def restore(self, memory: dict, now: datetime) -> None:
+        if memory.get("heating"):
+            # HA gik ned under opvarmning: koel elementet en hel omgang.
+            self._afterrun_until = now + AFTERRUN
+        elif memory.get("afterrun"):
+            self._afterrun_until = datetime.fromisoformat(memory["afterrun"])
+
+    def shutdown(self, now: datetime, heater_on: bool) -> None:
+        self._stop_heater(now, heater_on)
+
     def reset(self) -> None:
         self.fault = None
         self._bad_since = None
