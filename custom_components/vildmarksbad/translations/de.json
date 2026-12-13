@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Advanced Hot Tub",
+        "data": {
+          "temperature_sensor": "Wassertemperatur",
+          "outdoor_sensor": "Außentemperatur",
+          "price_sensor": "Strompreis",
+          "heater_switch": "Schalter Heizung",
+          "pump_switch": "Schalter Pumpe",
+          "pump_power_sensor": "Leistung Pumpe",
+          "heater_power_sensor": "Leistung Heizung",
+          "flow_sensor": "Durchflusssensor",
+          "overheat_sensors": "Überhitzungsalarme der Relais",
+          "litres": "Wassermenge",
+          "heater_watts": "Heizleistung",
+          "pump_min_watts": "Mindestleistung der Pumpe vor dem Heizen",
+          "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
+          "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
+          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Advanced Hot Tub",
+        "data": {
+          "temperature_sensor": "Wassertemperatur",
+          "outdoor_sensor": "Außentemperatur",
+          "price_sensor": "Strompreis",
+          "heater_switch": "Schalter Heizung",
+          "pump_switch": "Schalter Pumpe",
+          "pump_power_sensor": "Leistung Pumpe",
+          "heater_power_sensor": "Leistung Heizung",
+          "flow_sensor": "Durchflusssensor",
+          "overheat_sensors": "Überhitzungsalarme der Relais",
+          "litres": "Wassermenge",
+          "heater_watts": "Heizleistung",
+          "pump_min_watts": "Mindestleistung der Pumpe vor dem Heizen",
+          "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
+          "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
+          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "varmer": "Heizt",
+          "venter": "Wartet",
+          "starter_pumpe": "Pumpe startet",
+          "efterloeb": "Nachlauf",
+          "cirkulerer": "Umwälzung",
+          "fejl": "Störung",
+          "sensor_mangler": "Temperatursensor fehlt",
+          "max_temperatur": "Höchsttemperatur",
+          "ville_varme": "Probelauf: würde heizen",
+          "ville_vente": "Probelauf: würde warten",
+          "toemt": "Bad ist entleert",
+          "shelly_svarer_ikke": "Shelly antwortet nicht",
+          "venter_paa_udstyr": "Wartet auf die Geräte"
+        }
+      },
+      "next_heat": {
+        "name": "Nächstes Heizen"
+      },
+      "next_bath": {
+        "name": "Nächstes Bad"
+      },
+      "expected_temp": {
+        "name": "Erwartete Temperatur beim nächsten Bad"
+      },
+      "plan_cost": {
+        "name": "Kosten des Plans"
+      },
+      "plan_energy": {
+        "name": "Verbrauch des Plans"
+      },
+      "heat_rate": {
+        "name": "Aufheizgeschwindigkeit"
+      },
+      "heat_loss": {
+        "name": "Wärmeverlust"
+      },
+      "ready_time": {
+        "name": "Sofort bereit: frühestens"
+      },
+      "ready_cost": {
+        "name": "Sofort bereit: Kosten"
+      },
+      "filter_today": {
+        "name": "Pumpenzeit heute"
+      },
+      "filter_week_done": {
+        "name": "Pumpenzeit diese Woche"
+      },
+      "energy_today": {
+        "name": "Verbrauch heute"
+      },
+      "energy_week": {
+        "name": "Verbrauch diese Woche"
+      },
+      "energy_month": {
+        "name": "Verbrauch diesen Monat"
+      },
+      "cost_today": {
+        "name": "Kosten heute"
+      },
+      "cost_week": {
+        "name": "Kosten diese Woche"
+      },
+      "cost_month": {
+        "name": "Kosten diesen Monat"
+      },
+      "forecast_cost": {
+        "name": "Erwartete Kosten, nächste 7 Tage"
+      }
+    },
+    "binary_sensor": {
+      "heat_planned": {
+        "name": "Heizen jetzt geplant"
+      },
+      "fault": {
+        "name": "Störung"
+      }
+    },
+    "button": {
+      "reset_fault": {
+        "name": "Störung zurücksetzen"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Betriebsart",
+        "state": {
+          "bade": "Baden",
+          "planlaeg": "Zeit planen",
+          "eco": "Eco",
+          "frostsikker": "Frostschutz",
+          "smart": "Smart (warm halten, am günstigsten)"
+        }
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Badetemperatur"
+      },
+      "min_temp": {
+        "name": "Mindesttemperatur"
+      },
+      "duration": {
+        "name": "Badedauer"
+      },
+      "circulation_hours": {
+        "name": "Umwälzung alle"
+      },
+      "circulation_minutes": {
+        "name": "Dauer der Umwälzung"
+      },
+      "max_price": {
+        "name": "Höchstpreis in Eco"
+      },
+      "filter_day": {
+        "name": "Mindestfilterzeit pro Tag"
+      },
+      "filter_week": {
+        "name": "Mindestfilterzeit pro Woche"
+      },
+      "smart_min": {
+        "name": "Smart: darf sinken auf"
+      }
+    },
+    "switch": {
+      "day_mandag": {
+        "name": "Baden Montag"
+      },
+      "day_tirsdag": {
+        "name": "Baden Dienstag"
+      },
+      "day_onsdag": {
+        "name": "Baden Mittwoch"
+      },
+      "day_torsdag": {
+        "name": "Baden Donnerstag"
+      },
+      "day_fredag": {
+        "name": "Baden Freitag"
+      },
+      "day_loerdag": {
+        "name": "Baden Samstag"
+      },
+      "day_soendag": {
+        "name": "Baden Sonntag"
+      },
+      "trial": {
+        "name": "Probelauf"
+      },
+      "empty": {
+        "name": "Bad ist entleert"
+      },
+      "bathing": {
+        "name": "Ich gehe jetzt baden"
+      }
+    },
+    "time": {
+      "time_mandag": {
+        "name": "Montag bereit um"
+      },
+      "time_tirsdag": {
+        "name": "Dienstag bereit um"
+      },
+      "time_onsdag": {
+        "name": "Mittwoch bereit um"
+      },
+      "time_torsdag": {
+        "name": "Donnerstag bereit um"
+      },
+      "time_fredag": {
+        "name": "Freitag bereit um"
+      },
+      "time_loerdag": {
+        "name": "Samstag bereit um"
+      },
+      "time_soendag": {
+        "name": "Sonntag bereit um"
+      }
+    },
+    "datetime": {
+      "extra": {
+        "name": "Zusätzliches Bad bereit"
+      }
+    }
+  }
+}

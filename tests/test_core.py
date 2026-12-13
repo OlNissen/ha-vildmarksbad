@@ -1,3 +1,4 @@
+import json
 import importlib.util
 import sys
 import unittest
@@ -163,6 +164,21 @@ class SmartTest(unittest.TestCase):
         self.assertLessEqual(max(result.temps), 41.0 + 1e-6)
         cheap = sum(u for s, u in zip(result.slots, result.used) if s.start.hour < 6)
         self.assertGreater(cheap / result.energy_kwh, 0.9)
+
+
+class TranslationTest(unittest.TestCase):
+    def test_all_languages_have_the_same_texts(self):
+        folder = Path(__file__).parents[1] / "custom_components" / "vildmarksbad" / "translations"
+
+        def keys(node, path=""):
+            if not isinstance(node, dict):
+                return {path}
+            return set().union(*(keys(v, f"{path}.{k}") for k, v in node.items()))
+
+        files = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+        self.assertEqual(set(files), {"da", "de", "en", "nb", "sv"})
+        for lang, data in files.items():
+            self.assertEqual(keys(data), keys(files["en"]), lang)
 
 
 class LidTest(unittest.TestCase):

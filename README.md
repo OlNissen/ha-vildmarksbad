@@ -1,9 +1,13 @@
+<img src="docs/logo/logo.png" alt="Advanced Hot Tub" width="360">
+
 # Advanced Hot Tub
+
+**[Manual (dansk)](docs/manual.md)** · [Manual (English)](docs/manual_en.md) · [Udviklingsplan](docs/udviklingsplan.md)
 
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.7.3 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.8.0 er ny og kun i drift ét sted.** Sikringerne er ikke fejlprøvet på et anlæg endnu. Begynd med **Prøvekørsel** slået til.
 
 ## Installation
 

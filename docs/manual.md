@@ -1,0 +1,176 @@
+<img src="logo/logo.png" alt="Advanced Hot Tub" width="360">
+
+# Manual
+
+Dansk · [English](manual_en.md)
+
+Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
+er billigst. Manualen passer til version 0.8.0.
+
+1. [Til familien](#1-til-familien)
+2. [Vælg tilstand](#2-vælg-tilstand)
+3. [Indstillinger](#3-indstillinger)
+4. [Pumpe og filter](#4-pumpe-og-filter)
+5. [Forbrug og pris](#5-forbrug-og-pris)
+6. [Status og fejl](#6-status-og-fejl)
+7. [Sikkerhed](#7-sikkerhed)
+8. [Installation](#8-installation)
+9. [Spørgsmål og svar](#9-spørgsmål-og-svar)
+
+## 1. Til familien
+
+Åbn fanen **Familie**.
+
+| Du ser | Det betyder |
+| --- | --- |
+| ✅ Badet er klar | Hop i |
+| ⏳ Ikke varmt endnu | Vælg under **Vi vil bade**, hvornår I vil i |
+| 🛁 God fornøjelse | Knappen er tændt |
+| ⚠️ Badet har en fejl | Hent den, der passer badet |
+
+**Gå i bad nu**
+
+1. Tag låget af, og tryk **Jeg går i bad nu**.
+2. Pumpen starter. Er vandet under badetemperaturen, tænder varmen.
+3. Læg låget på bagefter. Knappen slår selv fra, men du kan også trykke den fra.
+
+Knappen slår selv fra efter badets længde (normalt 3 timer), eller tidligere når temperaturen tyder på,
+at låget er på igen. Det sidste er et skøn og kan tage fejl.
+
+**Bad senere:** tryk **Vi vil bade**, og vælg dag og tid. Et koldt bad tager mange timer at varme op
+(ca. 0,8 °C i timen for 1600 liter og 1,7 kW), så vælg hellere et tidspunkt end at trykke "nu".
+
+## 2. Vælg tilstand
+
+| Tilstand | Brug den når | Sådan gør den |
+| --- | --- | --- |
+| **Smart** | Badet skal altid være næsten klar | Holder vandet mellem "Smart: bund" og badetemperaturen og varmer i de billigste kvarterer |
+| **Planlæg tid** | I bader på faste tidspunkter | Varmt til tidspunktet; ellers køler vandet af til "Aldrig under" |
+| **Bade** | Badet skal være varmt nu og blive ved | Holder badetemperaturen uanset pris |
+| **Eco** | Prisen bestemmer | Varmer kun, når prisen er højst din maxpris. Uden priser varmes der ikke |
+| **Frostsikker** | Badet står stille om vinteren | Holder kun vandet over 5 °C |
+
+Faste badedage og et ekstra bad bruges i **Smart** og **Planlæg tid**.
+
+**Smart bund:** jo lavere, jo billigere, men jo længere tid tager et spontant bad. Med 38 °C er der
+under 4 timer op til 41 °C. Med 30 °C er der omkring 14 timer.
+
+## 3. Indstillinger
+
+| Indstilling | Område | Betydning |
+| --- | --- | --- |
+| Badetemperatur | 30–41 °C | Den temperatur, badet skal have |
+| Smart: bund | 25–40 °C | Så koldt må badet blive i Smart |
+| Aldrig under | 5–39 °C | Nedre grænse i Planlæg tid |
+| Eco: pris | 0–10 kr./kWh | Højeste pris, Eco må varme til |
+| Badets længde | 1–12 timer | Hvor længe badet holdes varmt, og hvornår knappen slår fra |
+| Faste badedage | mandag–søndag | Dag og klokkeslæt, hvor vandet skal være varmt |
+| Et ekstra bad | dag og tid | Ét bad uden for ugeplanen |
+| Prøvekørsel | til/fra | Viser, hvad den ville gøre. Rører ingen relæer og giver **ingen frostsikring** |
+| Badet er tømt | til/fra | Slukker pumpe og varme. **Ingen frostsikring** af vand, der står i rør og pumpe |
+
+## 4. Pumpe og filter
+
+| Indstilling | Område | Betydning |
+| --- | --- | --- |
+| Mindste filtertid pr. dag | 0–24 timer | Pumpen kører mindst så længe hvert døgn |
+| Mindste filtertid pr. uge | 0–100 timer | Mindst i alt fra mandag til søndag |
+| Cirkulation hver | 0–12 timer | En kort, fast kørsel med mellemrum; 0 slår den fra |
+| Cirkulationens længde | 6–30 minutter | Hvor længe hver af de korte kørsler varer |
+
+Tid, hvor pumpen alligevel kører, tæller med i filtertiden. Resten lægges i de billigste kvarterer.
+Spørg leverandøren af dit filter, hvor meget det skal køre.
+
+## 5. Forbrug og pris
+
+- **Brugt** og **pris** vises for i dag, ugen og måneden, målt på varmelegemet og pumpen.
+- **Prisprognosen** viser ventet forbrug og pris dag for dag. En stjerne betyder, at dagen bygger på
+  skønnede priser, som kan ændre sig meget.
+- Priserne kommer fra din prissensor. Tjek selv, om den har tariffer og moms med.
+
+Varmemodellen lærer løbende, hvor hurtigt badet varmer og køler, så prognosen bliver bedre med tiden.
+
+## 6. Status og fejl
+
+| Status | Betydning | Gør |
+| --- | --- | --- |
+| Venter | Intet at lave lige nu | |
+| Starter pumpen | Venter på pumpeeffekt og flow | |
+| Varmer | Pumpe og varme kører | |
+| Efterkøring | Pumpen køler varmelegemet i 5 minutter | |
+| Cirkulerer | Pumpen kører uden varme | |
+| Venter på udstyret | En sensor eller et relæ melder sig ikke | Vent, og tjek strøm og net |
+| Shelly svarer ikke | Varmen kan ikke tændes sikkert | Tjek Shelly'en og netværket |
+| Temperatursensor mangler | Der varmes ikke uden måling | Tjek føleren |
+| Maksimumtemperatur | Vandet er for varmt, eller der løber for lidt igennem | Tjek filter og pumpe, hvis det gentager sig |
+| Badet er tømt | Alt er slukket | Slå kontakten fra, når der er vand i igen |
+| Fejl | Varmen er låst slukket | Find årsagen, og tryk **Nulstil fejl** |
+
+| Fejl | Sandsynlig årsag |
+| --- | --- |
+| Pumpe eller flow | Stoppet filter, lukket hane, luft i pumpen eller defekt pumpe |
+| Overophedning | Et relæ melder, at det er for varmt. Tjek installationen |
+| Temperaturen stiger ikke | Låget er af i hårdt vejr, føleren sidder forkert, eller varmelegemet virker ikke |
+
+## 7. Sikkerhed
+
+Det gør integrationen:
+
+- Pumpen starter før varmen, og varmen slukkes før pumpen.
+- Varmen slukkes straks, hvis flowet forsvinder. Kommer der ikke flow inden 30 sekunder, låses den.
+- Der varmes ikke ved 42 °C, uden temperaturmåling, eller hvis vandet ved varmen er 5 °C varmere end badet.
+- Stiger temperaturen ikke på to timers varme, stoppes der med en fejl (ikke mens badeknappen er tændt).
+- Med Shelly-adressen udfyldt slukker varmen selv efter 5 minutter, hvis Home Assistant går i stå.
+- Frostsikring: vandet holdes over 5 °C, og pumpen kører hver time, når der er under 1 °C ude.
+
+Det gør den **ikke**:
+
+- Den erstatter ikke en mekanisk overkogningssikring på varmelegemet eller en fejlstrømsafbryder.
+  Lad en elinstallatør stå for den faste installation.
+- Den kan ikke måle, om låget er på, eller om nogen er i badet.
+- Den måler ikke vandkvaliteten.
+
+Mærk altid på vandet, før børn går i.
+
+## 8. Installation
+
+**Du skal bruge**
+
+- Home Assistant 2025.1 eller nyere (logoet vises fra 2026.3).
+- Relæ til pumpe og relæ til varme, f.eks. Shelly 2PM.
+- En temperaturføler i badet og en udetemperatur.
+- En elprissensor fra Energi Data Service eller Nord Pool.
+- Anbefalet: flowføler, effektmåling, en ekstra føler i flowet ved varmen.
+- Til graferne: `apexcharts-card`.
+
+**Trin**
+
+1. Tilføj repoet i HACS/Marketplace som brugerdefineret integration, og installér. Eller kopiér
+   `custom_components/vildmarksbad` til Home Assistants `custom_components`.
+2. Genstart, og tilføj **Advanced Hot Tub** under **Enheder og tjenester**.
+3. Vælg følere og relæer, skriv vandmængde og varmelegemets effekt. Skriv eventuelt Shelly'ens
+   IP-adresse og udgangen til varmen. Shelly'en må ikke have adgangskode.
+4. Sæt i Shelly'en varmeudgangen til at være **slukket**, når strømmen kommer igen.
+5. Opret et dashboard, og indsæt `dashboard/badeplan.yaml` i den rå konfigurationseditor.
+6. Lad **Prøvekørsel** være slået til, til planerne ser rigtige ud.
+7. Slå al anden styring af de samme relæer fra. To styringer på ét relæ får det til at klapre.
+8. Slå Prøvekørsel fra, mens du er hjemme, og afprøv: stop pumpen under opvarmning, og genstart
+   Home Assistant under opvarmning. Varmen skal slukke begge gange.
+
+Valg af følere og relæer ændres senere under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
+
+## 9. Spørgsmål og svar
+
+**Hvorfor varmer den ikke, når jeg trykker "Jeg går i bad nu"?**
+Vandet er allerede på badetemperaturen, Prøvekørsel er slået til, badet er markeret tømt, der er en
+fejl, eller varmen har været slukket i under 5 minutter.
+
+**Hvorfor varmer den midt om natten?** Der er strømmen billigst.
+
+**Hvorfor ændrer planen sig?** Når morgendagens priser kommer omkring kl. 13, regnes der om.
+
+**Hvorfor er vandet koldere end badetemperaturen?** I Smart må det falde til bunden, og i Planlæg tid
+køler det af mellem badene.
+
+**Hvad sker der ved strømsvigt?** Varmen starter slukket, hvis Shelly'en er sat op som i trin 4.
+Integrationen husker indstillinger og efterløb.

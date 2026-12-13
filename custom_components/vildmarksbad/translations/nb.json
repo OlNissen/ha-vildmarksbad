@@ -1,0 +1,243 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Advanced Hot Tub",
+        "data": {
+          "temperature_sensor": "Vanntemperatur",
+          "outdoor_sensor": "Utetemperatur",
+          "price_sensor": "Strømpris",
+          "heater_switch": "Bryter for varmeren",
+          "pump_switch": "Bryter for pumpen",
+          "pump_power_sensor": "Pumpens effekt",
+          "heater_power_sensor": "Varmerens effekt",
+          "flow_sensor": "Strømningssensor",
+          "overheat_sensors": "Releenes overopphetingsalarmer",
+          "litres": "Vannmengde",
+          "heater_watts": "Varmerens merkeeffekt",
+          "pump_min_watts": "Laveste pumpeeffekt før oppvarming",
+          "second_temperature_sensor": "Ekstra temperatursensor (sikkerhet)",
+          "shelly_host": "Shellyens IP-adresse (slår av hvis HA stopper)",
+          "shelly_output": "Shelly-utgang for varmeren (0 eller 1)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Allerede konfigurert"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Advanced Hot Tub",
+        "data": {
+          "temperature_sensor": "Vanntemperatur",
+          "outdoor_sensor": "Utetemperatur",
+          "price_sensor": "Strømpris",
+          "heater_switch": "Bryter for varmeren",
+          "pump_switch": "Bryter for pumpen",
+          "pump_power_sensor": "Pumpens effekt",
+          "heater_power_sensor": "Varmerens effekt",
+          "flow_sensor": "Strømningssensor",
+          "overheat_sensors": "Releenes overopphetingsalarmer",
+          "litres": "Vannmengde",
+          "heater_watts": "Varmerens merkeeffekt",
+          "pump_min_watts": "Laveste pumpeeffekt før oppvarming",
+          "second_temperature_sensor": "Ekstra temperatursensor (sikkerhet)",
+          "shelly_host": "Shellyens IP-adresse (slår av hvis HA stopper)",
+          "shelly_output": "Shelly-utgang for varmeren (0 eller 1)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "varmer": "Varmer",
+          "venter": "Venter",
+          "starter_pumpe": "Starter pumpen",
+          "efterloeb": "Etterkjøring",
+          "cirkulerer": "Sirkulerer",
+          "fejl": "Feil",
+          "sensor_mangler": "Temperatursensor mangler",
+          "max_temperatur": "Makstemperatur",
+          "ville_varme": "Prøvekjøring: ville varmet",
+          "ville_vente": "Prøvekjøring: ville ventet",
+          "toemt": "Badet er tømt",
+          "shelly_svarer_ikke": "Shellyen svarer ikke",
+          "venter_paa_udstyr": "Venter på utstyret"
+        }
+      },
+      "next_heat": {
+        "name": "Neste oppvarming"
+      },
+      "next_bath": {
+        "name": "Neste bad"
+      },
+      "expected_temp": {
+        "name": "Ventet temperatur ved neste bad"
+      },
+      "plan_cost": {
+        "name": "Planens kostnad"
+      },
+      "plan_energy": {
+        "name": "Planens forbruk"
+      },
+      "heat_rate": {
+        "name": "Oppvarmingshastighet"
+      },
+      "heat_loss": {
+        "name": "Varmetap"
+      },
+      "ready_time": {
+        "name": "Klar nå: tidligst"
+      },
+      "ready_cost": {
+        "name": "Klar nå: kostnad"
+      },
+      "filter_today": {
+        "name": "Pumpetid i dag"
+      },
+      "filter_week_done": {
+        "name": "Pumpetid i uken"
+      },
+      "energy_today": {
+        "name": "Brukt i dag"
+      },
+      "energy_week": {
+        "name": "Brukt i uken"
+      },
+      "energy_month": {
+        "name": "Brukt i måneden"
+      },
+      "cost_today": {
+        "name": "Kostnad i dag"
+      },
+      "cost_week": {
+        "name": "Kostnad i uken"
+      },
+      "cost_month": {
+        "name": "Kostnad i måneden"
+      },
+      "forecast_cost": {
+        "name": "Ventet kostnad, neste 7 dager"
+      }
+    },
+    "binary_sensor": {
+      "heat_planned": {
+        "name": "Oppvarming planlagt nå"
+      },
+      "fault": {
+        "name": "Feil"
+      }
+    },
+    "button": {
+      "reset_fault": {
+        "name": "Nullstill feil"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "bade": "Bade",
+          "planlaeg": "Planlegg tid",
+          "eco": "Eco",
+          "frostsikker": "Frostsikring",
+          "smart": "Smart (hold varmt, billigst)"
+        }
+      }
+    },
+    "number": {
+      "target": {
+        "name": "Badetemperatur"
+      },
+      "min_temp": {
+        "name": "Laveste temperatur"
+      },
+      "duration": {
+        "name": "Badets lengde"
+      },
+      "circulation_hours": {
+        "name": "Sirkulasjon hver"
+      },
+      "circulation_minutes": {
+        "name": "Sirkulasjonens lengde"
+      },
+      "max_price": {
+        "name": "Makspris i Eco"
+      },
+      "filter_day": {
+        "name": "Minste filtertid per dag"
+      },
+      "filter_week": {
+        "name": "Minste filtertid per uke"
+      },
+      "smart_min": {
+        "name": "Smart: kan synke til"
+      }
+    },
+    "switch": {
+      "day_mandag": {
+        "name": "Bad mandag"
+      },
+      "day_tirsdag": {
+        "name": "Bad tirsdag"
+      },
+      "day_onsdag": {
+        "name": "Bad onsdag"
+      },
+      "day_torsdag": {
+        "name": "Bad torsdag"
+      },
+      "day_fredag": {
+        "name": "Bad fredag"
+      },
+      "day_loerdag": {
+        "name": "Bad lørdag"
+      },
+      "day_soendag": {
+        "name": "Bad søndag"
+      },
+      "trial": {
+        "name": "Prøvekjøring"
+      },
+      "empty": {
+        "name": "Badet er tømt"
+      },
+      "bathing": {
+        "name": "Jeg bader nå"
+      }
+    },
+    "time": {
+      "time_mandag": {
+        "name": "Mandag klart kl."
+      },
+      "time_tirsdag": {
+        "name": "Tirsdag klart kl."
+      },
+      "time_onsdag": {
+        "name": "Onsdag klart kl."
+      },
+      "time_torsdag": {
+        "name": "Torsdag klart kl."
+      },
+      "time_fredag": {
+        "name": "Fredag klart kl."
+      },
+      "time_loerdag": {
+        "name": "Lørdag klart kl."
+      },
+      "time_soendag": {
+        "name": "Søndag klart kl."
+      }
+    },
+    "datetime": {
+      "extra": {
+        "name": "Ekstra bad klart"
+      }
+    }
+  }
+}
