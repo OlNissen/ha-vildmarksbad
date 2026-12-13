@@ -6,6 +6,9 @@ from datetime import datetime, timedelta
 RATE_LIMITS = (0.3, 4.0)  # grader pr. time
 LOSS_LIMITS = (0.001, 0.08)  # pr. time
 WEIGHT = 0.3  # ny maalings vaegt
+# Varmetab i W pr. grad med laag paa, maalt ved at holde badet varmt et doegn.
+DEFAULT_UA = 6.2
+MODEL_VERSION = 2  # haev, naar et gemt varmetab skal kasseres
 
 
 def _blend(old: float, new: float, limits: tuple[float, float]) -> float:
@@ -20,7 +23,7 @@ class ThermalModel:
         self._anchor: tuple[datetime, float, bool] | None = None
 
     @classmethod
-    def from_specs(cls, litres: float, watts: float, ua: float = 10.0) -> ThermalModel:
+    def from_specs(cls, litres: float, watts: float, ua: float = DEFAULT_UA) -> ThermalModel:
         capacity = litres * 1.163  # Wh pr. grad
         return cls(watts / capacity, ua / capacity)
 

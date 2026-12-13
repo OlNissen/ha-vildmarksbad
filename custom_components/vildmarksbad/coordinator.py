@@ -30,7 +30,7 @@ from .planner import (
     thermostat,
 )
 from .prices import PriceTable
-from .thermal import ThermalModel
+from .thermal import MODEL_VERSION, ThermalModel
 from .usage import Usage, forecast_days
 
 _LOGGER = logging.getLogger(__name__)
@@ -82,7 +82,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         # Aendres vandmaengde eller varmelegeme, gaelder de laerte tal ikke laengere.
         if saved.get("specs", self._specs()) == self._specs():
             self.model.heat_rate = saved.get("heat_rate", self.model.heat_rate)
-            self.model.loss = saved.get("loss", self.model.loss)
+            if saved.get("model") == MODEL_VERSION:
+                self.model.loss = saved.get("loss", self.model.loss)
         self.controller.fault = saved.get("fault")
         self._runtime = saved.get("runtime", {})
         self.usage = Usage(saved.get("usage"))
@@ -110,6 +111,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             {
                 "settings": self.settings,
                 "specs": self._specs(),
+                "model": MODEL_VERSION,
                 "heat_rate": self.model.heat_rate,
                 "loss": self.model.loss,
                 "fault": self.controller.fault,

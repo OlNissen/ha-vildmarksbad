@@ -362,6 +362,15 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertFalse(self.co.data["prices_missing"])
 
+    def test_old_stored_loss_is_dropped_once(self):
+        default = self.co.model.loss
+        self.co._store.saved = {"loss": 0.005, "heat_rate": 0.9, "specs": [1000, 1700]}
+        asyncio.run(self.co.async_setup())
+        self.assertEqual((self.co.model.loss, self.co.model.heat_rate), (default, 0.9))
+        self.co._store.saved = {"loss": 0.005, "model": 2}
+        asyncio.run(self.co.async_setup())
+        self.assertEqual(self.co.model.loss, 0.005)
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))
