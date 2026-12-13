@@ -41,6 +41,7 @@ class Plan:
     energy_kwh: float = 0.0
     cost: float = 0.0
     shortfalls: list[tuple[datetime, float, float]] = field(default_factory=list)
+    used: list[float] = field(default_factory=list)  # kWh pr. kvarter
 
     @property
     def heat_now(self) -> bool:
@@ -157,6 +158,7 @@ def plan(
         value, gain = step(value, i)
         result.temps.append(value)
         energy = gain / heat_rate * power_kw
+        result.used.append(energy)
         result.energy_kwh += energy
         result.cost += energy * slot.price
     for session in sessions:
@@ -189,6 +191,7 @@ def thermostat(
         result.heat.append(on)
         result.temps.append(value)
         energy = gain / heat_rate * power_kw
+        result.used.append(energy)
         result.energy_kwh += energy
         result.cost += energy * slot.price
     return result

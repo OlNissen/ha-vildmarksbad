@@ -102,6 +102,27 @@
       },
       "filter_week_done": {
         "name": "Pumpetid i ugen"
+      },
+      "energy_today": {
+        "name": "Brugt i dag"
+      },
+      "energy_week": {
+        "name": "Brugt i ugen"
+      },
+      "energy_month": {
+        "name": "Brugt i måneden"
+      },
+      "cost_today": {
+        "name": "Pris i dag"
+      },
+      "cost_week": {
+        "name": "Pris i ugen"
+      },
+      "cost_month": {
+        "name": "Pris i måneden"
+      },
+      "forecast_cost": {
+        "name": "Ventet pris, næste 7 dage"
       }
     },
     "binary_sensor": {

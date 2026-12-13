@@ -23,6 +23,7 @@ earliest_ready, thermostat = planner.earliest_ready, planner.thermostat
 PriceTable = load("prices").PriceTable
 ThermalModel = load("thermal").ThermalModel
 filterplan = load("filterplan")
+usage = load("usage")
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 
@@ -148,6 +149,25 @@ class FilterTest(unittest.TestCase):
     def test_measuring_runs_cover_part_of_a_quarter(self):
         hours = filterplan.measuring_hours(datetime(2026, 12, 14, 4, 0), 0.25, 2, 10)
         self.assertAlmostEqual(hours, 10 / 60)
+
+
+class UsageTest(unittest.TestCase):
+    def test_periods(self):
+        u = usage.Usage()
+        day = datetime(2026, 12, 16).date()  # onsdag
+        u.add(datetime(2026, 11, 30).date(), 5, 1.0)
+        u.add(datetime(2026, 12, 6).date(), 3, 1.0)  # soendag i ugen foer
+        u.add(datetime(2026, 12, 14).date(), 2, 2.0)
+        u.add(day, 1, None)
+        periods = u.periods(day)
+        self.assertEqual(periods["today"], (1, 0))
+        self.assertEqual(periods["week"], (3, 4))
+        self.assertEqual(periods["month"], (6, 7))
+
+    def test_forecast_skips_partial_last_day(self):
+        d1, d2 = datetime(2026, 12, 14).date(), datetime(2026, 12, 15).date()
+        rows = [(d1, 12, 1.0, 2.0, False), (d2, 5, 1.0, 1.0, True)]
+        self.assertEqual(usage.forecast_days(rows), [{"dato": "2026-12-14", "kwh": 1.0, "kr": 2.0, "skoen": False}])
 
 
 class PriceTest(unittest.TestCase):

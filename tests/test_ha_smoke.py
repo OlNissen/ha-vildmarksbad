@@ -345,6 +345,15 @@ class SmokeTest(unittest.TestCase):
         self.assertIsNone(self.co.data["fault"])
         self.assertFalse(self.on("switch.heater"))
 
+    def test_usage_is_measured_and_priced(self):
+        self.hass.values["switch.heater"] = State("on")
+        self.tick()
+        self.tick(60)
+        kwh, cost = self.co.data["used"]["today"]
+        self.assertAlmostEqual(kwh, 1.7 * 60 / 3600, places=4)
+        self.assertAlmostEqual(cost, kwh * 2.0, places=4)
+        self.assertTrue(self.co.data["forecast"])
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

@@ -221,6 +221,64 @@ views:
 
       - type: entities
         show_header_toggle: false
+        title: Forbrug og pris
+        entities:
+          - entity: sensor.badeplan_energy_today
+          - entity: sensor.badeplan_cost_today
+          - entity: sensor.badeplan_energy_week
+          - entity: sensor.badeplan_cost_week
+          - entity: sensor.badeplan_energy_month
+          - entity: sensor.badeplan_cost_month
+          - entity: sensor.badeplan_forecast_cost
+
+      # Målt pris pr. dag bagud og ventet pris frem.
+      - type: custom:apexcharts-card
+        header:
+          show: true
+          title: Pris pr. dag
+          show_states: false
+        all_series_config:
+          type: column
+          show:
+            legend_value: false
+        graph_span: 21d
+        span:
+          start: day
+          offset: -14d
+        stacked: true
+        yaxis:
+          - decimals: 0
+            min: 0
+        series:
+          - entity: sensor.badeplan_cost_today
+            name: Brugt (kr.)
+            color: "#2196f3"
+            data_generator: |
+              return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
+          - entity: sensor.badeplan_forecast_cost
+            name: Ventet (kr.)
+            color: "#ffb74d"
+            data_generator: |
+              return (entity.attributes.dage || []).map(d => [new Date(d.dato + 'T00:00:00').getTime(), d.kr]);
+
+      - type: markdown
+        title: Prisprognose
+        content: |-
+          {% set dage = state_attr('sensor.badeplan_forecast_cost', 'dage') %}
+          {% if dage %}
+          | Dag | kWh | kr. |
+          | --- | ---: | ---: |
+          {% for d in dage -%}
+          | {{ 'Resten af i dag' if loop.first else as_timestamp(d.dato) | timestamp_custom('%d/%m') }} | {{ '%.1f' | format(d.kwh) }} | {{ '%.0f' | format(d.kr) }}{{ ' *' if d.skoen else '' }} |
+          {% endfor %}
+
+          \* bygger på prisprognose
+          {% else %}
+          Ingen prognose lige nu.
+          {% endif %}
+
+      - type: entities
+        show_header_toggle: false
         title: Klar nu?
         entities:
           - entity: sensor.badeplan_ready_time

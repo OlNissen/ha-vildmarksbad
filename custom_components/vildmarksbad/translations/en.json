@@ -102,6 +102,27 @@
       },
       "filter_week_done": {
         "name": "Pump time this week"
+      },
+      "energy_today": {
+        "name": "Used today"
+      },
+      "energy_week": {
+        "name": "Used this week"
+      },
+      "energy_month": {
+        "name": "Used this month"
+      },
+      "cost_today": {
+        "name": "Cost today"
+      },
+      "cost_week": {
+        "name": "Cost this week"
+      },
+      "cost_month": {
+        "name": "Cost this month"
+      },
+      "forecast_cost": {
+        "name": "Expected cost, next 7 days"
       }
     },
     "binary_sensor": {

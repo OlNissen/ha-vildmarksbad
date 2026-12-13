@@ -1,4 +1,4 @@
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 
 from .const import STATES
 from .entity import BathEntity
@@ -19,6 +19,13 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (ReadyCostSensor, "ready_cost"),
             (FilterTodaySensor, "filter_today"),
             (FilterWeekSensor, "filter_week_done"),
+            (EnergyTodaySensor, "energy_today"),
+            (EnergyWeekSensor, "energy_week"),
+            (EnergyMonthSensor, "energy_month"),
+            (CostTodaySensor, "cost_today"),
+            (CostWeekSensor, "cost_week"),
+            (CostMonthSensor, "cost_month"),
+            (ForecastSensor, "forecast_cost"),
             (RateSensor, "heat_rate"),
             (LossSensor, "heat_loss"),
         )
@@ -157,6 +164,71 @@ class FilterWeekSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data["runtime"][1]
+
+
+class UsedSensor(BathEntity, SensorEntity):
+    """Maalt forbrug eller pris i en periode."""
+
+    period = "today"
+    index = 0
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["used"][self.period][self.index]
+
+
+class EnergyTodaySensor(UsedSensor):
+    _attr_device_class = SensorDeviceClass.ENERGY
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_native_unit_of_measurement = "kWh"
+    _attr_suggested_display_precision = 1
+
+
+class EnergyWeekSensor(EnergyTodaySensor):
+    period = "week"
+
+
+class EnergyMonthSensor(EnergyTodaySensor):
+    period = "month"
+
+
+class CostTodaySensor(UsedSensor):
+    index = 1
+    _attr_native_unit_of_measurement = "DKK"
+    _attr_suggested_display_precision = 2
+    _unrecorded_attributes = frozenset({"dage"})
+
+    @property
+    def extra_state_attributes(self):
+        return {"dage": self.coordinator.data["history"]}
+
+
+class CostWeekSensor(UsedSensor):
+    period = "week"
+    index = 1
+    _attr_native_unit_of_measurement = "DKK"
+    _attr_suggested_display_precision = 2
+
+
+class CostMonthSensor(CostWeekSensor):
+    period = "month"
+
+
+class ForecastSensor(BathEntity, SensorEntity):
+    """Ventet pris de naeste dage. Attributten viser dag for dag."""
+
+    _attr_native_unit_of_measurement = "DKK"
+    _attr_suggested_display_precision = 0
+    _unrecorded_attributes = frozenset({"dage"})
+
+    @property
+    def native_value(self):
+        days = self.coordinator.data["forecast"]
+        return sum(d["kr"] for d in days) if days else None
+
+    @property
+    def extra_state_attributes(self):
+        return {"dage": self.coordinator.data["forecast"]}
 
 
 class RateSensor(BathEntity, SensorEntity):

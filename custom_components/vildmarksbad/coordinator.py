@@ -31,6 +31,7 @@ from .planner import (
 )
 from .prices import PriceTable
 from .thermal import ThermalModel
+from .usage import Usage, forecast_days
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,6 +67,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._runtime: dict[str, float] = {}  # timer med pumpe pr. lokal dato
         self._last_tick: datetime | None = None
         self._unsaved = 0.0
+        self.usage = Usage()
+        self._power: tuple[datetime, float] | None = None  # sidste maaling i kW
+        self._unsaved_usage = 0.0
+        self._pump_kw = 0.03
         self._filter: list[tuple[datetime, datetime]] = []
         self._filter_now = False
         self._stopped = False
@@ -80,6 +85,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self.model.loss = saved.get("loss", self.model.loss)
         self.controller.fault = saved.get("fault")
         self._runtime = saved.get("runtime", {})
+        self.usage = Usage(saved.get("usage"))
         watched = [
             self.conf[key]
             for key in (
@@ -108,6 +114,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "loss": self.model.loss,
                 "fault": self.controller.fault,
                 "runtime": self._runtime,
+                "usage": self.usage.days,
             }
         )
 
@@ -292,6 +299,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if running and self.conf.get(c.CONF_PUMP_POWER):
             running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
         await self._count_runtime(now, running)
+        await self._count_usage(now, heater_on, pump_on)
         if empty:
             self._filter, self._filter_now = [], False
         else:
@@ -315,9 +323,59 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "want_heat": want_heat,
             "filter": self._filter,
             "runtime": self.runtime(now),
+            "used": self.usage.periods(dt_util.as_local(now).date()),
+            "history": self.usage.history(),
+            "forecast": [] if self._prices_missing else self._forecast(),
             "fault": self.controller.fault,
             "prices_missing": self._prices_missing,
         }
+
+    def _price_now(self, now: datetime) -> float | None:
+        state = self.hass.states.get(self.conf[c.CONF_PRICE])
+        table = PriceTable(state.attributes if state else {})
+        return table.at(now)[0] if table else None
+
+    async def _count_usage(self, now: datetime, heater_on: bool, pump_on: bool) -> None:
+        """Forbruget siden sidste maaling til den gaeldende pris."""
+        if self._power:
+            since, kw = self._power
+            seconds = min((now - since).total_seconds(), 120)  # huller taeller ikke
+            if kw > 0 and seconds > 0:
+                self.usage.add(
+                    dt_util.as_local(now).date(), kw * seconds / 3600, self._price_now(since)
+                )
+                self._unsaved_usage += seconds
+        heat = self._number(c.CONF_HEATER_POWER)
+        if heat is None:
+            heat = self.conf[c.CONF_WATTS] if heater_on else 0.0
+        pump = self._number(c.CONF_PUMP_POWER) or 0.0
+        if pump_on and pump >= self.conf[c.CONF_PUMP_MIN_WATTS]:
+            self._pump_kw = pump / 1000
+        self._power = (now, (heat + pump) / 1000)
+        if self._unsaved_usage >= 300:
+            self._unsaved_usage = 0.0
+            await self._save()
+
+    def _forecast(self) -> list[dict]:
+        """Ventet forbrug og pris pr. dag efter planen, inklusive pumpen."""
+        plan_ = self._plan
+        if not plan_:
+            return []
+        rows = []
+        for slot, heating, energy in zip(plan_.slots, plan_.heat, plan_.used):
+            local = dt_util.as_local(slot.start)
+            if heating or any(a <= slot.start < b for a, b in self._filter):
+                pumping = slot.hours
+            else:
+                pumping = measuring_hours(
+                    local,
+                    slot.hours,
+                    self.settings["circulation_hours"],
+                    self.settings["circulation_minutes"],
+                )
+            kwh = energy + pumping * self._pump_kw
+            rows.append((local.date(), slot.hours, kwh, kwh * slot.price, slot.estimated))
+        return forecast_days(rows)
 
     async def _count_runtime(self, now: datetime, running: bool) -> None:
         """Laegger tiden siden sidst til dagens pumpetid."""
