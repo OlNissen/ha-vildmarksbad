@@ -10,6 +10,8 @@ MIN_OFF = timedelta(minutes=5)
 # Varmes der saa laenge uden den stigning, er foeleren eller varmen i stykker.
 STALL_AFTER = timedelta(hours=2)
 STALL_RISE = 0.3
+# Er vandet ved varmen saa meget varmere end badet, loeber der for lidt igennem.
+MAX_DELTA = 5.0
 
 FAULT_OVERHEAT = "overophedning"
 FAULT_FLOW = "pumpe_eller_flow"
@@ -28,7 +30,7 @@ class Inputs:
     pump_ok: bool  # effekt og flow er i orden
     overheat: bool
     empty: bool = False  # badet er toemt
-    second_temp: float | None = None  # ekstra foeler, kun til graensen
+    second_temp: float | None = None  # foeleren i flowet ved varmen, kun sikkerhed
     check_stall: bool = True  # ikke under bad, hvor laaget er af
 
 
@@ -99,6 +101,8 @@ class Controller:
             if i.temp is None:
                 blocked = "sensor_mangler"
             elif max(i.temp, i.second_temp or i.temp) >= i.max_temp:
+                blocked = "max_temperatur"
+            elif i.second_temp is not None and i.second_temp - i.temp >= MAX_DELTA:
                 blocked = "max_temperatur"
 
         if i.want_heat and not blocked:

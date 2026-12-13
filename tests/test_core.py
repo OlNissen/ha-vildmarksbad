@@ -279,6 +279,11 @@ class ControllerTest(unittest.TestCase):
             self.assertEqual((out.pump, out.heater, out.state), (True, False, "efterloeb"))
             self.assertFalse(new.update(inputs(400, want_heat=False, pump_on=True)).pump)
 
+    def test_hot_heater_water_means_too_little_flow(self):
+        out = Controller().update(inputs(pump_on=True, pump_ok=True, second_temp=40.5))
+        self.assertFalse(out.heater)
+        self.assertTrue(Controller().update(inputs(pump_on=True, pump_ok=True, second_temp=35.8)).heater)
+
     def test_second_sensor_limits(self):
         out = Controller().update(inputs(pump_on=True, pump_ok=True, second_temp=42.5))
         self.assertFalse(out.heater)
@@ -309,17 +314,17 @@ class ControllerTest(unittest.TestCase):
 class ThermalTest(unittest.TestCase):
     def test_learns_loss_and_rate(self):
         model = ThermalModel(1.46, 0.008)
-        model.observe(NOW, 40.0, 0.0, False, True)
-        self.assertTrue(model.observe(NOW + timedelta(hours=10), 36.0, 0.0, False, True))
+        model.observe(NOW, 40.0, 0.0, False)
+        self.assertTrue(model.observe(NOW + timedelta(hours=10), 36.0, 0.0, False))
         self.assertGreater(model.loss, 0.008)
-        model.observe(NOW + timedelta(hours=11), 36.0, 0.0, True, True)
-        self.assertTrue(model.observe(NOW + timedelta(hours=13), 37.0, 0.0, True, True))
+        model.observe(NOW + timedelta(hours=11), 36.0, 0.0, True)
+        self.assertTrue(model.observe(NOW + timedelta(hours=13), 37.0, 0.0, True))
         self.assertLess(model.heat_rate, 1.46)
 
-    def test_ignores_unreliable(self):
+    def test_ignores_missing_temperature(self):
         model = ThermalModel(1.46, 0.008)
-        model.observe(NOW, 40.0, 0.0, False, False)
-        self.assertFalse(model.observe(NOW + timedelta(hours=10), 20.0, 0.0, False, False))
+        model.observe(NOW, None, 0.0, False)
+        self.assertFalse(model.observe(NOW + timedelta(hours=10), 20.0, 0.0, False))
 
 
 if __name__ == "__main__":

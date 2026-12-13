@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.7.1 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.7.2 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
@@ -54,6 +54,8 @@ To styringer må ikke skrive til samme relæ. Slå disse fra først:
 - Uden temperaturmåling, eller ved 42 °C på en af de to følere, varmes der ikke.
 - Stiger temperaturen ikke mindst 0,3 °C på to timers uafbrudt varme, stoppes der med en fejl.
 - Planen forvarmer aldrig over 41 °C.
+- Temperaturføleren sidder i badet. Føler nummer to sidder i flowet ved varmen; er den 5 °C varmere end
+  badet, slukkes varmen (for lidt vand igennem).
 - Med Shelly'ens IP-adresse udfyldt tændes varmen med 5 minutters udløb, der fornyes løbende.
 - Når varmen slukkes, kører pumpen 5 minutter efter.
 

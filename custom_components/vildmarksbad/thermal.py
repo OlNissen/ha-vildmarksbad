@@ -32,12 +32,12 @@ class ThermalModel:
         self._anchor = None
 
     def observe(
-        self, now: datetime, temp: float | None, outdoor: float, heating: bool, reliable: bool
+        self, now: datetime, temp: float | None, outdoor: float, heating: bool
     ) -> bool:
-        """reliable: pumpen har koert laenge nok til at foeleren viser badets vand."""
+        """temp: foeleren i badet, saa den gaelder ogsaa, naar pumpen staar."""
         if self._anchor and self._anchor[2] != heating:
             self._anchor = None
-        if temp is None or not reliable:
+        if temp is None:
             return False
         if self._anchor is None:
             self._anchor = (now, temp, heating)

@@ -411,7 +411,6 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertTrue(self.on("switch.heater"))
         self.hass.values["sensor.temp"] = State("41")
-        self.co._reliable = None
         self.tick(600)
         self.assertFalse(self.on("switch.heater"))
 
