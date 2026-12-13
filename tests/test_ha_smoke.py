@@ -354,6 +354,14 @@ class SmokeTest(unittest.TestCase):
         self.assertAlmostEqual(cost, kwh * 2.0, places=4)
         self.assertTrue(self.co.data["forecast"])
 
+    def test_prices_arriving_late_are_used_at_once(self):
+        self.hass.values["sensor.price"] = State("unavailable")
+        self.tick()
+        self.assertTrue(self.co.data["prices_missing"])
+        self.hass.values["sensor.price"] = prices(2.0)
+        self.tick()
+        self.assertFalse(self.co.data["prices_missing"])
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

@@ -285,6 +285,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._plan is None
             or self._planned_at is None
             or mode != c.MODE_PLANNED  # termostatstyring skal reagere med det samme
+            or self._prices_missing  # efter opstart kommer priserne lidt senere
             or now - self._planned_at >= REPLAN
             or self._plan.slots[0].end <= now
         ):
