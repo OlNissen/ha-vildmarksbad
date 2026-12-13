@@ -68,8 +68,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
     async def async_setup(self) -> None:
         saved = await self._store.async_load() or {}
         self.settings.update(saved.get("settings", {}))
-        self.model.heat_rate = saved.get("heat_rate", self.model.heat_rate)
-        self.model.loss = saved.get("loss", self.model.loss)
+        # Aendres vandmaengde eller varmelegeme, gaelder de laerte tal ikke laengere.
+        if saved.get("specs", self._specs()) == self._specs():
+            self.model.heat_rate = saved.get("heat_rate", self.model.heat_rate)
+            self.model.loss = saved.get("loss", self.model.loss)
         self.controller.fault = saved.get("fault")
         watched = [
             self.conf[key]
@@ -93,11 +95,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
         await self._store.async_save(
             {
                 "settings": self.settings,
+                "specs": self._specs(),
                 "heat_rate": self.model.heat_rate,
                 "loss": self.model.loss,
                 "fault": self.controller.fault,
             }
         )
+
+    def _specs(self) -> list:
+        return [self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS]]
 
     async def async_set(self, key: str, value) -> None:
         if key == "trial" and value and not self.settings["trial"]:

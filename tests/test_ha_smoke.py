@@ -253,6 +253,20 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertFalse(self.on("switch.heater"))
 
+    def test_changed_volume_replaces_learned_values(self):
+        self.co.model.heat_rate = 2.0
+        self.set("target", 39)
+        saved = self.co._store.saved
+        for litres, expected in ((1000, 2.0), (1600, 1700 / (1600 * 1.163))):
+            entry = types.SimpleNamespace(
+                data={**CONF, const.CONF_LITRES: litres}, options={}, entry_id="abc",
+                async_on_unload=lambda f: None,
+            )
+            again = coordinator_module.Coordinator(self.hass, entry)
+            again._store.saved = saved
+            self.run_async(again.async_setup())
+            self.assertAlmostEqual(again.model.heat_rate, expected)
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))
