@@ -1,7 +1,7 @@
 # Visning til Home Assistant: opret et dashboard, vælg "Rå konfigurationseditor" og indsæt.
 # Prognosegrafen kræver apexcharts-card; resten er indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
 views:
-  - title: Vildmarksbad
+  - title: Advanced Hot Tub
     path: vildmarksbad
     icon: mdi:hot-tub
     cards:

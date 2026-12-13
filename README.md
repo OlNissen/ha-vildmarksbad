@@ -1,14 +1,14 @@
-# Vildmarksbad
+# Advanced Hot Tub
 
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.7.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.7.1 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
 Kopiér `custom_components/vildmarksbad` til Home Assistants `custom_components`, genstart,
-og tilføj integrationen **Vildmarksbad** under Enheder og tjenester. Dashboardet ligger i
+og tilføj integrationen **Advanced Hot Tub** under Enheder og tjenester. Dashboardet ligger i
 `dashboard/badeplan.yaml`.
 Prognosegrafen øverst kræver apexcharts-card.
 

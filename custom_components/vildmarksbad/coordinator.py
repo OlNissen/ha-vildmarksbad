@@ -561,7 +561,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 self.hass,
                 f"Varmen er slukket: {self.controller.fault.replace('_', ' ')}. "
                 "Tjek badet og tryk 'Nulstil fejl'.",
-                title="Vildmarksbad",
+                title="Advanced Hot Tub",
                 notification_id=f"{c.DOMAIN}_fejl",
             )
             await self._save()

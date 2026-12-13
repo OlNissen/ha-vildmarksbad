@@ -17,4 +17,4 @@ class BathEntity(CoordinatorEntity[Coordinator]):
         self.entity_id = f"{platform}.badeplan_{key}"
         self._attr_translation_key = key
         self._attr_unique_id = f"{entry_id}_{key}"
-        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry_id)}, name="Badeplan")
+        self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, entry_id)}, name="Advanced Hot Tub")

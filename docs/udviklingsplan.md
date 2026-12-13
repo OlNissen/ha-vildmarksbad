@@ -1,4 +1,4 @@
-# Udviklingsplan: Vildmarksbad
+# Udviklingsplan: Advanced Hot Tub
 
 Status 13. december 2026.
 

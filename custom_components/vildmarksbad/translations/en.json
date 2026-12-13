@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Vildmarksbad",
+        "title": "Advanced Hot Tub",
         "data": {
           "temperature_sensor": "Water temperature",
           "outdoor_sensor": "Outdoor temperature",
@@ -29,7 +29,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Vildmarksbad",
+        "title": "Advanced Hot Tub",
         "data": {
           "temperature_sensor": "Water temperature",
           "outdoor_sensor": "Outdoor temperature",
