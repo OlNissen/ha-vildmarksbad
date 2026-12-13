@@ -1,11 +1,14 @@
 {
   "domain": "vildmarksbad",
   "name": "Vildmarksbad",
-  "codeowners": ["@OlNissen"],
+  "codeowners": [
+    "@OlNissen"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/OlNissen/ha-vildmarksbad",
   "integration_type": "device",
   "iot_class": "local_push",
+  "issue_tracker": "https://github.com/OlNissen/ha-vildmarksbad/issues",
   "requirements": [],
   "version": "0.2.0"
 }
