@@ -250,6 +250,13 @@ class Coordinator(DataUpdateCoordinator[dict]):
                     slots, temp, outdoor, sessions, settings["min_temp"],
                     c.PLAN_MAX, rate, loss, power,
                 )
+            elif mode == c.MODE_SMART:
+                # Hold badet mellem bunden og badetemperaturen, billigst muligt.
+                top = min(c.PLAN_MAX, settings["target"])
+                result = plan(
+                    slots, temp, outdoor, sessions, min(settings["smart_min"], top),
+                    c.PLAN_MAX, rate, loss, power, ceiling=top,
+                )
             else:
                 hold = slots
                 if mode == c.MODE_ECO:
@@ -311,7 +318,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         elif (
             self._plan is None
             or self._planned_at is None
-            or mode != c.MODE_PLANNED  # termostatstyring skal reagere med det samme
+            or mode not in (c.MODE_PLANNED, c.MODE_SMART)  # termostatstyring skal reagere med det samme
             or self._prices_missing  # efter opstart kommer priserne lidt senere
             or now - self._planned_at >= REPLAN
             or self._plan.slots[0].end <= now
@@ -345,7 +352,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         else:
             state = "ville_varme" if want_heat else "ville_vente"
 
-        sessions = self.sessions(now) if mode == c.MODE_PLANNED else []
+        sessions = self.sessions(now) if mode in (c.MODE_PLANNED, c.MODE_SMART) else []
         return {
             "state": state,
             "plan": self._plan,

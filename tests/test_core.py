@@ -152,6 +152,19 @@ class FilterTest(unittest.TestCase):
         self.assertAlmostEqual(hours, 10 / 60)
 
 
+class SmartTest(unittest.TestCase):
+    def test_keeps_warm_and_heats_when_cheap(self):
+        start = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        slots = planner.make_slots(
+            start, timedelta(days=3), lambda t: (0.5 if t.hour < 6 else 2.0, False)
+        )
+        result = planner.plan(slots, 40.0, 0.0, [], 38.0, 41.0, 0.91, 0.0033, 1.7, ceiling=41.0)
+        self.assertGreaterEqual(min(result.temps), 37.7 - 1e-6)
+        self.assertLessEqual(max(result.temps), 41.0 + 1e-6)
+        cheap = sum(u for s, u in zip(result.slots, result.used) if s.start.hour < 6)
+        self.assertGreater(cheap / result.energy_kwh, 0.9)
+
+
 class LidTest(unittest.TestCase):
     def run_temps(self, temps):
         lid = bathing.LidGuess()

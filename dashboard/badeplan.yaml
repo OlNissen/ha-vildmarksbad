@@ -290,6 +290,20 @@ views:
         conditions:
           - condition: state
             entity: select.badeplan_mode
+            state: smart
+        card:
+          type: entities
+          show_header_toggle: false
+          title: Smart
+          entities:
+            - entity: number.badeplan_smart_min
+            - entity: sensor.badeplan_next_heat
+            - entity: sensor.badeplan_plan_cost
+
+      - type: conditional
+        conditions:
+          - condition: state
+            entity: select.badeplan_mode
             state: eco
         card:
           type: entities

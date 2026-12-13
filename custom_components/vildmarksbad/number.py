@@ -11,6 +11,7 @@ NUMBERS = {
     "circulation_hours": (0, 12, 1, "h"),
     "circulation_minutes": (6, 30, 1, "min"),
     "filter_day": (0, 24, 0.5, "h"),
+    "smart_min": (25, 40, 0.5, "°C"),
     "filter_week": (0, 100, 1, "h"),
 }
 

@@ -145,7 +145,8 @@
           "bade": "Bathe",
           "planlaeg": "Plan a time",
           "eco": "Eco",
-          "frostsikker": "Frost protection"
+          "frostsikker": "Frost protection",
+          "smart": "Smart (keep warm, cheapest)"
         }
       }
     },
@@ -173,6 +174,9 @@
       },
       "filter_week": {
         "name": "Minimum filter time per week"
+      },
+      "smart_min": {
+        "name": "Smart: may drop to"
       }
     },
     "switch": {

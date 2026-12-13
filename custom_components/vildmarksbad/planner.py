@@ -93,6 +93,7 @@ def plan(
     heat_rate: float,  # grader pr. time med varme, foer tab
     loss: float,  # andel af forskellen til udetemperaturen, der tabes pr. time
     power_kw: float,
+    ceiling: float | None = None,  # fast loft: forvarm saa meget, det kan betale sig
 ) -> Plan:
     n = len(slots)
     required, ceilings = [], []
@@ -101,7 +102,8 @@ def plan(
         required.append(max([min_temp, *active]))
         upcoming = [s for s in sessions if s.end >= slot.end]
         aim = min(upcoming, key=lambda s: s.start).target if upcoming else min_temp
-        ceilings.append(min(max_temp, max(aim, min_temp) + OVERSHOOT))
+        top = max(aim, min_temp) + OVERSHOOT if ceiling is None else ceiling
+        ceilings.append(min(max_temp, top))
 
     heat = [False] * n
 

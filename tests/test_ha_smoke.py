@@ -403,6 +403,18 @@ class SmokeTest(unittest.TestCase):
         asyncio.run(self.co.async_set_bathing(False))
         self.assertIsNone(self.co.bathing_until())
 
+    def test_smart_mode_heats_below_floor_only(self):
+        self.set("mode", "smart")
+        self.set("trial", False)
+        self.set("smart_min", 38.0)
+        self.tick()
+        self.tick()
+        self.assertTrue(self.on("switch.heater"))
+        self.hass.values["sensor.temp"] = State("41")
+        self.co._reliable = None
+        self.tick(600)
+        self.assertFalse(self.on("switch.heater"))
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

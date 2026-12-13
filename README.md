@@ -3,7 +3,7 @@
 Home Assistant-integration, der styrer pumpe og varme til et vildmarksbad efter elprisen.
 Du vælger, hvornår badet skal være varmt, og varmen lægges i de billigste kvarterer inden da.
 
-**Version 0.6.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
+**Version 0.7.0 er ikke afprøvet i en rigtig Home Assistant endnu.** Lad **Prøvekørsel** være slået til.
 
 ## Installation
 
@@ -59,6 +59,11 @@ To styringer må ikke skrive til samme relæ. Slå disse fra først:
 
 Uden Shelly-adressen kan integrationen ikke slukke, hvis Home Assistant går ned under
 opvarmning. En mekanisk overkogningssikring på varmelegemet er stadig den sikreste beskyttelse.
+
+## Smart
+
+Holder badet varmt hele tiden mellem "Smart: må falde til" og badetemperaturen og lægger varmen i de
+billigste kvarterer en uge frem. Faste badedage fra ugeplanen gælder stadig: dér er vandet fuldt varmt.
 
 ## Jeg går i bad nu
 

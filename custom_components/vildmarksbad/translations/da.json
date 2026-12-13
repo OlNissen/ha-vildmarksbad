@@ -145,7 +145,8 @@
           "bade": "Bade",
           "planlaeg": "Planlæg tid",
           "eco": "Eco",
-          "frostsikker": "Frostsikker"
+          "frostsikker": "Frostsikker",
+          "smart": "Smart (hold varmt billigst)"
         }
       }
     },
@@ -173,6 +174,9 @@
       },
       "filter_week": {
         "name": "Mindste filtertid pr. uge"
+      },
+      "smart_min": {
+        "name": "Smart: må falde til"
       }
     },
     "switch": {

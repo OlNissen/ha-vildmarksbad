@@ -36,7 +36,8 @@ MODE_BATHE = "bade"
 MODE_PLANNED = "planlaeg"
 MODE_ECO = "eco"
 MODE_FROST = "frostsikker"
-MODES = [MODE_BATHE, MODE_PLANNED, MODE_ECO, MODE_FROST]
+MODE_SMART = "smart"
+MODES = [MODE_BATHE, MODE_SMART, MODE_PLANNED, MODE_ECO, MODE_FROST]
 
 FROST_TEMP = 5.0  # vandet maa aldrig blive koldere, uanset tilstand og pris
 
@@ -57,6 +58,7 @@ DEFAULT_SETTINGS = {
     "max_price": 1.5,
     "target": 40.0,
     "min_temp": 5.0,
+    "smart_min": 38.0,  # saa koldt maa badet blive i Smart
     "duration": 3.0,
     "circulation_hours": 2.0,
     "circulation_minutes": 10.0,
