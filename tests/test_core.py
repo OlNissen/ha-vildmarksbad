@@ -182,6 +182,26 @@ class ControllerTest(unittest.TestCase):
         out = c.update(inputs(10, pump_on=True, heater_on=True, pump_ok=True, empty=True))
         self.assertEqual((out.pump, out.heater, out.state), (False, False, "toemt"))
 
+    def test_second_sensor_limits(self):
+        out = Controller().update(inputs(pump_on=True, pump_ok=True, second_temp=42.5))
+        self.assertFalse(out.heater)
+
+    def test_heating_without_temperature_rise_faults(self):
+        c = Controller()
+        ok = dict(pump_on=True, pump_ok=True, heater_on=True)
+        self.assertTrue(c.update(inputs(**ok)).heater)
+        self.assertTrue(c.update(inputs(7000, **ok)).heater)
+        out = c.update(inputs(7300, **ok))
+        self.assertEqual((out.heater, out.pump, out.state), (False, True, "fejl"))
+
+    def test_rising_temperature_never_stalls(self):
+        c = Controller()
+        for step in range(12):
+            out = c.update(
+                inputs(step * 3600, temp=20 + step * 0.8, pump_on=True, pump_ok=True, heater_on=True)
+            )
+            self.assertTrue(out.heater)
+
     def test_overheat_missing_sensor_and_max(self):
         ok = dict(pump_on=True, pump_ok=True)
         self.assertFalse(Controller().update(inputs(overheat=True, **ok)).heater)

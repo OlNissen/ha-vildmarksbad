@@ -66,6 +66,7 @@ def _install_stubs():
     _stub("homeassistant.config_entries", ConfigFlow=type("F", (), {"__init_subclass__": classmethod(lambda cls, **k: None)}), OptionsFlow=object)
     _stub("homeassistant.helpers")
     _stub("homeassistant.helpers.selector")
+    _stub("homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda hass: hass.session)
     _stub("homeassistant.helpers.event", async_track_state_change_event=lambda *a: None)
     _stub("homeassistant.helpers.storage", Store=_Store)
     _stub("homeassistant.helpers.device_registry", DeviceInfo=dict)
@@ -110,9 +111,36 @@ class State:
         self.attributes = attributes or {}
 
 
+class Session:
+    """Efterligner Shelly'ens RPC."""
+
+    def __init__(self, hass):
+        self.hass, self.up, self.requests = hass, True, []
+
+    def get(self, url, params):
+        self.requests.append((url, params))
+        session = self
+
+        class Response:
+            async def __aenter__(self):
+                if not session.up:
+                    raise OSError("nede")
+                session.hass.values["switch.heater"] = State("on")
+                return self
+
+            async def __aexit__(self, *args):
+                return False
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+
 class Hass:
     def __init__(self):
         self.calls = []
+        self.session = Session(self)
         self.values = {}
         self.states = types.SimpleNamespace(get=self.values.get)
         self.services = types.SimpleNamespace(async_call=self._call)
@@ -266,6 +294,35 @@ class SmokeTest(unittest.TestCase):
             again._store.saved = saved
             self.run_async(again.async_setup())
             self.assertAlmostEqual(again.model.heat_rate, expected)
+
+    def test_shelly_failsafe_is_renewed_every_tick(self):
+        self.co.conf.update({const.CONF_SHELLY_HOST: "10.0.0.5", const.CONF_SHELLY_ID: 1.0})
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        before = len(self.hass.session.requests)
+        self.assertEqual(self.tick(), "varmer")
+        self.assertEqual(len(self.hass.session.requests), before + 1)
+        url, params = self.hass.session.requests[-1]
+        self.assertEqual(url, "http://10.0.0.5/rpc/Switch.Set")
+        self.assertEqual(params, {"id": "1", "on": "true", "toggle_after": "300"})
+        self.assertNotIn(("switch.heater", True), self.hass.calls)
+
+    def test_no_heating_when_shelly_does_not_answer(self):
+        self.co.conf[const.CONF_SHELLY_HOST] = "10.0.0.5"
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.hass.session.up = False
+        self.assertEqual(self.tick(), "shelly_svarer_ikke")
+        self.assertFalse(self.on("switch.heater"))
+
+    def test_missing_second_sensor_stops_heating(self):
+        self.co.conf[const.CONF_SECOND_TEMP] = "sensor.temp2"
+        self.set("mode", "bade")
+        self.set("trial", False)
+        self.tick()
+        self.assertFalse(self.on("switch.heater"))
 
     def test_every_entity_can_be_read(self):
         for day in range(7):

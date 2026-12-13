@@ -11,6 +11,7 @@ from . import const as c
 # Foreslaas, hvis de findes i denne installation.
 SUGGESTED = {
     c.CONF_TEMP: "sensor.vildmarksbad_temperatur",
+    c.CONF_SECOND_TEMP: "sensor.vildmarksbad_varme_temperatur",
     c.CONF_OUTDOOR: "sensor.netatmo_favourite_weather_stations_nfws_avg_temperature",
     c.CONF_PRICE: "sensor.elpris",
     c.CONF_HEATER: "switch.vildmarksbad_varme",
@@ -54,6 +55,7 @@ def _schema(hass, current: dict) -> vol.Schema:
     return vol.Schema(
         {
             mark(vol.Required, c.CONF_TEMP): entity("sensor"),
+            mark(vol.Optional, c.CONF_SECOND_TEMP): entity("sensor"),
             mark(vol.Required, c.CONF_OUTDOOR): entity("sensor"),
             mark(vol.Required, c.CONF_PRICE): entity("sensor"),
             mark(vol.Required, c.CONF_HEATER): entity("switch"),
@@ -65,6 +67,11 @@ def _schema(hass, current: dict) -> vol.Schema:
             required(c.CONF_LITRES, 1000): number(200, 5000, "L"),
             required(c.CONF_WATTS, 1700): number(500, 20000, "W"),
             required(c.CONF_PUMP_MIN_WATTS, 20): number(1, 1000, "W"),
+            vol.Optional(
+                c.CONF_SHELLY_HOST,
+                description={"suggested_value": current.get(c.CONF_SHELLY_HOST)},
+            ): selector.TextSelector(),
+            required(c.CONF_SHELLY_ID, 1): number(0, 3, ""),
         }
     )
 
@@ -90,6 +97,7 @@ class VildmarksbadOptionsFlow(OptionsFlow):
         if user_input is not None:
             # Ryddede valg skal ikke komme tilbage fra den oprindelige opsaetning.
             cleared = {key: None for key in SUGGESTED if key not in user_input}
+            cleared.setdefault(c.CONF_SHELLY_HOST, None)
             return self.async_create_entry(data={**cleared, **user_input})
         current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=_schema(self.hass, current))

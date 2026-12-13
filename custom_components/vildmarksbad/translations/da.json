@@ -12,10 +12,13 @@
           "pump_power_sensor": "Pumpens effekt",
           "heater_power_sensor": "Varmelegemets effekt",
           "flow_sensor": "Flowvagt",
-          "overheat_sensors": "Overophedningsfølere",
+          "overheat_sensors": "Relæernes overophedningsalarm",
           "litres": "Vandmængde",
           "heater_watts": "Varmelegemets størrelse",
-          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes"
+          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes",
+          "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
+          "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
+          "shelly_output": "Shelly-udgang til varmen (0 eller 1)"
         }
       }
     },
@@ -36,10 +39,13 @@
           "pump_power_sensor": "Pumpens effekt",
           "heater_power_sensor": "Varmelegemets effekt",
           "flow_sensor": "Flowvagt",
-          "overheat_sensors": "Overophedningsfølere",
+          "overheat_sensors": "Relæernes overophedningsalarm",
           "litres": "Vandmængde",
           "heater_watts": "Varmelegemets størrelse",
-          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes"
+          "pump_min_watts": "Mindste pumpeeffekt, før der må varmes",
+          "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
+          "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
+          "shelly_output": "Shelly-udgang til varmen (0 eller 1)"
         }
       }
     }
@@ -59,7 +65,8 @@
           "max_temperatur": "Maksimal temperatur",
           "ville_varme": "Prøvekørsel: ville varme",
           "ville_vente": "Prøvekørsel: ville vente",
-          "toemt": "Badet er tømt"
+          "toemt": "Badet er tømt",
+          "shelly_svarer_ikke": "Shelly svarer ikke"
         }
       },
       "next_heat": {

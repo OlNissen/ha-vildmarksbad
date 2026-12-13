@@ -7,9 +7,13 @@ from datetime import datetime, timedelta
 START_TIMEOUT = timedelta(seconds=30)
 AFTERRUN = timedelta(minutes=5)
 MIN_OFF = timedelta(minutes=5)
+# Varmes der saa laenge uden den stigning, er foeleren eller varmen i stykker.
+STALL_AFTER = timedelta(hours=2)
+STALL_RISE = 0.3
 
 FAULT_OVERHEAT = "overophedning"
 FAULT_FLOW = "pumpe_eller_flow"
+FAULT_STALL = "temperaturen_stiger_ikke"
 
 
 @dataclass
@@ -24,6 +28,7 @@ class Inputs:
     pump_ok: bool  # effekt og flow er i orden
     overheat: bool
     empty: bool = False  # badet er toemt
+    second_temp: float | None = None  # ekstra foeler, kun til graensen
 
 
 @dataclass
@@ -40,12 +45,19 @@ class Controller:
         self._afterrun_until: datetime | None = None
         self._heater_off_at: datetime | None = None
         self._heating = False
+        self._rise_from: tuple[datetime, float] | None = None
 
     def reset(self) -> None:
         self.fault = None
         self._bad_since = None
 
+    def _stalled(self, now: datetime, temp: float) -> bool:
+        if self._rise_from is None or temp - self._rise_from[1] >= STALL_RISE:
+            self._rise_from = (now, temp)
+        return now - self._rise_from[0] >= STALL_AFTER
+
     def _stop_heater(self, now: datetime, heater_on: bool) -> None:
+        self._rise_from = None
         if self._heating or heater_on:
             self._heating = False
             self._heater_off_at = now
@@ -62,15 +74,15 @@ class Controller:
             self.fault = FAULT_OVERHEAT
         if self.fault:
             self._stop_heater(i.now, i.heater_on)
-            # Uden flow maa pumpen ikke koere toer; ved overophedning koeles der efter.
-            pump = self.fault == FAULT_OVERHEAT and self._running_after(i.now)
+            # Uden flow maa pumpen ikke koere toer; ellers koeles der efter.
+            pump = self.fault != FAULT_FLOW and self._running_after(i.now)
             return Command(pump, False, "fejl")
 
         blocked = None
         if i.want_heat:
             if i.temp is None:
                 blocked = "sensor_mangler"
-            elif i.temp >= i.max_temp:
+            elif max(i.temp, i.second_temp or i.temp) >= i.max_temp:
                 blocked = "max_temperatur"
 
         if i.want_heat and not blocked:
@@ -79,6 +91,10 @@ class Controller:
                 if not self._heating and not i.heater_on:
                     if self._heater_off_at and i.now - self._heater_off_at < MIN_OFF:
                         return Command(True, False, "venter")
+                if self._stalled(i.now, i.temp):
+                    self.fault = FAULT_STALL
+                    self._stop_heater(i.now, True)
+                    return Command(True, False, "fejl")
                 self._heating = True
                 return Command(True, True, "varmer")
             self._stop_heater(i.now, i.heater_on)

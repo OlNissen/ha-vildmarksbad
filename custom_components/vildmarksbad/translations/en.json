@@ -12,10 +12,13 @@
           "pump_power_sensor": "Pump power",
           "heater_power_sensor": "Heater power",
           "flow_sensor": "Flow sensor",
-          "overheat_sensors": "Overheat sensors",
+          "overheat_sensors": "Relay overheat alarms",
           "litres": "Water volume",
           "heater_watts": "Heater rating",
-          "pump_min_watts": "Minimum pump power before heating"
+          "pump_min_watts": "Minimum pump power before heating",
+          "second_temperature_sensor": "Second temperature sensor (safety)",
+          "shelly_host": "Shelly IP address (auto-off if HA stops)",
+          "shelly_output": "Shelly output for the heater (0 or 1)"
         }
       }
     },
@@ -36,10 +39,13 @@
           "pump_power_sensor": "Pump power",
           "heater_power_sensor": "Heater power",
           "flow_sensor": "Flow sensor",
-          "overheat_sensors": "Overheat sensors",
+          "overheat_sensors": "Relay overheat alarms",
           "litres": "Water volume",
           "heater_watts": "Heater rating",
-          "pump_min_watts": "Minimum pump power before heating"
+          "pump_min_watts": "Minimum pump power before heating",
+          "second_temperature_sensor": "Second temperature sensor (safety)",
+          "shelly_host": "Shelly IP address (auto-off if HA stops)",
+          "shelly_output": "Shelly output for the heater (0 or 1)"
         }
       }
     }
@@ -59,7 +65,8 @@
           "max_temperatur": "Maximum temperature",
           "ville_varme": "Trial: would heat",
           "ville_vente": "Trial: would wait",
-          "toemt": "Tub is drained"
+          "toemt": "Tub is drained",
+          "shelly_svarer_ikke": "Shelly not responding"
         }
       },
       "next_heat": {

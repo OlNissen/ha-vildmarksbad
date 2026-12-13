@@ -11,6 +11,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -75,7 +76,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         watched = [
             self.conf[key]
             for key in (
-                c.CONF_HEATER, c.CONF_PUMP, c.CONF_PUMP_POWER, c.CONF_FLOW, c.CONF_PRICE
+                c.CONF_HEATER, c.CONF_PUMP, c.CONF_PUMP_POWER, c.CONF_FLOW, c.CONF_PRICE,
+                c.CONF_SECOND_TEMP,
             )
             if self.conf.get(key)
         ] + list(self.conf.get(c.CONF_OVERHEAT) or [])
@@ -137,6 +139,27 @@ class Coordinator(DataUpdateCoordinator[dict]):
             blocking=True,
         )
 
+    async def _renew_heater(self) -> bool:
+        """Taend varmen direkte paa Shelly'en med udloeb, saa den slukker, hvis HA gaar ned."""
+        host = self.conf[c.CONF_SHELLY_HOST].strip().rstrip("/")
+        if "://" not in host:
+            host = f"http://{host}"
+        params = {
+            "id": str(int(self.conf.get(c.CONF_SHELLY_ID, 0))),
+            "on": "true",
+            "toggle_after": str(c.FAILSAFE_SECONDS),
+        }
+        try:
+            async with asyncio.timeout(5):
+                async with async_get_clientsession(self.hass).get(
+                    f"{host}/rpc/Switch.Set", params=params
+                ) as response:
+                    response.raise_for_status()
+        except Exception as err:  # noqa: BLE001 - enhver fejl betyder: varm ikke
+            _LOGGER.warning("Shelly svarer ikke, der varmes ikke: %s", err)
+            return False
+        return True
+
     def _number(self, key: str) -> float | None:
         state = self.hass.states.get(self.conf.get(key) or "")
         try:
@@ -191,7 +214,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             if mode == c.MODE_PLANNED:
                 result = plan(
                     slots, temp, outdoor, sessions, settings["min_temp"],
-                    c.MAX_TEMP, rate, loss, power,
+                    c.PLAN_MAX, rate, loss, power,
                 )
             else:
                 hold = slots
@@ -303,12 +326,18 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if self.conf.get(c.CONF_FLOW):
             pump_ok = pump_ok and self._is_on(self.conf[c.CONF_FLOW])
         fault_before = self.controller.fault
+        second = None
+        if self.conf.get(c.CONF_SECOND_TEMP):
+            second = self._number(c.CONF_SECOND_TEMP)
+            if second is None:
+                temp = None  # uden begge foelere varmes der ikke
         command = self.controller.update(
             Inputs(
                 now=now,
                 want_heat=want_heat and not releasing,
                 want_pump=want_pump and not releasing,
                 temp=temp,
+                second_temp=second,
                 max_temp=c.MAX_TEMP,
                 pump_on=pump_on,
                 heater_on=heater_on,
@@ -322,8 +351,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
             await self._switch(self.conf[c.CONF_HEATER], False)
         if command.pump != pump_on:
             await self._switch(self.conf[c.CONF_PUMP], command.pump)
-        if command.heater and not heater_on:
-            await self._switch(self.conf[c.CONF_HEATER], True)
+        state = command.state
+        if command.heater:
+            if not self.conf.get(c.CONF_SHELLY_HOST):
+                if not heater_on:
+                    await self._switch(self.conf[c.CONF_HEATER], True)
+            elif not await self._renew_heater():
+                state = "shelly_svarer_ikke"
+                if heater_on:
+                    await self._switch(self.conf[c.CONF_HEATER], False)
 
         if self.controller.fault and self.controller.fault != fault_before:
             persistent_notification.async_create(
@@ -336,4 +372,4 @@ class Coordinator(DataUpdateCoordinator[dict]):
             await self._save()
         if releasing and not command.pump:
             self._releasing = False
-        return command.state
+        return state

@@ -25,6 +25,12 @@ CONF_OVERHEAT = "overheat_sensors"
 CONF_LITRES = "litres"
 CONF_WATTS = "heater_watts"
 CONF_PUMP_MIN_WATTS = "pump_min_watts"
+CONF_SECOND_TEMP = "second_temperature_sensor"
+CONF_SHELLY_HOST = "shelly_host"
+CONF_SHELLY_ID = "shelly_output"
+
+# Varmerelaeet slukker selv efter saa mange sekunder, hvis ingen fornyer det.
+FAILSAFE_SECONDS = 300
 
 MODE_BATHE = "bade"
 MODE_PLANNED = "planlaeg"
@@ -38,10 +44,11 @@ DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "loerdag", "soendag"
 
 STATES = [
     "toemt", "varmer", "venter", "starter_pumpe", "efterloeb", "cirkulerer",
-    "fejl", "sensor_mangler", "max_temperatur", "ville_varme", "ville_vente",
+    "fejl", "sensor_mangler", "max_temperatur", "ville_varme", "ville_vente", "shelly_svarer_ikke",
 ]
 
 MAX_TEMP = 42.0  # her slukker varmen altid
+PLAN_MAX = 41.0  # hoejere forvarmer planen aldrig
 
 DEFAULT_SETTINGS = {
     "mode": MODE_PLANNED,

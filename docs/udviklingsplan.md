@@ -67,18 +67,18 @@ Ingen relæer røres. Den gamle styring kører videre.
 
 ### Fase 2: Sikkerhed før "Aktiv" (0.3)
 
-Disse huller findes i 0.1.0:
-
-| Hul | Løsning |
-| --- | --- |
-| Går HA ned under opvarmning, slukker ingen for varmen | Auto-sluk i Shelly'en, som integrationen løbende fornyer |
-| En føler, der er frosset fast på en værdi, opdages ikke | Stop, hvis temperaturen ikke stiger under opvarmning |
-| Genstart, før pumpens entiteter er klar, kan give falsk flowfejl | Vent på entiteterne efter opstart |
-| Prøvekørsel giver ingen frostsikring, og intet stopper pumpen i et tømt bad | Frostsikring i alle tilstande og kontakten Badet er tømt |
+| Hul | Løsning | Status |
+| --- | --- | --- |
+| Går HA ned under opvarmning, slukker ingen for varmen | Shelly'en tændes med 5 minutters udløb, der fornyes | Kodet i 0.3.0 |
+| En føler, der er frosset fast, opdages ikke | Ekstra føler, og stop hvis temperaturen ikke stiger på to timer | Kodet i 0.3.0 |
+| Planen forvarmer til 42 °C | Højst 41 °C | Kodet i 0.3.0 |
+| Genstart, før pumpens entiteter er klar, kan give falsk flowfejl | Vent på entiteterne efter opstart | Mangler |
+| Intet stopper pumpen i et tømt bad | Kontakten Badet er tømt | Kodet i 0.2.0 |
+| Prøvekørsel giver ingen frostsikring | Den gamle styring kører videre imens | Ved overtagelsen |
 
 - Afprøv hver fejlsituation på anlægget: stop pumpen, fjern flow, genstart HA under opvarmning.
 
-**Færdig når:** alle fire huller er lukket, og fejlprøverne slukker varmen.
+**Færdig når:** hullerne er lukket, og fejlprøverne slukker varmen på anlægget.
 
 ### Fase 3: Overtag styringen (0.4)
 
