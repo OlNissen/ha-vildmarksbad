@@ -94,6 +94,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._outdoor = 5.0
         self._relay_alarm = False
         self._relay_max: tuple[date, float] | None = None
+        self._compare: dict | None = None  # prisen med og uden overtemperatur
         self._hot_alarm = False
         self._box: float | None = None  # temperaturen i kassen med roerene
         self._cold = 5.0  # koldeste ude: nu eller i de naeste timer
@@ -322,10 +323,16 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._hot_alarm = False
             persistent_notification.async_dismiss(self.hass, notice)
 
-    def overtemp(self) -> float | None:
-        """Ejerens valgte overtemperatur, eller None naar den er slaaet fra."""
+    def allowed_overtemp(self) -> float | None:
+        """Det hoejeste, ejeren har tilladt i opsaetningen, eller None naar det er slaaet fra."""
         value = float(self.conf.get(c.CONF_OVERTEMP) or c.PLAN_MAX)
         return min(value, c.OVERTEMP_MAX) if value > c.PLAN_MAX else None
+
+    def overtemp(self) -> float | None:
+        """Den valgte overtemperatur lige nu (skyderen), aldrig over det tilladte."""
+        allowed = self.allowed_overtemp()
+        value = min(allowed or c.PLAN_MAX, self.settings["overtemp"])
+        return value if value > c.PLAN_MAX else None
 
     def _max_temp(self) -> float:
         """Sikkerhedsstoppet haeves kun, mens planen netop nu gemmer overtemperatur."""
@@ -473,6 +480,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         missing = self._prices_missing
         rate, loss = self.model.heat_rate, self.model.loss
         power = self.conf[c.CONF_WATTS] / 1000
+        over, allowed_over = self.overtemp(), self.allowed_overtemp()
 
         def work():
             slots = make_slots(now, HORIZON, price_at)
@@ -480,21 +488,31 @@ class Coordinator(DataUpdateCoordinator[dict]):
             night = [not NIGHT_TO <= dt_util.as_local(s.start).hour < NIGHT_FROM for s in slots]
             # Gemmevarme kun, naar den er sat hoejere end badetemperaturen.
             store = settings["night_temp"] if settings["night_temp"] > settings["target"] else None
-            over = self.overtemp()
-            store = max(store or 0, over) if over else store
+            base, compare = store, None
+            store = max(base or 0, over) if over else base
+            # Hvad koster planen med og uden overtemperatur? Regnes, saa snart den er tilladt.
+            trial = over or allowed_over
             ready = earliest_ready(slots, temp, outdoor, settings["target"], rate, loss, power)
-            if mode == c.MODE_PLANNED:
-                result = plan(
-                    slots, temp, outdoor, sessions, settings["min_temp"],
-                    c.PLAN_MAX, rate, loss, power, store=store, night=night,
-                )
-            elif mode == c.MODE_SMART:
+            def heat_plan(limit):
+                if mode == c.MODE_PLANNED:
+                    return plan(
+                        slots, temp, outdoor, sessions, settings["min_temp"],
+                        c.PLAN_MAX, rate, loss, power, store=limit, night=night,
+                    )
                 # Hold badet mellem bunden og badetemperaturen, billigst muligt.
                 top = min(c.PLAN_MAX, settings["target"])
-                result = plan(
+                return plan(
                     slots, temp, outdoor, sessions, min(settings["smart_min"], top),
-                    c.PLAN_MAX, rate, loss, power, ceiling=top, store=store, night=night,
+                    c.PLAN_MAX, rate, loss, power, ceiling=top, store=limit, night=night,
                 )
+
+            if mode in (c.MODE_PLANNED, c.MODE_SMART):
+                result = heat_plan(store)
+                if trial and not missing:
+                    without = heat_plan(base).cost
+                    wanted = max(base or 0, trial)
+                    with_it = result.cost if wanted == store else heat_plan(wanted).cost
+                    compare = {"temp": trial, "uden": round(without, 2), "med": round(with_it, 2), "forskel": round(without - with_it, 2), "brugt": bool(over)}
             else:
                 hold = slots
                 if mode == c.MODE_ECO:
@@ -506,7 +524,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 result = thermostat(
                     hold, temp, outdoor, target, allowed, heating, rate, loss, power
                 )
-            return result, None if missing else ready
+            return result, None if missing else ready, compare
 
         return await self.hass.async_add_executor_job(work)
 
@@ -546,7 +564,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
         mode = self.settings["mode"]
         if temp is None or empty:
-            self._plan, self._ready = None, None
+            self._plan, self._ready, self._compare = None, None, None
         elif (
             self._plan is None
             or self._planned_at is None
@@ -555,7 +573,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             or now - self._planned_at >= REPLAN
             or self._plan.slots[0].end <= now
         ):
-            self._plan, self._ready = await self._make_plan(now, temp)
+            self._plan, self._ready, self._compare = await self._make_plan(now, temp)
             self._planned_at = now
 
         frost = temp is not None and (
@@ -612,6 +630,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "want_heat": want_heat,
             "frost_every": self._frost_every,
             "relay": relay,
+            "compare": self._compare,
             "box_temp": self._box,
             "coldest": round(self._cold, 1),
             "weather": bool(self._weather),

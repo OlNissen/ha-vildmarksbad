@@ -36,6 +36,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (WearSensor, "water_wear"),
             (MixSensor, "mix_until"),
             (RelaySensor, "relay"),
+            (OvertempSensor, "overtemp_saving"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -332,6 +333,26 @@ class RelaySensor(BathEntity, SensorEntity):
         if not relay:
             return {}
         return {"temperatur": relay["temp"], "hoejeste_i_dag": relay["max"], "graense": relay["warn"]}
+
+
+class OvertempSensor(BathEntity, SensorEntity):
+    """Hvad overtemperatur sparer i planen (uden minus med)."""
+
+    _attr_icon = "mdi:scale-balance"
+
+    _attr_native_unit_of_measurement = "DKK"
+
+    @property
+    def native_value(self):
+        compare = self.coordinator.data["compare"]
+        return compare["forskel"] if compare else None
+
+    @property
+    def extra_state_attributes(self):
+        compare = self.coordinator.data["compare"]
+        if not compare:
+            return {}
+        return {"temperatur": compare["temp"], "pris_uden": compare["uden"], "pris_med": compare["med"], "bruges": compare["brugt"]}
 
 
 class RateSensor(BathEntity, SensorEntity):

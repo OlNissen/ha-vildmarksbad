@@ -590,6 +590,12 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(self.co._max_temp(), 42)
         self.co.conf[const.CONF_OVERTEMP] = 60
         self.assertEqual(self.co.overtemp(), 45)
+        self.co.settings["overtemp"] = 43
+        self.assertEqual(self.co.overtemp(), 43)
+        self.co.settings["overtemp"] = 41  # skyderen kan slaa det fra, men ikke over det tilladte
+        self.assertIsNone(self.co.overtemp())
+        self.assertEqual(self.co.allowed_overtemp(), 45)
+        self.co.settings["overtemp"] = 45
         self.co._plan = types.SimpleNamespace(heat_now=True, ceilings=[43.0])
         self.assertEqual(self.co._max_temp(), 43.5)
         self.co._plan = types.SimpleNamespace(heat_now=True, ceilings=[41.0])
@@ -623,6 +629,15 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(result.shortfalls, [])
         self.assertLessEqual(max(result.temps), 41.01)
         print("\nnatvarme:", cheap, "billige kvarterer,", dear, "dyre")
+
+    def test_price_with_and_without_overtemperature_is_compared(self):
+        self.co.conf[const.CONF_OVERTEMP] = 45
+        self.set("overtemp", 41)
+        self.set("mode", const.MODE_SMART)
+        self.tick()
+        compare = self.co.data["compare"]
+        self.assertEqual((compare["temp"], compare["brugt"]), (45, False))
+        self.assertAlmostEqual(compare["forskel"], compare["uden"] - compare["med"], places=1)
 
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)

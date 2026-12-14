@@ -194,6 +194,9 @@
           "varm": "Varmt",
           "for_varm": "För varmt"
         }
+      },
+      "overtemp_saving": {
+        "name": "Sparat med övertemperatur"
       }
     },
     "binary_sensor": {
@@ -341,6 +344,9 @@
       },
       "relay_warn": {
         "name": "Meddela när reläet når"
+      },
+      "overtemp": {
+        "name": "Övertemperatur upp till"
       }
     },
     "switch": {

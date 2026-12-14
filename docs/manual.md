@@ -179,6 +179,8 @@ Det gør integrationen:
 - Overtemperatur (opsætningen, slået fra ved 41): på eget ansvar og kun hvor børn ikke kan komme til.
   Om natten frem mod et planlagt bad må der gemmes op til den valgte værdi (højst 45 °C), men aldrig
   mere, end at vandet er nede på badetemperaturen til badet. Uden planlagt bad sker det ikke.
+  Skyderen i opsætningen er det tilladte maksimum; skyderen på dashboardet vælger inden for det.
+  "Sparet med overtemperatur" viser forskellen i planens pris med og uden.
   Sikkerhedsstoppet på 42 °C hæves kun, mens det sker. Advarslen over 41 °C gælder stadig.
 - Varmerelæet: vælger du dets temperaturføler i opsætningen, viser integrationen God, Varm eller For
   varm og sender en besked ved grænsen (90 °C). Varmen stoppes ikke.

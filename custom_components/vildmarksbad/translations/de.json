@@ -194,6 +194,9 @@
           "varm": "Warm",
           "for_varm": "Zu heiß"
         }
+      },
+      "overtemp_saving": {
+        "name": "Ersparnis durch Übertemperatur"
       }
     },
     "binary_sensor": {
@@ -341,6 +344,9 @@
       },
       "relay_warn": {
         "name": "Meldung, wenn das Relais erreicht"
+      },
+      "overtemp": {
+        "name": "Übertemperatur bis"
       }
     },
     "switch": {

@@ -2183,8 +2183,22 @@ views:
         name: Varmer på billig strøm nu
       - entity: number.badeplan_night_temp
         name: Gem varme om natten op til
+      - entity: number.badeplan_overtemp
+        name: Overtemperatur op til
+      - entity: sensor.badeplan_overtemp_saving
+        name: Sparet i planen
+      - type: attribute
+        entity: sensor.badeplan_overtemp_saving
+        attribute: pris_uden
+        name: Pris uden
+        suffix: ' kr.'
+      - type: attribute
+        entity: sensor.badeplan_overtemp_saving
+        attribute: pris_med
+        name: Pris med
+        suffix: ' kr.'
     - type: markdown
-      content: '**Overtemperatur** (gem varme over 41 °C om natten) indstilles under [integrationens Konfigurer](/config/integrations/integration/vildmarksbad). 41 = slået fra. Eget ansvar: bad aldrig i vand over 41 °C.'
+      content: '**Overtemperatur** gemmer varme over 41 °C om natten frem mod et planlagt bad. Det højst tilladte sættes under [Konfigurer](/config/integrations/integration/vildmarksbad). Eget ansvar: bad aldrig i vand over 41 °C.'
     - type: entities
       title: Varmerelæ og kasse
       show_header_toggle: false
