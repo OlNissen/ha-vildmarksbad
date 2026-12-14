@@ -35,6 +35,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (MeasurementLog, "measurement_log"),
             (WearSensor, "water_wear"),
             (MixSensor, "mix_until"),
+            (RelaySensor, "relay"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -311,6 +312,26 @@ class MixSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.mixing_until()
+
+
+class RelaySensor(BathEntity, SensorEntity):
+    """God, varm eller for varm: relaeet til varmeren."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["god", "varm", "for_varm"]
+    _attr_icon = "mdi:thermometer-alert"
+
+    @property
+    def native_value(self):
+        relay = self.coordinator.data["relay"]
+        return relay["state"] if relay else None
+
+    @property
+    def extra_state_attributes(self):
+        relay = self.coordinator.data["relay"]
+        if not relay:
+            return {}
+        return {"temperatur": relay["temp"], "hoejeste_i_dag": relay["max"], "graense": relay["warn"]}
 
 
 class RateSensor(BathEntity, SensorEntity):

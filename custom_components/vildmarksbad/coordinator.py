@@ -46,6 +46,7 @@ FROST_STEPS = ((-8.0, 0.5), (-3.0, 1.0), (FROST_OUTDOOR, 2.0))
 FROST_AHEAD = timedelta(hours=6)  # frost paa vej: saa langt frem ses der
 WEATHER_EVERY = timedelta(minutes=30)
 NIGHT_FROM, NIGHT_TO = 22, 6  # her maa der gemmes varme
+RELAY_NEAR = 10.0  # "varm" saa mange grader under graensen; en ny besked foerst efter det
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -89,6 +90,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._ready: tuple[datetime, float] | None = None
         self._want_heat = False
         self._outdoor = 5.0
+        self._relay_alarm = False
+        self._relay_max: tuple[date, float] | None = None
         self._cold = 5.0  # koldeste ude: nu eller i de naeste timer
         self._weather: list[tuple[datetime, float]] = []
         self._weather_at: datetime | None = None
@@ -267,6 +270,34 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 )
             except Exception as err:  # noqa: BLE001
                 _LOGGER.warning("Kunne ikke sende besked til %s: %s", name, err)
+
+    async def _watch_relay(self, now: datetime) -> dict | None:
+        """Temperaturen i det relae, der taender varmen. Siger til, men stopper ikke varmen."""
+        entity = self.conf.get(c.CONF_RELAY_TEMP)
+        temp = self._number(c.CONF_RELAY_TEMP) if entity else None
+        if temp is None:
+            return None
+        today = dt_util.as_local(now).date()
+        if not self._relay_max or self._relay_max[0] != today or temp > self._relay_max[1]:
+            self._relay_max = (today, temp)
+        warn = self.settings["relay_warn"]
+        notice = f"{c.DOMAIN}_relay"
+        if temp >= warn and not self._relay_alarm:
+            self._relay_alarm = True
+            text = (
+                f"Relæet til varmeren er {temp:.0f} °C (grænse {warn:.0f}). Varmen kører videre. "
+                "Få klemmerne og relæet tjekket; lugter der brændt, så sluk på sikringen."
+                if self._danish() else
+                f"The heater relay is {temp:.0f} °C (limit {warn:.0f}). Heating continues. "
+                "Have the terminals and relay checked; if it smells burnt, switch off at the fuse."
+            )
+            persistent_notification.async_create(self.hass, text, "Advanced Hot Tub", notice)
+            await self._notify(text)
+        elif self._relay_alarm and temp < warn - RELAY_NEAR:
+            self._relay_alarm = False
+            persistent_notification.async_dismiss(self.hass, notice)
+        state = "for_varm" if temp >= warn else "varm" if temp >= warn - RELAY_NEAR else "god"
+        return {"state": state, "temp": temp, "max": self._relay_max[1], "warn": warn}
 
     def _danish(self) -> bool:
         language = getattr(getattr(self.hass, "config", None), "language", "da")
@@ -453,6 +484,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if outdoor is not None:
             self._outdoor = outdoor
         await self._update_weather(now)
+        relay = await self._watch_relay(now)
         # Udsigten kan kun goere frostsikringen mere forsigtig, aldrig mindre.
         self._cold = coldest(self._weather, self._outdoor, now, FROST_AHEAD)
         heater_on = self._is_on(self.conf[c.CONF_HEATER])
@@ -540,6 +572,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "sessions": sessions,
             "want_heat": want_heat,
             "frost_every": self._frost_every,
+            "relay": relay,
             "coldest": round(self._cold, 1),
             "weather": bool(self._weather),
             "pipe_temp": self._pipe_temp,

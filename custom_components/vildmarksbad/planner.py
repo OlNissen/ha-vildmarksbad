@@ -101,6 +101,14 @@ def cheap_limit(slots: list[Slot], hours: float = 15.0, share: float = 0.8) -> f
 COOL_BEFORE = timedelta(hours=2)
 
 
+def cooling_time(store: float, target: float, outdoor, loss: float) -> timedelta:
+    """Hvor laenge badet er om at falde fra gemmetemperaturen til badetemperaturen."""
+    drop = loss * (store - _out(outdoor, 0))
+    if drop <= 0:
+        return timedelta(hours=24)
+    return max(COOL_BEFORE, timedelta(hours=min((store - target) / drop, 24)))
+
+
 def _out(outdoor: float | list[float], i: int) -> float:
     return outdoor[i] if isinstance(outdoor, list) else outdoor
 
@@ -129,7 +137,9 @@ def plan(
         top = max(aim, min_temp) + OVERSHOOT if ceiling is None else ceiling
         top = min(max_temp, top)
         # Ikke lige foer et bad: der skal vandet have den temperatur, I har valgt.
-        near = any(s.start - COOL_BEFORE <= slot.end <= s.end for s in sessions)
+        near = any(
+            s.start - cooling_time(store, s.target, outdoor, loss) <= slot.end <= s.end for s in sessions
+        ) if store else False
         if store and night and night[len(ceilings)] and not near:
             top = max(top, min(max_temp, store))
         ceilings.append(top)

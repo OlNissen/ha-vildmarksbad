@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "relay_temperature_sensor": "Temperaturføler i varmerens relæ (valgfri)",
           "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
           "heater_switch": "Varmerelæ",
@@ -37,6 +38,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "relay_temperature_sensor": "Temperaturføler i varmerens relæ (valgfri)",
           "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
           "heater_switch": "Varmerelæ",
@@ -174,6 +176,14 @@
       },
       "mix_until": {
         "name": "Blander indtil"
+      },
+      "relay": {
+        "name": "Varmerelæ",
+        "state": {
+          "god": "God",
+          "varm": "Varm",
+          "for_varm": "For varm"
+        }
       }
     },
     "binary_sensor": {
@@ -318,6 +328,9 @@
       },
       "night_temp": {
         "name": "Gem varme om natten op til"
+      },
+      "relay_warn": {
+        "name": "Besked når relæet når"
       }
     },
     "switch": {

@@ -566,6 +566,24 @@ class SmokeTest(unittest.TestCase):
         soon = planner.plan(slots, 39.5, 0, [bath], 39.0, 42, 2.0, 0.02, 2.0, ceiling=40, store=41, night=night)
         self.assertTrue(all(c <= 40 for s, c in zip(soon.slots, soon.ceilings) if s.end >= bath.start - timedelta(hours=2) and s.end <= bath.end))
 
+    def test_hot_relay_warns_once_and_keeps_heating(self):
+        sent = []
+
+        async def call(domain, service, data, **kwargs):
+            if domain == "notify":
+                sent.append(data["message"])
+
+        self.hass.services.async_call, real = call, self.hass.services.async_call
+        self.co.conf[const.CONF_RELAY_TEMP] = "sensor.relay"
+        self.co.conf[const.CONF_NOTIFY] = "notify.mobile_app_x"
+        for value, state, messages in (("60", "god", 0), ("85", "varm", 0), ("95", "for_varm", 1),
+                                       ("99", "for_varm", 1), ("85", "varm", 1), ("70", "god", 1), ("91", "for_varm", 2)):
+            self.hass.values["sensor.relay"] = State(value)
+            relay = self.run_async(self.co._watch_relay(datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)))
+            self.assertEqual((relay["state"], len(sent)), (state, messages), value)
+        self.assertEqual(relay["max"], 99)
+        self.hass.services.async_call = real
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "relay_temperature_sensor": "Temperatursensor i varmerens relé (valgfri)",
           "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",
           "heater_switch": "Bryter for varmeren",
@@ -37,6 +38,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "relay_temperature_sensor": "Temperatursensor i varmerens relé (valgfri)",
           "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",
           "heater_switch": "Bryter for varmeren",
@@ -174,6 +176,14 @@
       },
       "mix_until": {
         "name": "Blander til"
+      },
+      "relay": {
+        "name": "Varmerelé",
+        "state": {
+          "god": "God",
+          "varm": "Varmt",
+          "for_varm": "For varmt"
+        }
       }
     },
     "binary_sensor": {
@@ -318,6 +328,9 @@
       },
       "night_temp": {
         "name": "Lagre varme om natten opptil"
+      },
+      "relay_warn": {
+        "name": "Varsle når reléet når"
       }
     },
     "switch": {

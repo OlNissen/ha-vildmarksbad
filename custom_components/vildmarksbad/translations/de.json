@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "relay_temperature_sensor": "Temperatursensor des Heizrelais (optional)",
           "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
           "heater_switch": "Schalter Heizung",
@@ -37,6 +38,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "relay_temperature_sensor": "Temperatursensor des Heizrelais (optional)",
           "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
           "heater_switch": "Schalter Heizung",
@@ -174,6 +176,14 @@
       },
       "mix_until": {
         "name": "Umwälzen bis"
+      },
+      "relay": {
+        "name": "Heizrelais",
+        "state": {
+          "god": "Gut",
+          "varm": "Warm",
+          "for_varm": "Zu heiß"
+        }
       }
     },
     "binary_sensor": {
@@ -318,6 +328,9 @@
       },
       "night_temp": {
         "name": "Nachts Wärme speichern bis"
+      },
+      "relay_warn": {
+        "name": "Meldung, wenn das Relais erreicht"
       }
     },
     "switch": {

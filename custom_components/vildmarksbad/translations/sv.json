@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "relay_temperature_sensor": "Temperaturgivare i värmarens relä (valfri)",
           "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",
           "heater_switch": "Brytare för värmaren",
@@ -37,6 +38,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "relay_temperature_sensor": "Temperaturgivare i värmarens relä (valfri)",
           "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",
           "heater_switch": "Brytare för värmaren",
@@ -174,6 +176,14 @@
       },
       "mix_until": {
         "name": "Blandar till"
+      },
+      "relay": {
+        "name": "Värmarrelä",
+        "state": {
+          "god": "Bra",
+          "varm": "Varmt",
+          "for_varm": "För varmt"
+        }
       }
     },
     "binary_sensor": {
@@ -318,6 +328,9 @@
       },
       "night_temp": {
         "name": "Lagra värme på natten upp till"
+      },
+      "relay_warn": {
+        "name": "Meddela när reläet når"
       }
     },
     "switch": {

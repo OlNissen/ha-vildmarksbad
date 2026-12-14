@@ -16,6 +16,7 @@ PLATFORMS = [
 
 CONF_TEMP = "temperature_sensor"
 CONF_OUTDOOR = "outdoor_sensor"
+CONF_RELAY_TEMP = "relay_temperature_sensor"
 CONF_WEATHER = "weather_entity"
 CONF_PRICE = "price_sensor"
 CONF_HEATER = "heater_switch"
@@ -80,6 +81,7 @@ DEFAULT_SETTINGS = {
     "water_change_days": 180.0,
     "cheap_boost": False,  # varm ekstra, naar stroemmen er meget billig
     "cheap_temp": 41.0,
+    "relay_warn": 90.0,  # saa varmt maa relaeet blive, foer der sendes besked
     "night_temp": 41.0,  # saa varmt maa der gemmes til om natten; hoejst badetemperaturen = fra
     "mix_minutes": 30.0,  # saa laenge blander pumpen, naar der er haeldt noget i
     "mix_until": None,

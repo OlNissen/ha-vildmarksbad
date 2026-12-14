@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Water temperature",
           "outdoor_sensor": "Outdoor temperature",
+          "relay_temperature_sensor": "Temperature sensor of the heater relay (optional)",
           "weather_entity": "Weather forecast (optional)",
           "price_sensor": "Electricity price",
           "heater_switch": "Heater switch",
@@ -37,6 +38,7 @@
         "data": {
           "temperature_sensor": "Water temperature",
           "outdoor_sensor": "Outdoor temperature",
+          "relay_temperature_sensor": "Temperature sensor of the heater relay (optional)",
           "weather_entity": "Weather forecast (optional)",
           "price_sensor": "Electricity price",
           "heater_switch": "Heater switch",
@@ -174,6 +176,14 @@
       },
       "mix_until": {
         "name": "Mixing until"
+      },
+      "relay": {
+        "name": "Heater relay",
+        "state": {
+          "god": "Good",
+          "varm": "Warm",
+          "for_varm": "Too hot"
+        }
       }
     },
     "binary_sensor": {
@@ -318,6 +328,9 @@
       },
       "night_temp": {
         "name": "Store heat at night up to"
+      },
+      "relay_warn": {
+        "name": "Notify when the relay reaches"
       }
     },
     "switch": {
