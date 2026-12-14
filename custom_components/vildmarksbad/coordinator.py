@@ -729,6 +729,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         entity = self.conf.get(c.CONF_WEATHER)
         if not entity or (self._weather_at and now - self._weather_at < WEATHER_EVERY):
             return
+        state = self.hass.states.get(entity)
+        if state is None or state.state in ("unavailable", "unknown"):
+            return  # vejrtjenesten er ikke klar endnu (fx lige efter genstart): proev igen
         self._weather_at = now
         try:
             result = await self.hass.services.async_call(
