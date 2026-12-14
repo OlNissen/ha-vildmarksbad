@@ -593,6 +593,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         running = pump_on
         if running and self.conf.get(c.CONF_PUMP_POWER):
             running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
+        if running:
+            # Gemmes sammen med pumpetiden, saa den ogsaa kendes efter en genstart.
+            self.settings["pump_last"] = now.isoformat()
         await self._count_runtime(now, running)
         await self._count_usage(now, heater_on, pump_on)
         if empty:

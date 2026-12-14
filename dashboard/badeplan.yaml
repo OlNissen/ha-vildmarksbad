@@ -2046,7 +2046,10 @@ views:
               - font-weight: bold
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 100) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
     - type: markdown
-      content: '{% set t = states(''sensor.badeplan_mix_until'') %}{% if t not in [''unknown'',''unavailable''] %}🔄 Pumpen blander til kl. **{{ as_local(as_datetime(t)).strftime(''%H:%M'') }}**{% else %}Pumpen starter selv, når du noterer, at du har hældt noget i.{% endif %}'
+      content: |-
+        {% set t = states('sensor.badeplan_mix_until') %}{% set p = states('sensor.badeplan_pump_last') %}{% set b = state_attr('sensor.badeplan_pump_last','blandet_til') %}{% if t not in ['unknown','unavailable'] %}🔄 Pumpen blander til kl. **{{ as_local(as_datetime(t)).strftime('%H:%M') }}**{% else %}Pumpen starter selv, når du noterer, at du har hældt noget i.{% endif %}
+        {% if p not in ['unknown','unavailable'] %}
+        Pumpen kørte sidst **{{ as_local(as_datetime(p)).strftime('%d/%m kl. %H:%M') }}**.{% if b and as_datetime(b) < now() %} Sidst blandet til {{ as_local(as_datetime(b)).strftime('%d/%m kl. %H:%M') }}.{% endif %}{% endif %}
     - type: button
       name: Gem måling
       icon: mdi:content-save

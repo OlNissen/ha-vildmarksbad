@@ -197,6 +197,9 @@
       },
       "overtemp_saving": {
         "name": "Saved by overheating"
+      },
+      "pump_last": {
+        "name": "Pump last ran"
       }
     },
     "binary_sensor": {

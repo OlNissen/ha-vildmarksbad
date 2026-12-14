@@ -639,6 +639,15 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual((compare["temp"], compare["brugt"]), (45, False))
         self.assertAlmostEqual(compare["forskel"], compare["uden"] - compare["med"], places=1)
 
+    def test_last_pump_time_is_remembered(self):
+        self.assertIsNone(self.co.settings["pump_last"])
+        self.hass.values["switch.pump"] = State("on")
+        self.hass.values["sensor.pump_w"] = State("34")
+        self.tick()
+        self.assertEqual(self.co.settings["pump_last"], CLOCK[0].isoformat())
+        sensor = importlib.import_module(f"{PKG}.sensor").PumpLastSensor
+        self.assertEqual(sensor.native_value.fget(types.SimpleNamespace(coordinator=self.co)), CLOCK[0])
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

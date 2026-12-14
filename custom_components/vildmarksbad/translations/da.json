@@ -197,6 +197,9 @@
       },
       "overtemp_saving": {
         "name": "Sparet med overtemperatur"
+      },
+      "pump_last": {
+        "name": "Pumpen kørte sidst"
       }
     },
     "binary_sensor": {

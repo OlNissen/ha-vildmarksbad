@@ -197,6 +197,9 @@
       },
       "overtemp_saving": {
         "name": "Ersparnis durch Übertemperatur"
+      },
+      "pump_last": {
+        "name": "Pumpe lief zuletzt"
       }
     },
     "binary_sensor": {

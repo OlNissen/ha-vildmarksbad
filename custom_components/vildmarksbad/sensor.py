@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 
@@ -35,6 +35,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (MeasurementLog, "measurement_log"),
             (WearSensor, "water_wear"),
             (MixSensor, "mix_until"),
+            (PumpLastSensor, "pump_last"),
             (RelaySensor, "relay"),
             (OvertempSensor, "overtemp_saving"),
             (LossSensor, "heat_loss"),
@@ -313,6 +314,21 @@ class MixSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.mixing_until()
+
+
+class PumpLastSensor(BathEntity, SensorEntity):
+    """Hvornaar pumpen sidst koerte, og hvornaar der sidst blev blandet."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        value = self.coordinator.settings["pump_last"]
+        return datetime.fromisoformat(value) if value else None
+
+    @property
+    def extra_state_attributes(self):
+        return {"blandet_til": self.coordinator.settings["mix_until"]}
 
 
 class RelaySensor(BathEntity, SensorEntity):
