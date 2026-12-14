@@ -584,6 +584,21 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(relay["max"], 99)
         self.hass.services.async_call = real
 
+    def test_box_sensor_steers_frost_protection(self):
+        self.co.conf[const.CONF_BOX_TEMP] = "sensor.box"
+        self.set("trial", False)
+        self.set("circulation_hours", 0)
+        self.hass.values["sensor.out"] = State("-10")
+        self.hass.values["sensor.box"] = State("30")
+        CLOCK[0] = datetime(2026, 12, 13, 16, 0, tzinfo=timezone.utc)
+        self.tick()
+        self.assertEqual(self.co.data["frost_every"], 0)  # lunt i kassen
+        self.hass.values["sensor.box"] = State("7")
+        CLOCK[0] = datetime(2026, 12, 13, 16, 20, tzinfo=timezone.utc)
+        self.hass.calls.clear()
+        self.tick()
+        self.assertIn(("switch.pump", True), self.hass.calls)
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

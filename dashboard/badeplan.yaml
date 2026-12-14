@@ -2183,6 +2183,11 @@ views:
         attribute: hoejeste_i_dag
         name: Højeste i dag
         suffix: ' °C'
+      - type: attribute
+        entity: sensor.badeplan_status
+        attribute: kasse_temperatur
+        name: Kassen med pumpe og rør
+        suffix: ' °C'
       - entity: number.badeplan_relay_warn
         name: Besked ved
 - title: Vandpleje

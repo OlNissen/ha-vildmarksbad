@@ -47,6 +47,7 @@ FROST_AHEAD = timedelta(hours=6)  # frost paa vej: saa langt frem ses der
 WEATHER_EVERY = timedelta(minutes=30)
 NIGHT_FROM, NIGHT_TO = 22, 6  # her maa der gemmes varme
 RELAY_NEAR = 10.0  # "varm" saa mange grader under graensen; en ny besked foerst efter det
+BOX_WARM, BOX_COLD = 15.0, 8.0  # kassen med roerene: ingen frostkoersler / koer med det samme
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -92,6 +93,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._outdoor = 5.0
         self._relay_alarm = False
         self._relay_max: tuple[date, float] | None = None
+        self._box: float | None = None  # temperaturen i kassen med roerene
         self._cold = 5.0  # koldeste ude: nu eller i de naeste timer
         self._weather: list[tuple[datetime, float]] = []
         self._weather_at: datetime | None = None
@@ -485,6 +487,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._outdoor = outdoor
         await self._update_weather(now)
         relay = await self._watch_relay(now)
+        self._box = self._number(c.CONF_BOX_TEMP) if self.conf.get(c.CONF_BOX_TEMP) else None
         # Udsigten kan kun goere frostsikringen mere forsigtig, aldrig mindre.
         self._cold = coldest(self._weather, self._outdoor, now, FROST_AHEAD)
         heater_on = self._is_on(self.conf[c.CONF_HEATER])
@@ -573,6 +576,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "want_heat": want_heat,
             "frost_every": self._frost_every,
             "relay": relay,
+            "box_temp": self._box,
             "coldest": round(self._cold, 1),
             "weather": bool(self._weather),
             "pipe_temp": self._pipe_temp,
@@ -758,6 +762,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
     def _frost_interval(self, water: float | None) -> float:
         """Grundtrinnet efter kulden, rettet efter det, roerene har vist."""
+        if self._box is not None and self._box >= BOX_WARM:
+            return 0.0  # der, hvor roerene ligger, er der lunt
         hours = frost_every(self._cold, water)
         if not hours or self._pipe_temp is None:
             return hours
@@ -771,6 +777,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self, now: datetime, water: float | None, pipe: float | None, pump_on: bool, flush_only: bool
     ) -> bool:
         """Kort koersel, saa vandet i roerene ikke fryser."""
+        if self._box is not None and self._box < BOX_COLD:
+            return True
         if not self._frost_every:
             return False
         # Foeleren kan vaere direkte kold, selv om det ikke er tid endnu.

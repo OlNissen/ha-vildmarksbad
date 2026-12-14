@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "box_temperature_sensor": "Temperaturgivare i lådan med pump och rör (valfri)",
           "relay_temperature_sensor": "Temperaturgivare i värmarens relä (valfri)",
           "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",
@@ -38,6 +39,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "box_temperature_sensor": "Temperaturgivare i lådan med pump och rör (valfri)",
           "relay_temperature_sensor": "Temperaturgivare i värmarens relä (valfri)",
           "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",

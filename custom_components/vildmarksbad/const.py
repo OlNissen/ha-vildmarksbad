@@ -16,6 +16,7 @@ PLATFORMS = [
 
 CONF_TEMP = "temperature_sensor"
 CONF_OUTDOOR = "outdoor_sensor"
+CONF_BOX_TEMP = "box_temperature_sensor"
 CONF_RELAY_TEMP = "relay_temperature_sensor"
 CONF_WEATHER = "weather_entity"
 CONF_PRICE = "price_sensor"

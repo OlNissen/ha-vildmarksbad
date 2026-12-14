@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "box_temperature_sensor": "Temperatursensor i kassen med pumpe og rør (valgfri)",
           "relay_temperature_sensor": "Temperatursensor i varmerens relé (valgfri)",
           "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",
@@ -38,6 +39,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "box_temperature_sensor": "Temperatursensor i kassen med pumpe og rør (valgfri)",
           "relay_temperature_sensor": "Temperatursensor i varmerens relé (valgfri)",
           "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",

@@ -173,6 +173,8 @@ Det gør integrationen:
 - Gemmevarme: mellem kl. 22 og 6 må planlagt og smart tilstand varme over badetemperaturen (op til 41 °C),
   når det er billigere end at varme senere, medregnet varmetabet. Ikke så tæt på et planlagt bad, at vandet
   ikke kan nå at køle ned igen. Sæt tallet til badetemperaturen eller lavere for at slå det fra.
+- Kasseføleren (valgfri) måler dér, hvor rørene ligger. Ved 15 °C eller derover køres ingen ekstra
+  frostkørsler; under 8 °C kører pumpen med det samme og bliver ved, til kassen er 8 °C igen.
 - Varmerelæet: vælger du dets temperaturføler i opsætningen, viser integrationen God, Varm eller For
   varm og sender en besked ved grænsen (90 °C). Varmen stoppes ikke.
 - Varmetid tæller som pumpe- og filtertid. En fast kørsel springes over, hvis pumpen har kørt inden

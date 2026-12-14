@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "box_temperature_sensor": "Temperaturføler i kassen med pumpe og rør (valgfri)",
           "relay_temperature_sensor": "Temperaturføler i varmerens relæ (valgfri)",
           "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
@@ -38,6 +39,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "box_temperature_sensor": "Temperaturføler i kassen med pumpe og rør (valgfri)",
           "relay_temperature_sensor": "Temperaturføler i varmerens relæ (valgfri)",
           "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",

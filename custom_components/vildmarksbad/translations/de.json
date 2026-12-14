@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "box_temperature_sensor": "Temperatursensor im Kasten mit Pumpe und Rohren (optional)",
           "relay_temperature_sensor": "Temperatursensor des Heizrelais (optional)",
           "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
@@ -38,6 +39,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "box_temperature_sensor": "Temperatursensor im Kasten mit Pumpe und Rohren (optional)",
           "relay_temperature_sensor": "Temperatursensor des Heizrelais (optional)",
           "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
