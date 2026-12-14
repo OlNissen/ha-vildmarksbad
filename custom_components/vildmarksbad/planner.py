@@ -98,6 +98,9 @@ def cheap_limit(slots: list[Slot], hours: float = 15.0, share: float = 0.8) -> f
     return min(total / counted, mean - (1 - share) * abs(mean))
 
 
+COOL_BEFORE = timedelta(hours=2)
+
+
 def _out(outdoor: float | list[float], i: int) -> float:
     return outdoor[i] if isinstance(outdoor, list) else outdoor
 
@@ -113,6 +116,8 @@ def plan(
     loss: float,  # andel af forskellen til udetemperaturen, der tabes pr. time
     power_kw: float,
     ceiling: float | None = None,  # fast loft: forvarm saa meget, det kan betale sig
+    store: float | None = None,  # hoejere loft, hvor der maa gemmes varme (om natten)
+    night: list[bool] | None = None,  # hvilke kvarterer det er
 ) -> Plan:
     n = len(slots)
     required, ceilings = [], []
@@ -122,7 +127,12 @@ def plan(
         upcoming = [s for s in sessions if s.end >= slot.end]
         aim = min(upcoming, key=lambda s: s.start).target if upcoming else min_temp
         top = max(aim, min_temp) + OVERSHOOT if ceiling is None else ceiling
-        ceilings.append(min(max_temp, top))
+        top = min(max_temp, top)
+        # Ikke lige foer et bad: der skal vandet have den temperatur, I har valgt.
+        near = any(s.start - COOL_BEFORE <= slot.end <= s.end for s in sessions)
+        if store and night and night[len(ceilings)] and not near:
+            top = max(top, min(max_temp, store))
+        ceilings.append(top)
 
     heat = [False] * n
 
@@ -153,7 +163,7 @@ def plan(
         # Varme foer et punkt, hvor vandet allerede er paa loftet, gaar tabt.
         first = 0
         for i in range(miss - 1, -1, -1):
-            if temps[i] >= ceilings[i] - 1e-6:
+            if temps[i] >= max(ceilings[i], store or 0) - 1e-6:
                 first = i + 1
                 break
         # Pris pr. grad, der stadig er i vandet, naar den skal bruges.

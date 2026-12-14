@@ -315,6 +315,9 @@
       },
       "mix_minutes": {
         "name": "Mix after adding"
+      },
+      "night_temp": {
+        "name": "Store heat at night up to"
       }
     },
     "switch": {

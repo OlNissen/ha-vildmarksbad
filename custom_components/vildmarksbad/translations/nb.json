@@ -315,6 +315,9 @@
       },
       "mix_minutes": {
         "name": "Bland etter tilsetting"
+      },
+      "night_temp": {
+        "name": "Lagre varme om natten opptil"
       }
     },
     "switch": {

@@ -315,6 +315,9 @@
       },
       "mix_minutes": {
         "name": "Umwälzen nach Zugabe"
+      },
+      "night_temp": {
+        "name": "Nachts Wärme speichern bis"
       }
     },
     "switch": {

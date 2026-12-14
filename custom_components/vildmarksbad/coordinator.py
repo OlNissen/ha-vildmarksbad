@@ -45,6 +45,7 @@ FROST_OUTDOOR = 1.0
 FROST_STEPS = ((-8.0, 0.5), (-3.0, 1.0), (FROST_OUTDOOR, 2.0))
 FROST_AHEAD = timedelta(hours=6)  # frost paa vej: saa langt frem ses der
 WEATHER_EVERY = timedelta(minutes=30)
+NIGHT_FROM, NIGHT_TO = 22, 6  # her maa der gemmes varme
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -410,18 +411,21 @@ class Coordinator(DataUpdateCoordinator[dict]):
         def work():
             slots = make_slots(now, HORIZON, price_at)
             outdoor = [outdoor_at(forecast, measured, now, s.start) for s in slots]
+            night = [not NIGHT_TO <= dt_util.as_local(s.start).hour < NIGHT_FROM for s in slots]
+            # Gemmevarme kun, naar den er sat hoejere end badetemperaturen.
+            store = settings["night_temp"] if settings["night_temp"] > settings["target"] else None
             ready = earliest_ready(slots, temp, outdoor, settings["target"], rate, loss, power)
             if mode == c.MODE_PLANNED:
                 result = plan(
                     slots, temp, outdoor, sessions, settings["min_temp"],
-                    c.PLAN_MAX, rate, loss, power,
+                    c.PLAN_MAX, rate, loss, power, store=store, night=night,
                 )
             elif mode == c.MODE_SMART:
                 # Hold badet mellem bunden og badetemperaturen, billigst muligt.
                 top = min(c.PLAN_MAX, settings["target"])
                 result = plan(
                     slots, temp, outdoor, sessions, min(settings["smart_min"], top),
-                    c.PLAN_MAX, rate, loss, power, ceiling=top,
+                    c.PLAN_MAX, rate, loss, power, ceiling=top, store=store, night=night,
                 )
             else:
                 hold = slots

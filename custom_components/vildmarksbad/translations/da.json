@@ -315,6 +315,9 @@
       },
       "mix_minutes": {
         "name": "Bland efter tilsætning"
+      },
+      "night_temp": {
+        "name": "Gem varme om natten op til"
       }
     },
     "switch": {

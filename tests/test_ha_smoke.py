@@ -548,6 +548,24 @@ class SmokeTest(unittest.TestCase):
         cold = planner.thermostat(slots, 38, [-10] * len(slots), 40, [False] * len(slots), False, 2, 0.02, 2)
         self.assertLess(cold.temps[-1], mild.temps[-1])
 
+    def test_night_heat_is_stored_above_bath_temperature(self):
+        from custom_components.vildmarksbad import planner
+
+        now = datetime(2026, 12, 13, 22, 0, tzinfo=timezone.utc)
+        cheap_first = lambda when: (0.2 if when < now + timedelta(hours=4) else 3.0, False)
+        slots = planner.make_slots(now, timedelta(hours=12), cheap_first)
+        night = [i < 32 for i in range(len(slots))]
+        args = (slots, 39.5, 0, [], 39.0, 42, 2.0, 0.02, 2.0)
+        plain = planner.plan(*args, ceiling=40)
+        stored = planner.plan(*args, ceiling=40, store=41, night=night)
+        self.assertLessEqual(max(plain.temps), 40.01)
+        self.assertGreater(max(stored.temps), 40.5)
+        self.assertLessEqual(max(stored.temps), 41.01)
+        self.assertLess(stored.cost, plain.cost)
+        bath = planner.Session(now + timedelta(hours=3), now + timedelta(hours=4), 40.0)
+        soon = planner.plan(slots, 39.5, 0, [bath], 39.0, 42, 2.0, 0.02, 2.0, ceiling=40, store=41, night=night)
+        self.assertTrue(all(c <= 40 for s, c in zip(soon.slots, soon.ceilings) if s.end >= bath.start - timedelta(hours=2) and s.end <= bath.end))
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

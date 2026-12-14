@@ -85,7 +85,8 @@ views:
         {% elif t >= maal - 1.5 %}
         ## ✅ Vandet er varmt
         Se vandkvaliteten, før I går i.
-        {% else %}
+        {% if t > 40.2 %}⚠️ Vandet er ekstra varmt ({{ ('%.1f' % t).replace('.', ',') }} °C). Mærk efter, før børn går i.
+        {% endif %}{% else %}
         ## ⏳ Ikke varmt endnu
         {% set r = states('sensor.badeplan_ready_time') %}
         {% if r not in ['unknown', 'unavailable'] %}
@@ -2158,6 +2159,8 @@ views:
         name: Varm op til
       - entity: binary_sensor.badeplan_cheap_power
         name: Varmer på billig strøm nu
+      - entity: number.badeplan_night_temp
+        name: Gem varme om natten op til
 - title: Vandpleje
   path: vandpleje
   icon: mdi:water-check

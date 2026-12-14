@@ -15,6 +15,7 @@ NUMBERS = {
     "smart_min": (25, 40, 0.5, "°C"),
     "filter_week": (0, 100, 1, "h"),
     "cheap_temp": (35, 41, 0.5, "°C"),
+    "night_temp": (35, 41, 0.5, "°C"),
     "mix_minutes": (0, 120, 5, "min"),
     "water_test_days": (0, 30, 1, "d"),
     "filter_clean_days": (0, 180, 1, "d"),
