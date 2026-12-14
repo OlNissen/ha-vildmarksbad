@@ -88,7 +88,7 @@ tub, and it does not measure water quality. Always feel the water before childre
 3. Choose sensors and relays, enter water volume and heater rating, and optionally the Shelly IP address
    and heater output (the Shelly must not have a password). Price sensor: Energi Data Service or Nord Pool.
 4. In the Shelly, set the heater output to **off** after power loss.
-5. Create a dashboard and paste `dashboard/badeplan.yaml` (needs `apexcharts-card` for the graphs).
+5. Create a dashboard and paste `dashboard/badeplan.yaml` (needs `apexcharts-card` for the graphs and `button-card` for the measuring page).
 6. Keep **Trial run** on until the plans look right.
 7. Disable every other automation that switches the same relays.
 8. Turn Trial run off while you are home, and test: stop the pump during heating, and restart Home

@@ -181,7 +181,7 @@ Mærk altid på vandet, før børn går i.
 - En temperaturføler i badet og en udetemperatur.
 - En elprissensor fra Energi Data Service eller Nord Pool.
 - Anbefalet: flowføler, effektmåling, en ekstra føler i flowet ved varmen.
-- Til graferne: `apexcharts-card`.
+- Til graferne: `apexcharts-card`. Til mobilsiden: `button-card`.
 
 **Trin**
 
