@@ -9,6 +9,50 @@ views:
   sections:
   - type: grid
     cards:
+    - type: markdown
+      content: |
+        {% set changed = states('date.badeplan_water_changed') %}
+        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}
+        {% set ns = namespace(cl=none, dato=none, ph=none, alk=none, added=false) %}
+        {% for row in log if row.dato >= changed %}
+        {% if ns.cl is none %}
+        {% if row.get('add_chlorine') or row.get('add_shock') or row.get('add_tablets') %}{% set ns.added = true %}{% endif %}
+        {% if 'chlorine' in row %}{% set ns.cl = row.chlorine %}{% set ns.dato = row.dato %}{% endif %}
+        {% endif %}
+        {% if ns.ph is none and 'ph' in row %}{% set ns.ph = row.ph %}{% endif %}
+        {% if ns.alk is none and 'alkalinity' in row %}{% set ns.alk = row.alkalinity %}{% endif %}
+        {% endfor %}
+        {% set age = (now().date() - as_datetime(ns.dato).date()).days if ns.dato else none %}
+        {% set bad_ph = ns.ph is not none and (ns.ph < 7.0 or ns.ph > 7.6) %}
+        {% set bad_alk = ns.alk is not none and (ns.alk < 80 or ns.alk > 120) %}
+        {% if ns.added %}
+        ## 🔴 Bad ikke endnu
+        Der er hældt klor i. **Mål vandet**, før nogen går i.
+        {% elif ns.cl is not none and ns.cl > 5 %}
+        ## 🔴 Bad ikke
+        For meget klor i vandet.
+        {% elif ns.cl is not none and ns.cl < 1 %}
+        ## 🔴 Bad ikke
+        For lidt klor. Vandet er ikke desinficeret.
+        {% elif ns.cl is none %}
+        ## ⚪ Vandet er ikke målt
+        Mål vandet, før I går i.
+        {% elif age > 7 %}
+        ## 🟡 Mål vandet
+        Sidste måling er {{ age }} dage gammel.
+        {% elif states('sensor.badeplan_water_wear') | int(0) >= 100 %}
+        ## 🟡 Vandet skal skiftes
+        {% elif bad_ph or bad_alk %}
+        ## 🟡 Vandet skal justeres
+        {% if bad_ph %}pH {{ ns.ph }} bør være 7,0–7,6. {% endif %}{% if bad_alk %}Alkalinitet {{ ns.alk }} bør være 80–120.{% endif %}
+        {% else %}
+        ## 🟢 Vandet er fint
+        {% endif %}
+        {% if ns.dato %}
+        Målt {{ 'i dag' if age == 0 else ('i går' if age == 1 else 'for ' ~ age ~ ' dage siden') }}: klor {{ ('%g' % ns.cl).replace('.', ',') }} · pH {{ ('%g' % ns.ph).replace('.', ',') if ns.ph is not none else '–' }}
+        {% endif %}
+      grid_options:
+        columns: full
     - type: gauge
       entity: sensor.vildmarksbad_temperatur
       name: Vandet er
@@ -39,8 +83,8 @@ views:
         ## 🛁 God fornøjelse
         Husk låget, når I går op.
         {% elif t >= maal - 1.5 %}
-        ## ✅ Badet er klar
-        Tryk **Jeg går i bad nu**.
+        ## ✅ Vandet er varmt
+        Se vandkvaliteten, før I går i.
         {% else %}
         ## ⏳ Ikke varmt endnu
         {% set r = states('sensor.badeplan_ready_time') %}

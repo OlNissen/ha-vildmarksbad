@@ -21,9 +21,12 @@ er billigst. Manualen passer til version 0.11.0.
 
 Åbn fanen **Familie**.
 
+Øverst står vandkvaliteten: 🟢 fint · 🟡 skal måles, justeres eller skiftes · 🔴 bad ikke. Den bygger på
+den seneste gemte måling.
+
 | Du ser | Det betyder |
 | --- | --- |
-| ✅ Badet er klar | Hop i |
+| ✅ Vandet er varmt | Tjek vandkvaliteten, og hop i |
 | ⏳ Ikke varmt endnu | Vælg under **Vi vil bade**, hvornår I vil i |
 | 🛁 God fornøjelse | Knappen er tændt |
 | ⚠️ Badet har en fejl | Hent den, der passer badet |
