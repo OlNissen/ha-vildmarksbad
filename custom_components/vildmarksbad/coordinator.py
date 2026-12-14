@@ -43,6 +43,11 @@ FROST_OUTDOOR = 1.0
 # (koldere end, timer mellem koerslerne): jo koldere ude, jo oftere koerer pumpen
 FROST_STEPS = ((-8.0, 0.5), (-3.0, 1.0), (FROST_OUTDOOR, 2.0))
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
+PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
+PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
+STILL = timedelta(minutes=30)  # saa laenge skal vandet have staaet, foer maalingen taeller
+FLUSH = timedelta(minutes=3)  # mindste koersel, foer roerene kan vaere skyllet igennem
+SAME_TEMP = 0.5  # saa taet paa badets temperatur er alt vandet skiftet ud
 
 
 def frost_every(outdoor: float, water: float | None) -> float:
@@ -81,6 +86,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._want_heat = False
         self._outdoor = 5.0
         self._frost_every = 0.0
+        self._pipe_temp: float | None = None  # sidste maaling i roerene efter stilstand
+        self._pump_since: tuple[bool, datetime] | None = None  # pumpens tilstand og siden hvornaar
+        self._frost_done: tuple | None = None  # vinduet, der allerede er skyllet igennem
         self._releasing = False
         self._runtime: dict[str, float] = {}  # timer med pumpe pr. lokal dato
         self._last_tick: datetime | None = None
@@ -487,9 +495,12 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._filter, self._filter_now = [], False
         else:
             self._plan_filter(now)
-        self._frost_every = 0.0 if empty else frost_every(self._outdoor, temp)
+        pipe = self._number(c.CONF_SECOND_TEMP) if self.conf.get(c.CONF_SECOND_TEMP) else None
+        self._watch_pipes(now, pump_on, pipe)
+        self._frost_every = 0.0 if empty else self._frost_interval(temp)
         other = bool(until) or bool(self.mixing_until()) or self._circulate(now) or self._filter_now
-        frost_run = self._frost_run(now)
+        flush_only = not (other or want_heat or heater_on)
+        frost_run = self._frost_run(now, temp, pipe, pump_on, flush_only)
         want_pump = not empty and (other or frost_run)
         self._want_heat = want_heat
 
@@ -514,6 +525,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "sessions": sessions,
             "want_heat": want_heat,
             "frost_every": self._frost_every,
+            "pipe_temp": self._pipe_temp,
             "filter": self._filter,
             "runtime": self.runtime(now),
             "used": self.usage.periods(dt_util.as_local(now).date()),
@@ -654,13 +666,50 @@ class Coordinator(DataUpdateCoordinator[dict]):
         local = dt_util.as_local(now)
         return hours > 0 and (local.hour * 60 + local.minute) % (hours * 60) < minutes
 
-    def _frost_run(self, now: datetime) -> bool:
+    def _watch_pipes(self, now: datetime, pump_on: bool, pipe: float | None) -> None:
+        """Naar pumpen starter efter stilstand, viser foeleren, hvor kolde roerene blev."""
+        if self._pump_since is None:
+            self._pump_since = (pump_on, now)
+        elif self._pump_since[0] != pump_on:
+            # Foerste maaling efter start er stadig det vand, der har staaet.
+            if pump_on and pipe is not None and now - self._pump_since[1] >= STILL:
+                self._pipe_temp = pipe
+            self._pump_since = (pump_on, now)
+
+    def _frost_interval(self, water: float | None) -> float:
+        """Grundtrinnet efter kulden, rettet efter det, roerene har vist."""
+        hours = frost_every(self._outdoor, water)
+        if not hours or self._pipe_temp is None:
+            return hours
+        if self._pipe_temp < PIPE_COLD:
+            return max(hours / 2, 0.5)
+        if self._pipe_temp >= PIPE_WARM and self._outdoor >= FROST_STEPS[0][0]:
+            return min(hours * 2, 4.0)
+        return hours
+
+    def _frost_run(
+        self, now: datetime, water: float | None, pipe: float | None, pump_on: bool, flush_only: bool
+    ) -> bool:
         """Kort koersel, saa vandet i roerene ikke fryser."""
         if not self._frost_every:
             return False
+        # Foeleren kan vaere direkte kold, selv om det ikke er tid endnu.
+        if pipe is not None and water is not None and pipe < PIPE_DANGER and water - pipe > SAME_TEMP:
+            return True
         local = dt_util.as_local(now)
-        minutes = max(self.settings["circulation_minutes"], 10)
-        return (local.hour * 60 + local.minute) % int(self._frost_every * 60) < minutes
+        period = int(self._frost_every * 60)
+        window, into = divmod(local.hour * 60 + local.minute, period)
+        key = (local.date(), period, window)
+        if into >= max(self.settings["circulation_minutes"], 10) or (flush_only and self._frost_done == key):
+            return False
+        if (
+            flush_only and pump_on and pipe is not None and water is not None
+            and self._pump_since[0] and now - self._pump_since[1] >= FLUSH
+            and abs(water - pipe) <= SAME_TEMP
+        ):
+            self._frost_done = key
+            return False
+        return True
 
     async def _control(
         self,

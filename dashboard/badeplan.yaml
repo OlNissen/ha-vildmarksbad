@@ -108,7 +108,7 @@ views:
         above: 0
       card:
         type: markdown
-        content: '{% set h = state_attr(''sensor.badeplan_status'',''frost_hver_timer'') | float(0) %}❄️ **Frostsikring:** det er koldt ude, så pumpen kører kort {{ ''hver halve time'' if h == 0.5 else (''hver time'' if h == 1 else ''hver '' ~ (h | int) ~ ''. time'') }}.'
+        content: '{% set h = state_attr(''sensor.badeplan_status'',''frost_hver_timer'') | float(0) %}❄️ **Frostsikring:** det er koldt ude, så pumpen kører kort {{ ''hver halve time'' if h == 0.5 else (''hver time'' if h == 1 else ''hver '' ~ (h | int) ~ ''. time'') }}.{% set r = state_attr(''sensor.badeplan_status'',''roer_temperatur'') %}{% if r is not none %} Vandet i rørene var sidst {{ (''%.1f'' % r).replace(''.'', '','') }} °C.{% endif %}'
       grid_options:
         columns: full
   - type: grid

@@ -492,6 +492,32 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertIn(("switch.pump", True), self.hass.calls)
 
+    def test_frost_run_stops_when_pipes_are_flushed_and_learns_from_them(self):
+        self.co.conf[const.CONF_SECOND_TEMP] = "sensor.pipe"
+        self.set("trial", False)
+        self.set("circulation_hours", 0)
+        self.hass.values["sensor.out"] = State("-1")
+        self.hass.values["sensor.pipe"] = State("28")
+        self.hass.values["sensor.temp"] = State("39")
+        self.set("mode", const.MODE_FROST)
+        CLOCK[0] = datetime(2026, 12, 13, 16, 0, tzinfo=timezone.utc)
+        self.co._pipe_temp = None
+        self.co._pump_since = (False, CLOCK[0] - timedelta(hours=1))
+        self.tick()
+        self.assertTrue(self.on("switch.pump"))
+        self.hass.values["sensor.pump_w"] = State("34")
+        self.hass.values["binary_sensor.flow"] = State("on")
+        self.tick()
+        self.assertEqual(self.co.data["pipe_temp"], 28)
+        self.assertEqual(self.co.data["frost_every"], 4)  # varme roer: laengere pause
+        self.hass.values["sensor.pipe"] = State("38.9")
+        for _ in range(8):
+            self.tick()
+        self.assertFalse(self.on("switch.pump"))  # skyllet igennem foer de 10 minutter
+        self.hass.values["sensor.pipe"] = State("6")
+        self.tick()
+        self.assertTrue(self.on("switch.pump"))  # koldt ved foeleren: koer med det samme
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

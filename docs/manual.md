@@ -170,6 +170,11 @@ Det gør integrationen:
 - Frostsikring: vandet holdes over 5 °C, og pumpen kører kort (mindst 10 minutter) oftere, jo koldere
   det er ude: under 1 °C hver 2. time, under −3 °C hver time, under −8 °C hver halve time. Er vandet under
   20 °C, rykkes ét trin op. Status viser **Frostsikrer**.
+- Med en føler ved varmeren lærer den af rørene: en frostkørsel stopper, når vandet ved varmeren har samme
+  temperatur som badet (tidligst efter 3 minutter). Temperaturen, der måles lige når pumpen starter efter
+  mindst 30 minutters stilstand, styrer næste pause: 20 °C eller varmere giver dobbelt så lang pause (højst
+  4 timer), under 10 °C den halve. Viser føleren under 8 °C, starter pumpen med det samme. Føleren kan kun
+  måle, hvor den sidder; andre rørstykker kan være koldere.
 
 Det gør den **ikke**:
 
