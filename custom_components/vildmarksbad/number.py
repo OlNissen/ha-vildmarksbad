@@ -1,6 +1,7 @@
 from homeassistant.components.number import NumberEntity
 
 from .entity import BathEntity
+from .maintenance import MEASUREMENTS
 
 # key: (min, max, trin, enhed)
 NUMBERS = {
@@ -14,13 +15,21 @@ NUMBERS = {
     "smart_min": (25, 40, 0.5, "°C"),
     "filter_week": (0, 100, 1, "h"),
     "water_test_days": (0, 30, 1, "d"),
-    "filter_clean_days": (0, 90, 1, "d"),
+    "filter_clean_days": (0, 180, 1, "d"),
+    "filter_clean_baths": (0, 50, 1, None),
+    "partial_baths": (0, 100, 1, None),
+    "water_change_baths": (0, 300, 5, None),
     "water_change_days": (0, 365, 1, "d"),
 }
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities(Setting(entry.runtime_data, key) for key in NUMBERS)
+    coordinator = entry.runtime_data
+    async_add_entities(
+        [Setting(coordinator, key) for key in NUMBERS]
+        + [Measurement(coordinator, key) for key in MEASUREMENTS]
+        + [Bathers(coordinator, "bathers")]
+    )
 
 
 class Setting(BathEntity, NumberEntity):
@@ -39,3 +48,39 @@ class Setting(BathEntity, NumberEntity):
 
     async def async_set_native_value(self, value):
         await self.coordinator.async_set(self._key, value)
+
+
+class Measurement(BathEntity, NumberEntity):
+    """Tal fra teststrimlen. Gemmes foerst med knappen "Gem maaling"."""
+
+    _attr_mode = "box"
+
+    def __init__(self, coordinator, key):
+        super().__init__(coordinator, f"value_{key}")
+        self._measure = key
+        low, high, step, unit = MEASUREMENTS[key][:4]
+        self._attr_native_min_value, self._attr_native_max_value = low, high
+        self._attr_native_step, self._attr_native_unit_of_measurement = step, unit
+
+    @property
+    def native_value(self):
+        return self.coordinator.entered.get(self._measure)
+
+    async def async_set_native_value(self, value):
+        await self.coordinator.async_enter(self._measure, value)
+
+
+class Bathers(BathEntity, NumberEntity):
+    """Antal i det seneste bad; 0 hvis ingen var i."""
+
+    _attr_mode = "box"
+    _attr_native_min_value = 0
+    _attr_native_max_value = 12
+    _attr_native_step = 1
+
+    @property
+    def native_value(self):
+        return self.coordinator.care.bathers
+
+    async def async_set_native_value(self, value):
+        await self.coordinator.async_set_bathers(int(value))

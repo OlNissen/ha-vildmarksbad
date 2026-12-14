@@ -94,6 +94,7 @@ def _install_stubs():
         "switch": ["SwitchEntity"],
         "time": ["TimeEntity"],
         "datetime": ["DateTimeEntity"],
+        "date": ["DateEntity"],
     }.items():
         _stub(f"homeassistant.components.{name}", **{c: type(c, (), {}) for c in classes})
 
@@ -436,13 +437,27 @@ class SmokeTest(unittest.TestCase):
         self.hass.services.async_call = call
         self.co.conf[const.CONF_NOTIFY] = "mobile_app_x"
         self.set("trial", True)
-        self.co._done = {"water_test": "2026-12-01", "filter_clean": "2026-12-13", "water_change": "2026-12-13"}
+        self.co.care.done["water_test"] = "2026-12-01"
         self.tick()
         self.tick()
         self.assertEqual(self.co.data["maintenance"]["overdue"], ["water_test"])
-        self.assertEqual(sent, [("notify", "mobile_app_x", "Tjek klor og pH")])
-        asyncio.run(self.co.async_done("water_test"))
+        self.assertEqual(sent, [("notify", "mobile_app_x", "Mål vandet")])
+        self.run_async(self.co.async_enter("ph", 7.9))
+        self.run_async(self.co.async_enter("hardness", 500))  # slaaet fra, gemmes ikke
+        self.run_async(self.co.async_save_measurement())
         self.assertEqual(self.co.data["maintenance"]["overdue"], [])
+        self.assertEqual(self.co.care.latest(), {"ph": 7.9})
+        self.assertIn("pH 7.9 er for høj", self.co.data["maintenance"]["advice"][0])
+
+    def test_bathing_button_counts_one_bath(self):
+        self.set("trial", True)
+        for on in (True, False, True):
+            self.run_async(self.co.async_set_bathing(on))
+        self.assertEqual((self.co.care.person_baths, self.co.care.filter_baths), (2, 1))
+        self.run_async(self.co.async_set_bathers(4))
+        self.assertEqual(self.co.care.person_baths, 4)
+        self.run_async(self.co.async_set_bathers(0))
+        self.assertEqual((self.co.care.person_baths, self.co.care.filter_baths), (0, 0))
 
     def test_every_entity_can_be_read(self):
         for day in range(7):

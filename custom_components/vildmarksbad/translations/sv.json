@@ -127,13 +127,43 @@
         "name": "Väntad kostnad, kommande 7 dagar"
       },
       "water_test_due": {
-        "name": "Nästa klor- och pH-kontroll"
+        "name": "Nästa vattentest"
       },
       "filter_clean_due": {
         "name": "Nästa filterrengöring"
       },
       "water_change_due": {
-        "name": "Nästa vattenbyte"
+        "name": "Nästa vattenbyte senast"
+      },
+      "water_partial_due": {
+        "name": "Delvattenbyte"
+      },
+      "measurement_log": {
+        "name": "Senaste mätningen"
+      },
+      "water_wear": {
+        "name": "Vattnet förbrukat"
+      },
+      "last_ph": {
+        "name": "Senaste pH"
+      },
+      "last_chlorine": {
+        "name": "Senaste fritt klor"
+      },
+      "last_total_chlorine": {
+        "name": "Senaste totalklor"
+      },
+      "last_alkalinity": {
+        "name": "Senaste alkalinitet"
+      },
+      "last_hardness": {
+        "name": "Senaste hårdhet"
+      },
+      "last_cyanuric": {
+        "name": "Senaste cyanursyra"
+      },
+      "last_bromine": {
+        "name": "Senaste brom"
       }
     },
     "binary_sensor": {
@@ -152,13 +182,19 @@
         "name": "Återställ fel"
       },
       "water_test_done": {
-        "name": "Klor och pH kontrollerat"
+        "name": "Vattnet testat"
       },
       "filter_clean_done": {
         "name": "Filtret rengjort"
       },
       "water_change_done": {
         "name": "Vattnet bytt"
+      },
+      "water_partial_done": {
+        "name": "Bytt en del av vattnet"
+      },
+      "save_measurement": {
+        "name": "Spara mätning"
       }
     },
     "select": {
@@ -202,13 +238,46 @@
         "name": "Smart: får sjunka till"
       },
       "water_test_days": {
-        "name": "Kontrollera klor och pH var"
+        "name": "Testa vattnet minst var"
       },
       "filter_clean_days": {
-        "name": "Rengör filtret var"
+        "name": "Rengör filtret senast efter"
       },
       "water_change_days": {
-        "name": "Byt vatten var"
+        "name": "Byt vatten senast efter"
+      },
+      "filter_clean_baths": {
+        "name": "Rengör filtret efter antal bad"
+      },
+      "partial_baths": {
+        "name": "Delvattenbyte efter personbad"
+      },
+      "water_change_baths": {
+        "name": "Byt vatten efter personbad"
+      },
+      "bathers": {
+        "name": "Antal i senaste badet"
+      },
+      "value_ph": {
+        "name": "Mätvärde: pH"
+      },
+      "value_chlorine": {
+        "name": "Mätvärde: fritt klor"
+      },
+      "value_total_chlorine": {
+        "name": "Mätvärde: totalklor"
+      },
+      "value_alkalinity": {
+        "name": "Mätvärde: alkalinitet"
+      },
+      "value_hardness": {
+        "name": "Mätvärde: hårdhet"
+      },
+      "value_cyanuric": {
+        "name": "Mätvärde: cyanursyra"
+      },
+      "value_bromine": {
+        "name": "Mätvärde: brom"
       }
     },
     "switch": {
@@ -241,6 +310,27 @@
       },
       "bathing": {
         "name": "Jag badar nu"
+      },
+      "measure_ph": {
+        "name": "Mät pH"
+      },
+      "measure_chlorine": {
+        "name": "Mät fritt klor"
+      },
+      "measure_total_chlorine": {
+        "name": "Mät totalklor"
+      },
+      "measure_alkalinity": {
+        "name": "Mät alkalinitet"
+      },
+      "measure_hardness": {
+        "name": "Mät hårdhet"
+      },
+      "measure_cyanuric": {
+        "name": "Mät cyanursyra"
+      },
+      "measure_bromine": {
+        "name": "Mät brom"
       }
     },
     "time": {
@@ -269,6 +359,11 @@
     "datetime": {
       "extra": {
         "name": "Extra bad klart"
+      }
+    },
+    "date": {
+      "water_changed": {
+        "name": "Vattnet senast bytt"
       }
     }
   }

@@ -127,13 +127,43 @@
         "name": "Erwartete Kosten, nächste 7 Tage"
       },
       "water_test_due": {
-        "name": "Nächste Chlor- und pH-Prüfung"
+        "name": "Nächster Wassertest"
       },
       "filter_clean_due": {
         "name": "Nächste Filterreinigung"
       },
       "water_change_due": {
-        "name": "Nächster Wasserwechsel"
+        "name": "Nächster Wasserwechsel bis"
+      },
+      "water_partial_due": {
+        "name": "Teilwasserwechsel"
+      },
+      "measurement_log": {
+        "name": "Letzte Messung"
+      },
+      "water_wear": {
+        "name": "Wasser verbraucht"
+      },
+      "last_ph": {
+        "name": "Zuletzt: pH"
+      },
+      "last_chlorine": {
+        "name": "Zuletzt: freies Chlor"
+      },
+      "last_total_chlorine": {
+        "name": "Zuletzt: Gesamtchlor"
+      },
+      "last_alkalinity": {
+        "name": "Zuletzt: Alkalinität"
+      },
+      "last_hardness": {
+        "name": "Zuletzt: Wasserhärte"
+      },
+      "last_cyanuric": {
+        "name": "Zuletzt: Cyanursäure"
+      },
+      "last_bromine": {
+        "name": "Zuletzt: Brom"
       }
     },
     "binary_sensor": {
@@ -152,13 +182,19 @@
         "name": "Störung zurücksetzen"
       },
       "water_test_done": {
-        "name": "Chlor und pH geprüft"
+        "name": "Wasser getestet"
       },
       "filter_clean_done": {
         "name": "Filter gereinigt"
       },
       "water_change_done": {
         "name": "Wasser gewechselt"
+      },
+      "water_partial_done": {
+        "name": "Teil des Wassers gewechselt"
+      },
+      "save_measurement": {
+        "name": "Messung speichern"
       }
     },
     "select": {
@@ -202,13 +238,46 @@
         "name": "Smart: darf sinken auf"
       },
       "water_test_days": {
-        "name": "Chlor und pH prüfen alle"
+        "name": "Wasser testen mindestens alle"
       },
       "filter_clean_days": {
-        "name": "Filter reinigen alle"
+        "name": "Filter spätestens reinigen nach"
       },
       "water_change_days": {
-        "name": "Wasser wechseln alle"
+        "name": "Wasser spätestens wechseln nach"
+      },
+      "filter_clean_baths": {
+        "name": "Filter reinigen nach Bädern"
+      },
+      "partial_baths": {
+        "name": "Teilwasserwechsel nach Personenbädern"
+      },
+      "water_change_baths": {
+        "name": "Wasser wechseln nach Personenbädern"
+      },
+      "bathers": {
+        "name": "Personen beim letzten Bad"
+      },
+      "value_ph": {
+        "name": "Messwert: pH"
+      },
+      "value_chlorine": {
+        "name": "Messwert: freies Chlor"
+      },
+      "value_total_chlorine": {
+        "name": "Messwert: Gesamtchlor"
+      },
+      "value_alkalinity": {
+        "name": "Messwert: Alkalinität"
+      },
+      "value_hardness": {
+        "name": "Messwert: Wasserhärte"
+      },
+      "value_cyanuric": {
+        "name": "Messwert: Cyanursäure"
+      },
+      "value_bromine": {
+        "name": "Messwert: Brom"
       }
     },
     "switch": {
@@ -241,6 +310,27 @@
       },
       "bathing": {
         "name": "Ich gehe jetzt baden"
+      },
+      "measure_ph": {
+        "name": "Erfasse pH"
+      },
+      "measure_chlorine": {
+        "name": "Erfasse freies Chlor"
+      },
+      "measure_total_chlorine": {
+        "name": "Erfasse Gesamtchlor"
+      },
+      "measure_alkalinity": {
+        "name": "Erfasse Alkalinität"
+      },
+      "measure_hardness": {
+        "name": "Erfasse Wasserhärte"
+      },
+      "measure_cyanuric": {
+        "name": "Erfasse Cyanursäure"
+      },
+      "measure_bromine": {
+        "name": "Erfasse Brom"
       }
     },
     "time": {
@@ -269,6 +359,11 @@
     "datetime": {
       "extra": {
         "name": "Zusätzliches Bad bereit"
+      }
+    },
+    "date": {
+      "water_changed": {
+        "name": "Wasser zuletzt gewechselt"
       }
     }
   }

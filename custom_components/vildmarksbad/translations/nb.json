@@ -127,13 +127,43 @@
         "name": "Ventet kostnad, neste 7 dager"
       },
       "water_test_due": {
-        "name": "Neste klor- og pH-sjekk"
+        "name": "Neste vanntest"
       },
       "filter_clean_due": {
         "name": "Neste filterrens"
       },
       "water_change_due": {
-        "name": "Neste vannskift"
+        "name": "Neste vannskift senest"
+      },
+      "water_partial_due": {
+        "name": "Delvis vannskift"
+      },
+      "measurement_log": {
+        "name": "Siste måling"
+      },
+      "water_wear": {
+        "name": "Vannet er brukt opp"
+      },
+      "last_ph": {
+        "name": "Siste pH"
+      },
+      "last_chlorine": {
+        "name": "Siste fritt klor"
+      },
+      "last_total_chlorine": {
+        "name": "Siste total klor"
+      },
+      "last_alkalinity": {
+        "name": "Siste alkalinitet"
+      },
+      "last_hardness": {
+        "name": "Siste hardhet"
+      },
+      "last_cyanuric": {
+        "name": "Siste cyanursyre"
+      },
+      "last_bromine": {
+        "name": "Siste brom"
       }
     },
     "binary_sensor": {
@@ -152,13 +182,19 @@
         "name": "Nullstill feil"
       },
       "water_test_done": {
-        "name": "Klor og pH sjekket"
+        "name": "Vannet testet"
       },
       "filter_clean_done": {
         "name": "Filteret er renset"
       },
       "water_change_done": {
         "name": "Vannet er skiftet"
+      },
+      "water_partial_done": {
+        "name": "Byttet noe av vannet"
+      },
+      "save_measurement": {
+        "name": "Lagre måling"
       }
     },
     "select": {
@@ -202,13 +238,46 @@
         "name": "Smart: kan synke til"
       },
       "water_test_days": {
-        "name": "Sjekk klor og pH hver"
+        "name": "Test vannet minst hver"
       },
       "filter_clean_days": {
-        "name": "Rens filteret hver"
+        "name": "Rens filteret senest etter"
       },
       "water_change_days": {
-        "name": "Skift vannet hver"
+        "name": "Skift vann senest etter"
+      },
+      "filter_clean_baths": {
+        "name": "Rens filteret etter antall bad"
+      },
+      "partial_baths": {
+        "name": "Delvis vannskift etter personbad"
+      },
+      "water_change_baths": {
+        "name": "Skift vann etter personbad"
+      },
+      "bathers": {
+        "name": "Antall i siste bad"
+      },
+      "value_ph": {
+        "name": "Måling: pH"
+      },
+      "value_chlorine": {
+        "name": "Måling: fritt klor"
+      },
+      "value_total_chlorine": {
+        "name": "Måling: total klor"
+      },
+      "value_alkalinity": {
+        "name": "Måling: alkalinitet"
+      },
+      "value_hardness": {
+        "name": "Måling: hardhet"
+      },
+      "value_cyanuric": {
+        "name": "Måling: cyanursyre"
+      },
+      "value_bromine": {
+        "name": "Måling: brom"
       }
     },
     "switch": {
@@ -241,6 +310,27 @@
       },
       "bathing": {
         "name": "Jeg bader nå"
+      },
+      "measure_ph": {
+        "name": "Mål pH"
+      },
+      "measure_chlorine": {
+        "name": "Mål fritt klor"
+      },
+      "measure_total_chlorine": {
+        "name": "Mål total klor"
+      },
+      "measure_alkalinity": {
+        "name": "Mål alkalinitet"
+      },
+      "measure_hardness": {
+        "name": "Mål hardhet"
+      },
+      "measure_cyanuric": {
+        "name": "Mål cyanursyre"
+      },
+      "measure_bromine": {
+        "name": "Mål brom"
       }
     },
     "time": {
@@ -269,6 +359,11 @@
     "datetime": {
       "extra": {
         "name": "Ekstra bad klart"
+      }
+    },
+    "date": {
+      "water_changed": {
+        "name": "Vannet sist skiftet"
       }
     }
   }

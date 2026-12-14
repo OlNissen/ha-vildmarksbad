@@ -1,7 +1,9 @@
+from datetime import date
+
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 
 from .const import STATES
-from .maintenance import TASKS
+from .maintenance import MEASUREMENTS, TASKS
 from .entity import BathEntity
 
 
@@ -29,6 +31,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (ForecastSensor, "forecast_cost"),
             (RateSensor, "heat_rate"),
             *((DueSensor, f"{task}_due") for task in TASKS),
+            *((LastMeasurement, f"last_{key}") for key in MEASUREMENTS),
+            (MeasurementLog, "measurement_log"),
+            (WearSensor, "water_wear"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -241,6 +246,54 @@ class DueSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data["maintenance"]["due"][self._key.removesuffix("_due")]
+
+
+class LastMeasurement(BathEntity, SensorEntity):
+    """Seneste maaling; Home Assistant gemmer historikken til graferne."""
+
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, coordinator, key):
+        super().__init__(coordinator, key)
+        self._attr_native_unit_of_measurement = MEASUREMENTS[key.removeprefix("last_")][3]
+
+    @property
+    def native_value(self):
+        return self.coordinator.care.latest().get(self._key.removeprefix("last_"))
+
+
+class MeasurementLog(BathEntity, SensorEntity):
+    """Dato for seneste maaling, med de sidste 20 maalinger og gode raad."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+
+    @property
+    def native_value(self):
+        log = self.coordinator.care.log
+        return date.fromisoformat(log[-1]["dato"]) if log else None
+
+    @property
+    def extra_state_attributes(self):
+        return {
+            "maalinger": self.coordinator.care.log[-20:][::-1],
+            "raad": self.coordinator.data["maintenance"]["advice"],
+        }
+
+
+class WearSensor(BathEntity, SensorEntity):
+    """Hvor brugt vandet er, i procent af graensen for et skift."""
+
+    _attr_native_unit_of_measurement = "%"
+    _attr_icon = "mdi:water-percent-alert"
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["maintenance"]["wear"]
+
+    @property
+    def extra_state_attributes(self):
+        care = self.coordinator.care
+        return {"personbade": round(care.person_baths, 1), "bade_siden_filterrens": care.filter_baths}
 
 
 class RateSensor(BathEntity, SensorEntity):

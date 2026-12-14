@@ -182,15 +182,42 @@ class TranslationTest(unittest.TestCase):
             self.assertEqual(keys(data), keys(files["en"]), lang)
 
 
-class MaintenanceTest(unittest.TestCase):
-    def test_due_and_overdue(self):
-        due = maintenance.due_dates(
-            {"water_test": "2026-12-10", "filter_clean": "2026-12-10", "water_change": "2026-12-10"},
-            {"water_test": 3, "filter_clean": 14, "water_change": 0},
-        )
-        self.assertEqual(due["water_test"].isoformat(), "2026-12-13")
-        self.assertIsNone(due["water_change"])
-        self.assertEqual(maintenance.overdue(due, datetime(2026, 12, 14).date()), ["water_test"])
+class CareTest(unittest.TestCase):
+    SETTINGS = {
+        "water_test_days": 7, "filter_clean_days": 60, "filter_clean_baths": 10,
+        "partial_baths": 15, "water_change_baths": 60, "water_change_days": 180,
+    }
+
+    def setUp(self):
+        self.today = datetime(2026, 12, 14).date()
+        self.care = maintenance.Care(None, self.today)
+
+    def test_water_wears_with_age_and_use(self):
+        self.care.done["water_change"] = "2026-07-01"
+        self.assertEqual(self.care.wear(self.SETTINGS, self.today), 92)
+        self.care.person_baths = 60
+        self.assertEqual(self.care.wear(self.SETTINGS, self.today), 100)
+        due = self.care.due(self.SETTINGS, self.today)
+        self.assertIn("water_change", maintenance.overdue(due, self.today))
+
+    def test_partial_change_gives_more_time(self):
+        self.care.done["water_change"] = "2026-07-01"
+        self.care.person_baths = self.care.partial_baths = 20
+        self.care.complete("water_partial", self.today)
+        self.assertEqual((self.care.person_baths, self.care.partial_baths), (15, 0))
+        self.assertEqual(self.care.wear(self.SETTINGS, self.today), 69)
+
+    def test_stabilizer_forces_change_and_full_change_resets(self):
+        self.care.measure({"cyanuric": 150}, self.today)
+        self.assertEqual(self.care.wear(self.SETTINGS, self.today), 100)
+        self.care.complete("water_change", datetime(2026, 12, 15).date())
+        self.assertEqual(self.care.wear(self.SETTINGS, datetime(2026, 12, 15).date()), 0)
+
+    def test_memory_round_trip(self):
+        self.care.bath(datetime(2026, 12, 14, 19))
+        again = maintenance.Care(self.care.memory(), self.today)
+        self.assertEqual(again.memory(), self.care.memory())
+        self.assertEqual(again.due(self.SETTINGS, self.today)["water_test"].isoformat(), "2026-12-15")
 
 
 class LidTest(unittest.TestCase):

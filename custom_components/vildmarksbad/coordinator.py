@@ -19,7 +19,7 @@ from homeassistant.util import dt as dt_util
 from . import const as c
 from .bathing import LidGuess
 from .controller import Controller, Inputs
-from .maintenance import TASKS, due_dates, overdue
+from .maintenance import MEASUREMENTS, TASKS, Care, overdue
 from .filterplan import measuring_hours, plan_filter
 from .planner import (
     TOLERANCE,
@@ -55,8 +55,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.model = ThermalModel.from_specs(self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS])
         self.controller = Controller()
         self._lid = LidGuess()
-        self._done: dict[str, str] = {}  # vedligehold: opgave -> sidst gjort
-        self._notified: dict[str, str] = {}  # opgave -> forfaldsdato, der er sagt til om
+        self.care = Care(None, date.min)
+        self.entered: dict[str, float] = {}  # indtastede maalinger, der ikke er gemt endnu
         self._bath_heat = False  # lige trykket: varm helt op til maalet
         self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
@@ -90,10 +90,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.controller.restore(saved.get("control", {}), dt_util.utcnow())
         self._runtime = saved.get("runtime", {})
         self.usage = Usage(saved.get("usage"))
-        # Nye opgaver regnes som gjort i dag, saa der ikke paamindes om alt paa en gang.
-        today = dt_util.as_local(dt_util.utcnow()).date().isoformat()
-        self._done = {key: saved.get("done", {}).get(key, today) for key in TASKS}
-        self._notified = saved.get("notified", {})
+        self.care = Care(saved.get("care"), self._today())
         watched = [
             self.conf[key]
             for key in (
@@ -125,8 +122,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "control": self.controller.memory(),
                 "runtime": self._runtime,
                 "usage": self.usage.days,
-                "done": self._done,
-                "notified": self._notified,
+                "care": self.care.memory(),
             }
         )
 
@@ -144,7 +140,18 @@ class Coordinator(DataUpdateCoordinator[dict]):
     async def async_set_bathing(self, on: bool) -> None:
         self._lid.reset()
         self._bath_heat = on
-        await self.async_set("bathing", dt_util.utcnow().isoformat() if on else None)
+        now = dt_util.utcnow()
+        if on and not self._bathed_recently(now):
+            self.care.bath(dt_util.as_local(now))
+        await self.async_set("bathing", now.isoformat() if on else None)
+
+    def _bathed_recently(self, since: datetime) -> bool:
+        """Er der allerede talt et bad inden for et bads laengde foer dette tidspunkt?"""
+        last = self.care.last_bath
+        return bool(last) and datetime.fromisoformat(last) >= since - timedelta(hours=self.settings["duration"])
+
+    def _today(self) -> date:
+        return dt_util.as_local(dt_util.utcnow()).date()
 
     def bathing_until(self) -> datetime | None:
         since = self.settings["bathing"]
@@ -158,8 +165,32 @@ class Coordinator(DataUpdateCoordinator[dict]):
         await self.async_set("days", days)
 
     async def async_done(self, key: str) -> None:
-        self._done[key] = dt_util.as_local(dt_util.utcnow()).date().isoformat()
-        self._notified.pop(key, None)
+        self.care.complete(key, self._today())
+        await self._save()
+        await self.async_refresh()
+
+    async def async_set_water_changed(self, day: date) -> None:
+        self.care.done["water_change"] = self.care.done["water_partial"] = day.isoformat()
+        await self._save()
+        await self.async_refresh()
+
+    async def async_set_bathers(self, count: int) -> None:
+        self.care.set_bathers(count)
+        await self._save()
+        await self.async_refresh()
+
+    async def async_enter(self, key: str, value: float) -> None:
+        self.entered[key] = value
+        await self.async_refresh()
+
+    def enabled_measurements(self) -> set[str]:
+        return {key for key in MEASUREMENTS if self.settings[f"measure_{key}"]}
+
+    async def async_save_measurement(self) -> None:
+        values = {k: v for k, v in self.entered.items() if k in self.enabled_measurements()}
+        if not self.care.measure(values, self._today()):
+            return
+        self.entered = {}
         await self._save()
         await self.async_refresh()
 
@@ -181,25 +212,28 @@ class Coordinator(DataUpdateCoordinator[dict]):
         return language.startswith("da")
 
     async def _maintain(self, now: datetime) -> dict:
-        local = dt_util.as_local(now)
-        due = due_dates(self._done, {key: self.settings[f"{key}_days"] for key in TASKS})
-        late = overdue(due, local.date())
+        today = dt_util.as_local(now).date()
+        due = self.care.due(self.settings, today)
+        late = overdue(due, today)
         notice = f"{c.DOMAIN}_vedligehold"
-        if not late:
-            if self._notified:
-                self._notified = {}
-                persistent_notification.async_dismiss(self.hass, notice)
-            return {"due": due, "overdue": []}
-        new = [key for key in late if self._notified.get(key) != due[key].isoformat()]
-        if new and local.hour >= 9:  # ikke om natten
-            text = ", ".join(TASKS[key][1 if self._danish() else 2] for key in late)
+        if self.care.notified and not late:
+            persistent_notification.async_dismiss(self.hass, notice)
+        self.care.notified = [key for key in self.care.notified if key in late]
+        new = [key for key in late if key not in self.care.notified]
+        if new and dt_util.as_local(now).hour >= 9:  # ikke om natten
+            text = ", ".join(TASKS[key][0 if self._danish() else 1] for key in late)
             persistent_notification.async_create(
                 self.hass, text, title="Advanced Hot Tub", notification_id=notice
             )
             await self._notify(text)
-            self._notified = {key: due[key].isoformat() for key in late}
+            self.care.notified = list(late)
             await self._save()
-        return {"due": due, "overdue": late}
+        return {
+            "due": due,
+            "overdue": late,
+            "wear": self.care.wear(self.settings, today),
+            "advice": self.care.advice(self.enabled_measurements()),
+        }
 
     async def async_reset_fault(self) -> None:
         self.controller.reset()
@@ -396,6 +430,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
             state = "ville_varme" if want_heat else "ville_vente"
 
         sessions = self.sessions(now) if mode in (c.MODE_PLANNED, c.MODE_SMART) else []
+        for session in sessions:
+            if session.start <= now and not empty and not self._bathed_recently(session.start):
+                self.care.bath(dt_util.as_local(now))
+                await self._save()
         return {
             "state": state,
             "plan": self._plan,

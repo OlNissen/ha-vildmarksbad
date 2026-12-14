@@ -9,6 +9,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(
         [ResetFault(coordinator, "reset_fault")]
         + [Done(coordinator, f"{task}_done") for task in TASKS]
+        + [SaveMeasurement(coordinator, "save_measurement")]
     )
 
 
@@ -22,3 +23,10 @@ class Done(BathEntity, ButtonEntity):
 
     async def async_press(self):
         await self.coordinator.async_done(self._key.removesuffix("_done"))
+
+
+class SaveMeasurement(BathEntity, ButtonEntity):
+    _attr_icon = "mdi:test-tube"
+
+    async def async_press(self):
+        await self.coordinator.async_save_measurement()

@@ -5,7 +5,7 @@
 Dansk · [English](manual_en.md)
 
 Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
-er billigst. Manualen passer til version 0.9.0.
+er billigst. Manualen passer til version 0.10.0.
 
 1. [Til familien](#1-til-familien)
 2. [Vælg tilstand](#2-vælg-tilstand)
@@ -92,14 +92,31 @@ Varmemodellen lærer løbende, hvor hurtigt badet varmer og køler, så prognose
 
 **Vedligehold**
 
-| Opgave | Normalt interval | Gør |
-| --- | --- | --- |
-| Tjek klor og pH | 3 dage | Mål, juster efter midlets vejledning, og tryk **Klor og pH tjekket** |
-| Rens filteret | 14 dage | Skyl eller rens, og tryk **Filteret er renset** |
-| Skift vandet | 90 dage | Slå **Badet er tømt** til, tøm, rengør, fyld, slå fra, og tryk **Vandet er skiftet** |
+Sådan måler du: dyp strimlen, aflæs efter emballagens vejledning, skriv tallene ind, og tryk
+**Gem måling**. Biltemas strimler måler pH og klor. Har du andre strimler, så slå flere måletyper til.
 
-Intervallerne er forslag. Følg leverandøren af dit bad og dine plejemidler. 0 dage slår en opgave fra.
-Påmindelser sendes tidligst kl. 9, også til telefonen, hvis en notify-tjeneste er valgt under Konfigurer.
+| Måling | Godt niveau |
+| --- | --- |
+| pH | 7,0–7,6 |
+| Frit klor | 1–5 mg/L (følg dit middel) |
+| Total klor | højst 1 over frit klor |
+| Alkalinitet | 80–120 mg/L |
+| Hårdhed | 100–300 mg/L |
+| Cyanursyre | højst 100 mg/L; derover skal vandet skiftes |
+| Brom | 3–5 mg/L |
+
+| Opgave | Påmindelse fra start |
+| --- | --- |
+| Mål vandet | Dagen efter et bad, ellers efter 7 dage |
+| Rens filteret | Efter 10 bade, senest efter 60 dage |
+| Skift noget af vandet (ca. ¼) | Efter 15 personbade |
+| Skift vandet | Efter 60 personbade, senest efter 180 dage |
+
+Badeknappen og de faste badetider tæller et bad med 2 personer. Ret **Antal i seneste bad**, hvis der
+var flere, færre eller ingen. **Vandet er brugt** viser i procent, hvor tæt I er på et skift.
+
+Tallene er et udgangspunkt, ikke en officiel norm. Ret dem, så de passer til jeres bad; 0 slår en
+grænse fra.
 
 ## 6. Status og fejl
 

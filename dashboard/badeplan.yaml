@@ -93,16 +93,13 @@ views:
         entity: binary_sensor.badeplan_maintenance
         state: 'on'
       card:
-        type: entities
-        title: 🧽 Badet trænger til pleje
-        show_header_toggle: false
-        entities:
-        - entity: button.badeplan_water_test_done
-          name: Klor og pH – tryk når gjort
-        - entity: button.badeplan_filter_clean_done
-          name: Filterrens – tryk når gjort
-        - entity: button.badeplan_water_change_done
-          name: Vandskift – tryk når gjort
+        type: markdown
+        content: |-
+          ### 🧽 Badet trænger til pleje
+          {% set n = {'water_test':'Mål vandet','filter_clean':'Rens filteret','water_partial':'Skift noget af vandet','water_change':'Skift vandet'} %}{% for t in state_attr('binary_sensor.badeplan_maintenance','opgaver') or [] %}
+          - {{ n[t] }}{% endfor %}
+
+          Gå til fanen **Vandpleje**.
 - title: Indstillinger
   path: indstillinger
   icon: mdi:cog
@@ -199,28 +196,263 @@ views:
         name: Pumpetid i dag
       - entity: sensor.badeplan_filter_week_done
         name: Pumpetid i ugen
+- title: Vandpleje
+  path: vandpleje
+  icon: mdi:water-check
+  type: sections
+  max_columns: 3
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Ny måling
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_ph
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_ph
+          name: pH
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_chlorine
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_chlorine
+          name: Frit klor
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_total_chlorine
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_total_chlorine
+          name: Total klor
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_alkalinity
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_alkalinity
+          name: Alkalinitet
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_hardness
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_hardness
+          name: Hårdhed
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_cyanuric
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_cyanuric
+          name: Cyanursyre
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_bromine
+        state: 'on'
+      card:
+        type: entities
+        entities:
+        - entity: number.badeplan_value_bromine
+          name: Brom
+    - type: button
+      entity: button.badeplan_save_measurement
+      name: Gem måling
+      icon: mdi:test-tube
+      show_state: false
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.badeplan_save_measurement
+    - type: markdown
+      content: |-
+        {% set r = state_attr('sensor.badeplan_measurement_log','raad') or [] %}{% if r %}### ⚠️ Råd{% for x in r %}
+        - {{ x }}{% endfor %}{% elif states('sensor.badeplan_measurement_log') not in ['unknown','unavailable'] %}✅ Seneste målinger ser fine ud.{% else %}Ingen målinger endnu.{% endif %}
+  - type: grid
+    cards:
+    - type: heading
+      heading: Skal der gøres noget?
+    - type: gauge
+      entity: sensor.badeplan_water_wear
+      name: Vandet er brugt
+      min: 0
+      max: 100
+      severity:
+        green: 0
+        yellow: 70
+        red: 90
     - type: entities
-      title: Vedligehold
+      title: Gjort
+      show_header_toggle: false
+      entities:
+      - entity: button.badeplan_water_test_done
+        name: Vandet er målt
+      - entity: button.badeplan_filter_clean_done
+        name: Filteret er renset
+      - entity: button.badeplan_water_partial_done
+        name: Skiftet noget af vandet
+      - entity: button.badeplan_water_change_done
+        name: Vandet er skiftet
+    - type: entities
+      title: Næste gang
       show_header_toggle: false
       entities:
       - entity: sensor.badeplan_water_test_due
-        name: 'Klor og pH: næste'
-      - entity: button.badeplan_water_test_done
-        name: 'Klor og pH: gjort'
-      - entity: number.badeplan_water_test_days
-        name: 'Klor og pH: dage'
+        name: Mål vandet
       - entity: sensor.badeplan_filter_clean_due
-        name: 'Filterrens: næste'
-      - entity: button.badeplan_filter_clean_done
-        name: 'Filterrens: gjort'
-      - entity: number.badeplan_filter_clean_days
-        name: 'Filterrens: dage'
+        name: Rens filteret
       - entity: sensor.badeplan_water_change_due
-        name: 'Vandskift: næste'
-      - entity: button.badeplan_water_change_done
-        name: 'Vandskift: gjort'
+        name: Skift vandet senest
+      - entity: date.badeplan_water_changed
+        name: Vandet sidst skiftet
+      - entity: number.badeplan_bathers
+        name: Antal i seneste bad
+  - type: grid
+    cards:
+    - type: heading
+      heading: Historik
+    - type: markdown
+      content: |-
+        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}{% set n = {'ph':'pH','chlorine':'klor','total_chlorine':'total klor','alkalinity':'alkalinitet','hardness':'hårdhed','cyanuric':'cyanursyre','bromine':'brom'} %}{% if not log %}Ingen målinger endnu.{% endif %}{% for row in log %}
+        **{{ as_datetime(row.dato).strftime('%d-%m-%Y') }}**: {% for k, v in row.items() if k != 'dato' %}{{ n[k] }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}
+        {% endfor %}
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_ph
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_ph
+          name: pH
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_chlorine
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_chlorine
+          name: Frit klor
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_total_chlorine
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_total_chlorine
+          name: Total klor
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_alkalinity
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_alkalinity
+          name: Alkalinitet
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_hardness
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_hardness
+          name: Hårdhed
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_cyanuric
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_cyanuric
+          name: Cyanursyre
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_measure_bromine
+        state: 'on'
+      card:
+        type: history-graph
+        hours_to_show: 2160
+        entities:
+        - entity: sensor.badeplan_last_bromine
+          name: Brom
+  - type: grid
+    cards:
+    - type: heading
+      heading: Opsætning
+    - type: entities
+      title: Målinger der bruges
+      show_header_toggle: false
+      entities:
+      - entity: switch.badeplan_measure_ph
+        name: pH
+      - entity: switch.badeplan_measure_chlorine
+        name: Frit klor
+      - entity: switch.badeplan_measure_total_chlorine
+        name: Total klor
+      - entity: switch.badeplan_measure_alkalinity
+        name: Alkalinitet
+      - entity: switch.badeplan_measure_hardness
+        name: Hårdhed
+      - entity: switch.badeplan_measure_cyanuric
+        name: Cyanursyre
+      - entity: switch.badeplan_measure_bromine
+        name: Brom
+    - type: entities
+      title: Grænser (0 = fra)
+      show_header_toggle: false
+      entities:
+      - entity: number.badeplan_water_test_days
+        name: Mål mindst hver
+      - entity: number.badeplan_filter_clean_baths
+        name: 'Filter: antal bade'
+      - entity: number.badeplan_filter_clean_days
+        name: 'Filter: dage'
+      - entity: number.badeplan_partial_baths
+        name: 'Delvist skift: personbade'
+      - entity: number.badeplan_water_change_baths
+        name: 'Skift: personbade'
       - entity: number.badeplan_water_change_days
-        name: 'Vandskift: dage'
+        name: 'Skift: dage'
 - title: Detaljer
   path: vildmarksbad
   icon: mdi:chart-line

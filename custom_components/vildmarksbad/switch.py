@@ -2,6 +2,7 @@ from homeassistant.components.switch import SwitchEntity
 
 from .const import DAYS
 from .entity import BathEntity
+from .maintenance import MEASUREMENTS
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -9,6 +10,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(
         [Flag(coordinator, "trial"), Flag(coordinator, "empty"), Bathing(coordinator, "bathing")]
         + [BathDay(coordinator, day, name) for day, name in enumerate(DAYS)]
+        + [Flag(coordinator, f"measure_{key}") for key in MEASUREMENTS]
     )
 
 

@@ -84,9 +84,11 @@ læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
 
 ## Vedligehold
 
-Påmindelser om klor og pH, filterrens og vandskift. Intervallet vælges i dage (0 slår fra), og knappen
-ved hver opgave markerer den som gjort. Beskeden vises i Home Assistant og sendes til den valgte
-notify-tjeneste, tidligst kl. 9.
+Vedligeholdet følger brugen. Badeknappen og de faste badetider tæller badene, og du kan rette, hvor
+mange der var i. Vandet vurderes i procent efter personbade og alder, og et delvist skift giver mere tid.
+Tal fra teststrimler gemmes med dato, giver historik og råd, og hver måletype kan slås til og fra
+(pH og frit klor er slået til fra start). Påmindelser sendes tidligst kl. 9 til Home Assistant og den
+valgte notify-tjeneste.
 
 ## Forbrug og pris
 
