@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",
           "heater_switch": "Brytare för värmaren",
           "pump_switch": "Brytare för pumpen",
@@ -36,6 +37,7 @@
         "data": {
           "temperature_sensor": "Vattentemperatur",
           "outdoor_sensor": "Utomhustemperatur",
+          "weather_entity": "Väderprognos (valfri)",
           "price_sensor": "Elpris",
           "heater_switch": "Brytare för värmaren",
           "pump_switch": "Brytare för pumpen",

@@ -34,6 +34,7 @@ from .planner import (
 from .prices import PriceTable
 from .thermal import MODEL_VERSION, ThermalModel
 from .usage import Usage, forecast_days
+from .weather import coldest, outdoor_at, parse
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +43,8 @@ REPLAN = timedelta(minutes=5)
 FROST_OUTDOOR = 1.0
 # (koldere end, timer mellem koerslerne): jo koldere ude, jo oftere koerer pumpen
 FROST_STEPS = ((-8.0, 0.5), (-3.0, 1.0), (FROST_OUTDOOR, 2.0))
+FROST_AHEAD = timedelta(hours=6)  # frost paa vej: saa langt frem ses der
+WEATHER_EVERY = timedelta(minutes=30)
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -85,6 +88,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._ready: tuple[datetime, float] | None = None
         self._want_heat = False
         self._outdoor = 5.0
+        self._cold = 5.0  # koldeste ude: nu eller i de naeste timer
+        self._weather: list[tuple[datetime, float]] = []
+        self._weather_at: datetime | None = None
         self._frost_every = 0.0
         self._pipe_temp: float | None = None  # sidste maaling i roerene efter stilstand
         self._pump_since: tuple[bool, datetime] | None = None  # pumpens tilstand og siden hvornaar
@@ -395,7 +401,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         sessions = self.sessions(now)
         settings = dict(self.settings)
         mode = settings["mode"]
-        outdoor = self._outdoor
+        measured, forecast = self._outdoor, self._weather
         heating = self._want_heat
         missing = self._prices_missing
         rate, loss = self.model.heat_rate, self.model.loss
@@ -403,6 +409,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
         def work():
             slots = make_slots(now, HORIZON, price_at)
+            outdoor = [outdoor_at(forecast, measured, now, s.start) for s in slots]
             ready = earliest_ready(slots, temp, outdoor, settings["target"], rate, loss, power)
             if mode == c.MODE_PLANNED:
                 result = plan(
@@ -441,6 +448,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         outdoor = self._number(c.CONF_OUTDOOR)
         if outdoor is not None:
             self._outdoor = outdoor
+        await self._update_weather(now)
+        # Udsigten kan kun goere frostsikringen mere forsigtig, aldrig mindre.
+        self._cold = coldest(self._weather, self._outdoor, now, FROST_AHEAD)
         heater_on = self._is_on(self.conf[c.CONF_HEATER])
         pump_on = self._is_on(self.conf[c.CONF_PUMP])
 
@@ -526,6 +536,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "sessions": sessions,
             "want_heat": want_heat,
             "frost_every": self._frost_every,
+            "coldest": round(self._cold, 1),
+            "weather": bool(self._weather),
             "pipe_temp": self._pipe_temp,
             "filter": self._filter,
             "runtime": self.runtime(now),
@@ -649,6 +661,24 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 self._filter.append((slot.start, slot.end))
         self._filter_now = chosen[0]
 
+    async def _update_weather(self, now: datetime) -> None:
+        """Henter timeudsigten. Uden den regnes med temperaturen lige nu."""
+        entity = self.conf.get(c.CONF_WEATHER)
+        if not entity or (self._weather_at and now - self._weather_at < WEATHER_EVERY):
+            return
+        self._weather_at = now
+        try:
+            result = await self.hass.services.async_call(
+                "weather", "get_forecasts", {"entity_id": entity, "type": "hourly"},
+                blocking=True, return_response=True,
+            )
+            self._weather = parse(result[entity]["forecast"])
+        except Exception as err:  # noqa: BLE001 - udsigten maa aldrig stoppe styringen
+            _LOGGER.warning("Kunne ikke hente vejrudsigten fra %s: %s", entity, err)
+        # En gammel udsigt, der er udloebet, bruges ikke.
+        if self._weather and self._weather[-1][0] < now:
+            self._weather = []
+
     def _equipment_ready(self) -> bool:
         """Efter en genstart melder udstyret sig ikke paa en gang: vent i stedet for at fejle."""
         keys = (c.CONF_PUMP, c.CONF_HEATER, c.CONF_PUMP_POWER, c.CONF_FLOW)
@@ -691,12 +721,12 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
     def _frost_interval(self, water: float | None) -> float:
         """Grundtrinnet efter kulden, rettet efter det, roerene har vist."""
-        hours = frost_every(self._outdoor, water)
+        hours = frost_every(self._cold, water)
         if not hours or self._pipe_temp is None:
             return hours
         if self._pipe_temp < PIPE_COLD:
             return max(hours / 2, 0.5)
-        if self._pipe_temp >= PIPE_WARM and self._outdoor >= FROST_STEPS[0][0]:
+        if self._pipe_temp >= PIPE_WARM and self._cold >= FROST_STEPS[0][0]:
             return min(hours * 2, 4.0)
         return hours
 

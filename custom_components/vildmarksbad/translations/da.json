@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
           "heater_switch": "Varmerelæ",
           "pump_switch": "Pumperelæ",
@@ -36,6 +37,7 @@
         "data": {
           "temperature_sensor": "Vandtemperatur",
           "outdoor_sensor": "Udetemperatur",
+          "weather_entity": "Vejrudsigt (valgfri)",
           "price_sensor": "Elpris (Energi Data Service eller Nord Pool)",
           "heater_switch": "Varmerelæ",
           "pump_switch": "Pumperelæ",

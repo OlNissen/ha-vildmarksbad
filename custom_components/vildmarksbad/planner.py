@@ -98,10 +98,14 @@ def cheap_limit(slots: list[Slot], hours: float = 15.0, share: float = 0.8) -> f
     return min(total / counted, mean - (1 - share) * abs(mean))
 
 
+def _out(outdoor: float | list[float], i: int) -> float:
+    return outdoor[i] if isinstance(outdoor, list) else outdoor
+
+
 def plan(
     slots: list[Slot],
     temp: float,
-    outdoor: float,
+    outdoor: float | list[float],  # evt. en udetemperatur pr. kvarter
     sessions: list[Session],
     min_temp: float,
     max_temp: float,
@@ -124,7 +128,7 @@ def plan(
 
     def step(value: float, i: int) -> tuple[float, float]:
         hours = slots[i].hours
-        value -= loss * (value - outdoor) * hours
+        value -= loss * (value - _out(outdoor, i)) * hours
         gain = 0.0
         if heat[i]:
             gain = max(0.0, min(heat_rate * hours, ceilings[i] - value))
@@ -188,7 +192,7 @@ def plan(
 def thermostat(
     slots: list[Slot],
     temp: float,
-    outdoor: float,
+    outdoor: float | list[float],  # evt. en udetemperatur pr. kvarter
     target: float,
     allowed: list[bool],
     heating: bool,
@@ -199,10 +203,10 @@ def thermostat(
     """Hold maaltemperaturen i de kvarterer, hvor der maa varmes (Bade, Eco, Frostsikker)."""
     result = Plan(slots, [], [], [target] * len(slots))
     value, on = temp, heating
-    for slot, may_heat in zip(slots, allowed):
+    for i, (slot, may_heat) in enumerate(zip(slots, allowed)):
         # Start lidt under maalet, og bliv ved til det er naaet.
         on = may_heat and (value < target - TOLERANCE or (on and value < target))
-        value -= loss * (value - outdoor) * slot.hours
+        value -= loss * (value - _out(outdoor, i)) * slot.hours
         gain = max(0.0, min(heat_rate * slot.hours, target - value)) if on else 0.0
         value += gain
         result.heat.append(on)
@@ -217,7 +221,7 @@ def thermostat(
 def earliest_ready(
     slots: list[Slot],
     temp: float,
-    outdoor: float,
+    outdoor: float | list[float],  # evt. en udetemperatur pr. kvarter
     target: float,
     heat_rate: float,
     loss: float,
@@ -230,8 +234,8 @@ def earliest_ready(
     if temp >= goal:
         return slots[0].start, 0.0
     value, cost = temp, 0.0
-    for slot in slots:
-        step = (heat_rate - loss * (value - outdoor)) * slot.hours
+    for i, slot in enumerate(slots):
+        step = (heat_rate - loss * (value - _out(outdoor, i))) * slot.hours
         if step <= 0:
             return None
         share = min(1.0, (goal - value) / step)

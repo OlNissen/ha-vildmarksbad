@@ -533,6 +533,21 @@ class SmokeTest(unittest.TestCase):
         self.assertTrue(self.co._circulate(now))
         self.co._plan = None
 
+    def test_weather_forecast_cools_the_plan_and_warns_of_frost(self):
+        from custom_components.vildmarksbad import planner, weather
+
+        now = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+        rows = [{"datetime": (now + timedelta(hours=h)).isoformat(), "temperature": 5 - h} for h in range(24)]
+        forecast = weather.parse(rows + [{"datetime": "nonsens"}])
+        self.assertEqual(weather.outdoor_at(forecast, 6, now, now), 6)  # egen foeler nu
+        self.assertEqual(weather.outdoor_at(forecast, 6, now, now + timedelta(hours=12)), -7)
+        self.assertEqual(weather.coldest([], 3, now, timedelta(hours=6)), 3)
+        self.assertLess(weather.coldest(forecast, 5, now, timedelta(hours=6)), 0)  # frost paa vej
+        slots = planner.make_slots(now, timedelta(hours=6), lambda when: (1.0, False))
+        mild = planner.thermostat(slots, 38, 10, 40, [False] * len(slots), False, 2, 0.02, 2)
+        cold = planner.thermostat(slots, 38, [-10] * len(slots), 40, [False] * len(slots), False, 2, 0.02, 2)
+        self.assertLess(cold.temps[-1], mild.temps[-1])
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

@@ -167,6 +167,9 @@ Det gør integrationen:
 - Der varmes ikke ved 42 °C, uden temperaturmåling, eller hvis vandet ved varmen er 5 °C varmere end badet.
 - Stiger temperaturen ikke på to timers varme, stoppes der med en fejl (ikke mens badeknappen er tændt).
 - Med Shelly-adressen udfyldt slukker varmen selv efter 5 minutter, hvis Home Assistant går i stå.
+- Vejrudsigten (valgfri i opsætningen) bruges i varmeplanen, så varmetabet regnes med den ventede
+  temperatur. Frostsikringen går efter det koldeste nu eller de næste 6 timer. Din egen udeføler vejer
+  tungest de første timer.
 - Varmetid tæller som pumpe- og filtertid. En fast kørsel springes over, hvis pumpen har kørt inden
   for det sidste halve interval, eller varmeplanen starter den inden for det næste halve. En
   frostkørsel springes kun over, hvis pumpen lige har kørt (prognosen tæller ikke dér).

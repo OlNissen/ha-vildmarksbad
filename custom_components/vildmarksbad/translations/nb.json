@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",
           "heater_switch": "Bryter for varmeren",
           "pump_switch": "Bryter for pumpen",
@@ -36,6 +37,7 @@
         "data": {
           "temperature_sensor": "Vanntemperatur",
           "outdoor_sensor": "Utetemperatur",
+          "weather_entity": "Værvarsel (valgfritt)",
           "price_sensor": "Strømpris",
           "heater_switch": "Bryter for varmeren",
           "pump_switch": "Bryter for pumpen",

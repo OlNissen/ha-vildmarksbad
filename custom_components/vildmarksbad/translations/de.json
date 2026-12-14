@@ -6,6 +6,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
           "heater_switch": "Schalter Heizung",
           "pump_switch": "Schalter Pumpe",
@@ -36,6 +37,7 @@
         "data": {
           "temperature_sensor": "Wassertemperatur",
           "outdoor_sensor": "Außentemperatur",
+          "weather_entity": "Wettervorhersage (optional)",
           "price_sensor": "Strompreis",
           "heater_switch": "Schalter Heizung",
           "pump_switch": "Schalter Pumpe",
