@@ -258,6 +258,11 @@ class LastMeasurement(BathEntity, SensorEntity):
         self._attr_native_unit_of_measurement = MEASUREMENTS[key.removeprefix("last_")][3]
 
     @property
+    def available(self):
+        chosen = self._key.removeprefix("last_") in self.coordinator.enabled_measurements()
+        return getattr(super(), "available", True) and chosen
+
+    @property
     def native_value(self):
         return self.coordinator.care.latest().get(self._key.removeprefix("last_"))
 

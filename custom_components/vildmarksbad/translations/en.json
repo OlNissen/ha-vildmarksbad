@@ -19,7 +19,8 @@
           "second_temperature_sensor": "Second temperature sensor (safety)",
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
           "shelly_output": "Shelly output for the heater (0 or 1)",
-          "notify_service": "Notify service (e.g. mobile_app_my_phone)"
+          "notify_service": "Notify service (e.g. mobile_app_my_phone)",
+          "measurements": "Measurements (test strips)"
         }
       }
     },
@@ -47,7 +48,8 @@
           "second_temperature_sensor": "Second temperature sensor (safety)",
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
           "shelly_output": "Shelly output for the heater (0 or 1)",
-          "notify_service": "Notify service (e.g. mobile_app_my_phone)"
+          "notify_service": "Notify service (e.g. mobile_app_my_phone)",
+          "measurements": "Measurements (test strips)"
         }
       }
     }
@@ -317,27 +319,6 @@
       "bathing": {
         "name": "I'm bathing now"
       },
-      "measure_ph": {
-        "name": "Log pH"
-      },
-      "measure_chlorine": {
-        "name": "Log free chlorine"
-      },
-      "measure_total_chlorine": {
-        "name": "Log total chlorine"
-      },
-      "measure_alkalinity": {
-        "name": "Log alkalinity"
-      },
-      "measure_hardness": {
-        "name": "Log hardness"
-      },
-      "measure_cyanuric": {
-        "name": "Log cyanuric acid"
-      },
-      "measure_bromine": {
-        "name": "Log bromine"
-      },
       "cheap_boost": {
         "name": "Extra heat on cheap power"
       }
@@ -373,6 +354,19 @@
     "date": {
       "water_changed": {
         "name": "Water last changed"
+      }
+    }
+  },
+  "selector": {
+    "measurements": {
+      "options": {
+        "ph": "pH",
+        "chlorine": "Free chlorine",
+        "total_chlorine": "Total chlorine",
+        "alkalinity": "Alkalinity",
+        "hardness": "Hardness",
+        "cyanuric": "Cyanuric acid",
+        "bromine": "Bromine"
       }
     }
   }

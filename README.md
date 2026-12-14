@@ -92,8 +92,8 @@ på varmen bagefter. Gælder i Smart, og i Planlæg tid, når der er bad inden f
 
 Vedligeholdet følger brugen. Badeknappen og de faste badetider tæller badene, og du kan rette, hvor
 mange der var i. Vandet vurderes i procent efter personbade og alder, og et delvist skift giver mere tid.
-Tal fra teststrimler gemmes med dato, giver historik og råd, og hver måletype kan slås til og fra
-(pH og frit klor er slået til fra start). Påmindelser sendes tidligst kl. 9 til Home Assistant og den
+Tal fra teststrimler gemmes med dato, giver historik og råd, og hvilke værdier der måles, vælges i integrationens opsætning
+(pH og frit klor fra start). Påmindelser sendes tidligst kl. 9 til Home Assistant og den
 valgte notify-tjeneste.
 
 ## Forbrug og pris

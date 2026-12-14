@@ -19,7 +19,8 @@
           "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
-          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)"
+          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
+          "measurements": "Messwerte (Teststreifen)"
         }
       }
     },
@@ -47,7 +48,8 @@
           "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
-          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)"
+          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
+          "measurements": "Messwerte (Teststreifen)"
         }
       }
     }
@@ -317,27 +319,6 @@
       "bathing": {
         "name": "Ich gehe jetzt baden"
       },
-      "measure_ph": {
-        "name": "Erfasse pH"
-      },
-      "measure_chlorine": {
-        "name": "Erfasse freies Chlor"
-      },
-      "measure_total_chlorine": {
-        "name": "Erfasse Gesamtchlor"
-      },
-      "measure_alkalinity": {
-        "name": "Erfasse Alkalinität"
-      },
-      "measure_hardness": {
-        "name": "Erfasse Wasserhärte"
-      },
-      "measure_cyanuric": {
-        "name": "Erfasse Cyanursäure"
-      },
-      "measure_bromine": {
-        "name": "Erfasse Brom"
-      },
       "cheap_boost": {
         "name": "Extra heizen bei billigem Strom"
       }
@@ -373,6 +354,19 @@
     "date": {
       "water_changed": {
         "name": "Wasser zuletzt gewechselt"
+      }
+    }
+  },
+  "selector": {
+    "measurements": {
+      "options": {
+        "ph": "pH",
+        "chlorine": "Freies Chlor",
+        "total_chlorine": "Gesamtchlor",
+        "alkalinity": "Alkalinität",
+        "hardness": "Wasserhärte",
+        "cyanuric": "Cyanursäure",
+        "bromine": "Brom"
       }
     }
   }

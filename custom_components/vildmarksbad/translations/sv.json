@@ -19,7 +19,8 @@
           "second_temperature_sensor": "Extra temperaturgivare (säkerhet)",
           "shelly_host": "Shellyns IP-adress (stänger av om HA stannar)",
           "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
-          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)"
+          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
+          "measurements": "Mätvärden (teststickor)"
         }
       }
     },
@@ -47,7 +48,8 @@
           "second_temperature_sensor": "Extra temperaturgivare (säkerhet)",
           "shelly_host": "Shellyns IP-adress (stänger av om HA stannar)",
           "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
-          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)"
+          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
+          "measurements": "Mätvärden (teststickor)"
         }
       }
     }
@@ -317,27 +319,6 @@
       "bathing": {
         "name": "Jag badar nu"
       },
-      "measure_ph": {
-        "name": "Mät pH"
-      },
-      "measure_chlorine": {
-        "name": "Mät fritt klor"
-      },
-      "measure_total_chlorine": {
-        "name": "Mät totalklor"
-      },
-      "measure_alkalinity": {
-        "name": "Mät alkalinitet"
-      },
-      "measure_hardness": {
-        "name": "Mät hårdhet"
-      },
-      "measure_cyanuric": {
-        "name": "Mät cyanursyra"
-      },
-      "measure_bromine": {
-        "name": "Mät brom"
-      },
       "cheap_boost": {
         "name": "Värm extra vid billig el"
       }
@@ -373,6 +354,19 @@
     "date": {
       "water_changed": {
         "name": "Vattnet senast bytt"
+      }
+    }
+  },
+  "selector": {
+    "measurements": {
+      "options": {
+        "ph": "pH",
+        "chlorine": "Fritt klor",
+        "total_chlorine": "Totalklor",
+        "alkalinity": "Alkalinitet",
+        "hardness": "Hårdhet",
+        "cyanuric": "Cyanursyra",
+        "bromine": "Brom"
       }
     }
   }

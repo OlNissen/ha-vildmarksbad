@@ -186,7 +186,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         await self.async_refresh()
 
     def enabled_measurements(self) -> set[str]:
-        return {key for key in MEASUREMENTS if self.settings[f"measure_{key}"]}
+        chosen = self.conf.get(c.CONF_MEASUREMENTS)
+        return set(c.DEFAULT_MEASUREMENTS if chosen is None else chosen) & MEASUREMENTS.keys()
 
     async def async_save_measurement(self) -> None:
         values = {k: v for k, v in self.entered.items() if k in self.enabled_measurements()}

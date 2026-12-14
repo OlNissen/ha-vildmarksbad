@@ -448,6 +448,8 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual(self.co.data["maintenance"]["overdue"], [])
         self.assertEqual(self.co.care.latest(), {"ph": 7.9})
         self.assertIn("pH 7.9 er for høj", self.co.data["maintenance"]["advice"][0])
+        self.co.conf[const.CONF_MEASUREMENTS] = ["hardness"]
+        self.assertEqual(self.co.enabled_measurements(), {"hardness"})
 
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)

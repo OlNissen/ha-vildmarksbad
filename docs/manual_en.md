@@ -49,7 +49,7 @@ Weekly bath days and the extra bath apply in **Smart** and **Plan a time**.
 
 **Maintenance** follows use: the bathing button and the weekly bath times count baths, and you can
 correct how many people were in. Enter test strip values and press **Save test result** to keep a history;
-each measurement can be switched on or off (pH and free chlorine by default). The water is rated in
+choose the measurements in the integration's Configure dialog (pH and free chlorine by default). The water is rated in
 percent from person-baths and age, and a partial change buys more time. Limits are adjustable.
 
 **Extra heat on cheap power** (off by default): when the price is as low as the week's 15 cheapest hours

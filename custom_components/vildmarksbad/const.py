@@ -30,6 +30,8 @@ CONF_SECOND_TEMP = "second_temperature_sensor"
 CONF_SHELLY_HOST = "shelly_host"
 CONF_SHELLY_ID = "shelly_output"
 CONF_NOTIFY = "notify_service"
+CONF_MEASUREMENTS = "measurements"
+DEFAULT_MEASUREMENTS = ["ph", "chlorine"]  # det, Biltemas teststrimler maaler
 
 # Varmerelaeet slukker selv efter saa mange sekunder, hvis ingen fornyer det.
 FAILSAFE_SECONDS = 300
@@ -75,13 +77,6 @@ DEFAULT_SETTINGS = {
     "water_change_days": 180.0,
     "cheap_boost": False,  # varm ekstra, naar stroemmen er meget billig
     "cheap_temp": 41.0,
-    "measure_ph": True,
-    "measure_chlorine": True,
-    "measure_total_chlorine": False,
-    "measure_alkalinity": False,
-    "measure_hardness": False,
-    "measure_cyanuric": False,
-    "measure_bromine": False,
     "bathing": None,  # hvornaar der blev trykket "Jeg gaar i bad nu"
     "days": {str(i): {"on": False, "time": "19:00"} for i in range(7)},
 }

@@ -19,7 +19,8 @@
           "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
           "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
-          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)"
+          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
+          "measurements": "Målinger (teststrimler)"
         }
       }
     },
@@ -47,7 +48,8 @@
           "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
           "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
-          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)"
+          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
+          "measurements": "Målinger (teststrimler)"
         }
       }
     }
@@ -317,27 +319,6 @@
       "bathing": {
         "name": "Jeg går i bad nu"
       },
-      "measure_ph": {
-        "name": "Mål pH"
-      },
-      "measure_chlorine": {
-        "name": "Mål frit klor"
-      },
-      "measure_total_chlorine": {
-        "name": "Mål total klor"
-      },
-      "measure_alkalinity": {
-        "name": "Mål alkalinitet"
-      },
-      "measure_hardness": {
-        "name": "Mål hårdhed"
-      },
-      "measure_cyanuric": {
-        "name": "Mål cyanursyre"
-      },
-      "measure_bromine": {
-        "name": "Mål brom"
-      },
       "cheap_boost": {
         "name": "Varm ekstra ved billig strøm"
       }
@@ -373,6 +354,19 @@
     "date": {
       "water_changed": {
         "name": "Vandet sidst skiftet"
+      }
+    }
+  },
+  "selector": {
+    "measurements": {
+      "options": {
+        "ph": "pH",
+        "chlorine": "Frit klor",
+        "total_chlorine": "Total klor",
+        "alkalinity": "Alkalinitet",
+        "hardness": "Hårdhed",
+        "cyanuric": "Cyanursyre",
+        "bromine": "Brom"
       }
     }
   }

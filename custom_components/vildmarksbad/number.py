@@ -64,6 +64,11 @@ class Measurement(BathEntity, NumberEntity):
         self._attr_native_step, self._attr_native_unit_of_measurement = step, unit
 
     @property
+    def available(self):
+        chosen = self._measure in self.coordinator.enabled_measurements()
+        return getattr(super(), "available", True) and chosen
+
+    @property
     def native_value(self):
         return self.coordinator.entered.get(self._measure)
 

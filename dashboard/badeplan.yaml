@@ -218,9 +218,9 @@ views:
       heading: Ny måling
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_ph
-        state: 'on'
+      - entity: number.badeplan_value_ph
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -228,9 +228,9 @@ views:
           name: pH
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_chlorine
-        state: 'on'
+      - entity: number.badeplan_value_chlorine
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -238,9 +238,9 @@ views:
           name: Frit klor
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_total_chlorine
-        state: 'on'
+      - entity: number.badeplan_value_total_chlorine
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -248,9 +248,9 @@ views:
           name: Total klor
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_alkalinity
-        state: 'on'
+      - entity: number.badeplan_value_alkalinity
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -258,9 +258,9 @@ views:
           name: Alkalinitet
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_hardness
-        state: 'on'
+      - entity: number.badeplan_value_hardness
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -268,9 +268,9 @@ views:
           name: Hårdhed
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_cyanuric
-        state: 'on'
+      - entity: number.badeplan_value_cyanuric
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -278,9 +278,9 @@ views:
           name: Cyanursyre
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_bromine
-        state: 'on'
+      - entity: number.badeplan_value_bromine
+        state_not: unavailable
+        condition: state
       card:
         type: entities
         entities:
@@ -350,9 +350,9 @@ views:
         {% endfor %}
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_ph
-        state: 'on'
+      - entity: number.badeplan_value_ph
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -361,9 +361,9 @@ views:
           name: pH
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_chlorine
-        state: 'on'
+      - entity: number.badeplan_value_chlorine
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -372,9 +372,9 @@ views:
           name: Frit klor
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_total_chlorine
-        state: 'on'
+      - entity: number.badeplan_value_total_chlorine
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -383,9 +383,9 @@ views:
           name: Total klor
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_alkalinity
-        state: 'on'
+      - entity: number.badeplan_value_alkalinity
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -394,9 +394,9 @@ views:
           name: Alkalinitet
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_hardness
-        state: 'on'
+      - entity: number.badeplan_value_hardness
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -405,9 +405,9 @@ views:
           name: Hårdhed
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_cyanuric
-        state: 'on'
+      - entity: number.badeplan_value_cyanuric
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -416,9 +416,9 @@ views:
           name: Cyanursyre
     - type: conditional
       conditions:
-      - condition: state
-        entity: switch.badeplan_measure_bromine
-        state: 'on'
+      - entity: number.badeplan_value_bromine
+        state_not: unavailable
+        condition: state
       card:
         type: history-graph
         hours_to_show: 2160
@@ -429,24 +429,8 @@ views:
     cards:
     - type: heading
       heading: Opsætning
-    - type: entities
-      title: Målinger der bruges
-      show_header_toggle: false
-      entities:
-      - entity: switch.badeplan_measure_ph
-        name: pH
-      - entity: switch.badeplan_measure_chlorine
-        name: Frit klor
-      - entity: switch.badeplan_measure_total_chlorine
-        name: Total klor
-      - entity: switch.badeplan_measure_alkalinity
-        name: Alkalinitet
-      - entity: switch.badeplan_measure_hardness
-        name: Hårdhed
-      - entity: switch.badeplan_measure_cyanuric
-        name: Cyanursyre
-      - entity: switch.badeplan_measure_bromine
-        name: Brom
+    - type: markdown
+      content: Hvilke målinger der bruges, vælges under **Indstillinger → Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
     - type: entities
       title: Grænser (0 = fra)
       show_header_toggle: false

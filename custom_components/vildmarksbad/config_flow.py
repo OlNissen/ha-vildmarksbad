@@ -7,6 +7,7 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 
 from . import const as c
+from .maintenance import MEASUREMENTS
 
 # Foreslaas, hvis de findes i denne installation.
 SUGGESTED = {
@@ -76,6 +77,17 @@ def _schema(hass, current: dict) -> vol.Schema:
                 c.CONF_NOTIFY,
                 description={"suggested_value": current.get(c.CONF_NOTIFY)},
             ): selector.TextSelector(),
+            vol.Optional(
+                c.CONF_MEASUREMENTS,
+                description={"suggested_value": current.get(c.CONF_MEASUREMENTS, c.DEFAULT_MEASUREMENTS)},
+            ): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=list(MEASUREMENTS),
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
+                    translation_key="measurements",
+                )
+            ),
         }
     )
 
@@ -103,6 +115,7 @@ class VildmarksbadOptionsFlow(OptionsFlow):
             cleared = {key: None for key in SUGGESTED if key not in user_input}
             cleared.setdefault(c.CONF_SHELLY_HOST, None)
             cleared.setdefault(c.CONF_NOTIFY, None)
+            cleared.setdefault(c.CONF_MEASUREMENTS, [])
             return self.async_create_entry(data={**cleared, **user_input})
         current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=_schema(self.hass, current))
