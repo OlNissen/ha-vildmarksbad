@@ -481,6 +481,17 @@ class SmokeTest(unittest.TestCase):
         CLOCK[0] += timedelta(minutes=31)
         self.assertIsNone(self.co.mixing_until())
 
+    def test_frost_runs_more_often_the_colder_it_is(self):
+        every = coordinator_module.frost_every
+        self.assertEqual([every(t, 39) for t in (2, -1, -5, -10)], [0, 2, 1, 0.5])
+        self.assertEqual([every(t, 10) for t in (2, -1, -5, -10)], [0, 1, 0.5, 0.5])
+        self.set("trial", False)
+        self.set("circulation_hours", 0)
+        self.hass.values["sensor.out"] = State("-1")
+        CLOCK[0] = datetime(2026, 12, 13, 14, 2, tzinfo=timezone.utc)
+        self.tick()
+        self.assertIn(("switch.pump", True), self.hass.calls)
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

@@ -73,7 +73,8 @@
           "ville_vente": "Trial: would wait",
           "toemt": "Tub is drained",
           "shelly_svarer_ikke": "Shelly not responding",
-          "venter_paa_udstyr": "Waiting for equipment"
+          "venter_paa_udstyr": "Waiting for equipment",
+          "frostsikrer": "Frost protection"
         }
       },
       "next_heat": {

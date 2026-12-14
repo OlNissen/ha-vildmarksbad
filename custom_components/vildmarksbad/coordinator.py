@@ -40,6 +40,19 @@ _LOGGER = logging.getLogger(__name__)
 HORIZON = timedelta(days=7)
 REPLAN = timedelta(minutes=5)
 FROST_OUTDOOR = 1.0
+# (koldere end, timer mellem koerslerne): jo koldere ude, jo oftere koerer pumpen
+FROST_STEPS = ((-8.0, 0.5), (-3.0, 1.0), (FROST_OUTDOOR, 2.0))
+COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
+
+
+def frost_every(outdoor: float, water: float | None) -> float:
+    """Timer mellem frostkoerslerne. 0 = ingen frostsikring noedvendig."""
+    for step, (below, hours) in enumerate(FROST_STEPS):
+        if outdoor < below:
+            if water is None or water < COLD_WATER:
+                return FROST_STEPS[max(step - 1, 0)][1]
+            return hours
+    return 0.0
 
 
 class Coordinator(DataUpdateCoordinator[dict]):
@@ -67,6 +80,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._ready: tuple[datetime, float] | None = None
         self._want_heat = False
         self._outdoor = 5.0
+        self._frost_every = 0.0
         self._releasing = False
         self._runtime: dict[str, float] = {}  # timer med pumpe pr. lokal dato
         self._last_tick: datetime | None = None
@@ -473,9 +487,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._filter, self._filter_now = [], False
         else:
             self._plan_filter(now)
-        want_pump = not empty and (
-            bool(until) or bool(self.mixing_until()) or self._circulate(now) or self._filter_now
-        )
+        self._frost_every = 0.0 if empty else frost_every(self._outdoor, temp)
+        other = bool(until) or bool(self.mixing_until()) or self._circulate(now) or self._filter_now
+        frost_run = self._frost_run(now)
+        want_pump = not empty and (other or frost_run)
         self._want_heat = want_heat
 
         trial = self.settings["trial"]
@@ -483,6 +498,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
             state = await self._control(now, temp, pump_on, heater_on, want_heat, want_pump)
         else:
             state = "ville_varme" if want_heat else "ville_vente"
+        if state == "cirkulerer" and frost_run and not other:
+            state = "frostsikrer"
 
         sessions = self.sessions(now) if mode in (c.MODE_PLANNED, c.MODE_SMART) else []
         for session in sessions:
@@ -496,6 +513,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "temp": temp,
             "sessions": sessions,
             "want_heat": want_heat,
+            "frost_every": self._frost_every,
             "filter": self._filter,
             "runtime": self.runtime(now),
             "used": self.usage.periods(dt_util.as_local(now).date()),
@@ -630,13 +648,19 @@ class Coordinator(DataUpdateCoordinator[dict]):
         return True
 
     def _circulate(self, now: datetime) -> bool:
-        """Maalekoersel med jaevne mellemrum og frostsikring."""
+        """Maalekoersel med jaevne mellemrum."""
         minutes = self.settings["circulation_minutes"]
         hours = self.settings["circulation_hours"]
         local = dt_util.as_local(now)
-        if self._outdoor < FROST_OUTDOOR and local.minute < max(minutes, 10):
-            return True
         return hours > 0 and (local.hour * 60 + local.minute) % (hours * 60) < minutes
+
+    def _frost_run(self, now: datetime) -> bool:
+        """Kort koersel, saa vandet i roerene ikke fryser."""
+        if not self._frost_every:
+            return False
+        local = dt_util.as_local(now)
+        minutes = max(self.settings["circulation_minutes"], 10)
+        return (local.hour * 60 + local.minute) % int(self._frost_every * 60) < minutes
 
     async def _control(
         self,

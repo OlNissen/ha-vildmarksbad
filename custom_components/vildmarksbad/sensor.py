@@ -51,7 +51,7 @@ class StatusSensor(BathEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         data = self.coordinator.data
-        return {"fejl": data["fault"], "priser_mangler": data["prices_missing"]}
+        return {"fejl": data["fault"], "priser_mangler": data["prices_missing"], "frost_hver_timer": data["frost_every"]}
 
 
 class NextHeatSensor(BathEntity, SensorEntity):

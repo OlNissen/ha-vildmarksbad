@@ -73,7 +73,8 @@
           "ville_vente": "Probelauf: würde warten",
           "toemt": "Bad ist entleert",
           "shelly_svarer_ikke": "Shelly antwortet nicht",
-          "venter_paa_udstyr": "Wartet auf die Geräte"
+          "venter_paa_udstyr": "Wartet auf die Geräte",
+          "frostsikrer": "Frostschutz"
         }
       },
       "next_heat": {

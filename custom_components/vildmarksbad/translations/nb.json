@@ -73,7 +73,8 @@
           "ville_vente": "Prøvekjøring: ville ventet",
           "toemt": "Badet er tømt",
           "shelly_svarer_ikke": "Shellyen svarer ikke",
-          "venter_paa_udstyr": "Venter på utstyret"
+          "venter_paa_udstyr": "Venter på utstyret",
+          "frostsikrer": "Frostsikrer"
         }
       },
       "next_heat": {

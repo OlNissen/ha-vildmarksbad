@@ -50,7 +50,7 @@ FROST_TEMP = 5.0  # vandet maa aldrig blive koldere, uanset tilstand og pris
 DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "loerdag", "soendag"]
 
 STATES = [
-    "toemt", "varmer", "venter", "starter_pumpe", "efterloeb", "cirkulerer",
+    "toemt", "varmer", "venter", "starter_pumpe", "efterloeb", "cirkulerer", "frostsikrer",
     "fejl", "sensor_mangler", "max_temperatur", "ville_varme", "ville_vente", "shelly_svarer_ikke", "venter_paa_udstyr",
 ]
 
