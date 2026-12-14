@@ -33,7 +33,7 @@ views:
         For meget klor i vandet.
         {% elif ns.cl is not none and ns.cl < 1 %}
         ## 🔴 Bad ikke
-        For lidt klor. Vandet er ikke desinficeret.
+        {% set nylig = log | selectattr('add_chlorine','defined') | selectattr('dato','ge',(now().date() - timedelta(days=2))|string) | list %}{% if nylig %}Strimlen viser 0, men der er lige hældt klor i. Meget klor kan blege strimlen, så **hæld ikke mere i**. Mål igen med 1 del badevand og 9 dele postevand, og gang resultatet med 10.{% else %}For lidt klor. Vandet er ikke desinficeret.{% endif %}
         {% elif ns.cl is none %}
         ## ⚪ Vandet er ikke målt
         Mål vandet, før I går i.
