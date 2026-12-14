@@ -18,7 +18,8 @@
           "pump_min_watts": "Mindste pumpeeffekt, før der må varmes",
           "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
-          "shelly_output": "Shelly-udgang til varmen (0 eller 1)"
+          "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
+          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)"
         }
       }
     },
@@ -45,7 +46,8 @@
           "pump_min_watts": "Mindste pumpeeffekt, før der må varmes",
           "second_temperature_sensor": "Ekstra temperaturføler (sikkerhed)",
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
-          "shelly_output": "Shelly-udgang til varmen (0 eller 1)"
+          "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
+          "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)"
         }
       }
     }
@@ -123,6 +125,15 @@
       },
       "forecast_cost": {
         "name": "Ventet pris, næste 7 dage"
+      },
+      "water_test_due": {
+        "name": "Næste klor- og pH-tjek"
+      },
+      "filter_clean_due": {
+        "name": "Næste filterrens"
+      },
+      "water_change_due": {
+        "name": "Næste vandskift"
       }
     },
     "binary_sensor": {
@@ -131,11 +142,23 @@
       },
       "fault": {
         "name": "Fejl"
+      },
+      "maintenance": {
+        "name": "Vedligehold mangler"
       }
     },
     "button": {
       "reset_fault": {
         "name": "Nulstil fejl"
+      },
+      "water_test_done": {
+        "name": "Klor og pH tjekket"
+      },
+      "filter_clean_done": {
+        "name": "Filteret er renset"
+      },
+      "water_change_done": {
+        "name": "Vandet er skiftet"
       }
     },
     "select": {
@@ -177,6 +200,15 @@
       },
       "smart_min": {
         "name": "Smart: må falde til"
+      },
+      "water_test_days": {
+        "name": "Tjek klor og pH hver"
+      },
+      "filter_clean_days": {
+        "name": "Rens filteret hver"
+      },
+      "water_change_days": {
+        "name": "Skift vandet hver"
       }
     },
     "switch": {

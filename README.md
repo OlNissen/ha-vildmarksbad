@@ -82,6 +82,12 @@ læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
 
 `dashboard/badeplan.yaml` har tre faner: **Familie** (enkel), **Indstillinger** (alt) og **Detaljer** (grafer).
 
+## Vedligehold
+
+Påmindelser om klor og pH, filterrens og vandskift. Intervallet vælges i dage (0 slår fra), og knappen
+ved hver opgave markerer den som gjort. Beskeden vises i Home Assistant og sendes til den valgte
+notify-tjeneste, tidligst kl. 9.
+
 ## Forbrug og pris
 
 Forbruget måles på varmelegemets og pumpens effektsensorer og ganges med elprisen i samme øjeblik.

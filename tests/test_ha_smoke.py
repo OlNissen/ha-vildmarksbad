@@ -427,6 +427,23 @@ class SmokeTest(unittest.TestCase):
         self.tick(600)
         self.assertFalse(self.on("switch.heater"))
 
+    def test_maintenance_reminds_once_and_done_clears(self):
+        sent = []
+
+        async def call(domain, service, data, blocking):
+            sent.append((domain, service, data["message"]))
+
+        self.hass.services.async_call = call
+        self.co.conf[const.CONF_NOTIFY] = "mobile_app_x"
+        self.set("trial", True)
+        self.co._done = {"water_test": "2026-12-01", "filter_clean": "2026-12-13", "water_change": "2026-12-13"}
+        self.tick()
+        self.tick()
+        self.assertEqual(self.co.data["maintenance"]["overdue"], ["water_test"])
+        self.assertEqual(sent, [("notify", "mobile_app_x", "Tjek klor og pH")])
+        asyncio.run(self.co.async_done("water_test"))
+        self.assertEqual(self.co.data["maintenance"]["overdue"], [])
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

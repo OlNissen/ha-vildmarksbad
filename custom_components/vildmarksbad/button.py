@@ -1,12 +1,24 @@
 from homeassistant.components.button import ButtonEntity
 
 from .entity import BathEntity
+from .maintenance import TASKS
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    async_add_entities([ResetFault(entry.runtime_data, "reset_fault")])
+    coordinator = entry.runtime_data
+    async_add_entities(
+        [ResetFault(coordinator, "reset_fault")]
+        + [Done(coordinator, f"{task}_done") for task in TASKS]
+    )
 
 
 class ResetFault(BathEntity, ButtonEntity):
     async def async_press(self):
         await self.coordinator.async_reset_fault()
+
+
+class Done(BathEntity, ButtonEntity):
+    """Markerer en vedligeholdsopgave som gjort i dag."""
+
+    async def async_press(self):
+        await self.coordinator.async_done(self._key.removesuffix("_done"))

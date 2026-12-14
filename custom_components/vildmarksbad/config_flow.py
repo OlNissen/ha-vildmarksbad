@@ -72,6 +72,10 @@ def _schema(hass, current: dict) -> vol.Schema:
                 description={"suggested_value": current.get(c.CONF_SHELLY_HOST)},
             ): selector.TextSelector(),
             required(c.CONF_SHELLY_ID, 1): number(0, 3, ""),
+            vol.Optional(
+                c.CONF_NOTIFY,
+                description={"suggested_value": current.get(c.CONF_NOTIFY)},
+            ): selector.TextSelector(),
         }
     )
 
@@ -98,6 +102,7 @@ class VildmarksbadOptionsFlow(OptionsFlow):
             # Ryddede valg skal ikke komme tilbage fra den oprindelige opsaetning.
             cleared = {key: None for key in SUGGESTED if key not in user_input}
             cleared.setdefault(c.CONF_SHELLY_HOST, None)
+            cleared.setdefault(c.CONF_NOTIFY, None)
             return self.async_create_entry(data={**cleared, **user_input})
         current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(step_id="init", data_schema=_schema(self.hass, current))

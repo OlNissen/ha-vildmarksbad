@@ -26,6 +26,7 @@ ThermalModel = load("thermal").ThermalModel
 filterplan = load("filterplan")
 usage = load("usage")
 bathing = load("bathing")
+maintenance = load("maintenance")
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 
@@ -179,6 +180,17 @@ class TranslationTest(unittest.TestCase):
         self.assertEqual(set(files), {"da", "de", "en", "nb", "sv"})
         for lang, data in files.items():
             self.assertEqual(keys(data), keys(files["en"]), lang)
+
+
+class MaintenanceTest(unittest.TestCase):
+    def test_due_and_overdue(self):
+        due = maintenance.due_dates(
+            {"water_test": "2026-12-10", "filter_clean": "2026-12-10", "water_change": "2026-12-10"},
+            {"water_test": 3, "filter_clean": 14, "water_change": 0},
+        )
+        self.assertEqual(due["water_test"].isoformat(), "2026-12-13")
+        self.assertIsNone(due["water_change"])
+        self.assertEqual(maintenance.overdue(due, datetime(2026, 12, 14).date()), ["water_test"])
 
 
 class LidTest(unittest.TestCase):

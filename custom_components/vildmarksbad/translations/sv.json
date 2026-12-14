@@ -18,7 +18,8 @@
           "pump_min_watts": "Lägsta pumpeffekt före uppvärmning",
           "second_temperature_sensor": "Extra temperaturgivare (säkerhet)",
           "shelly_host": "Shellyns IP-adress (stänger av om HA stannar)",
-          "shelly_output": "Shelly-utgång för värmaren (0 eller 1)"
+          "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
+          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)"
         }
       }
     },
@@ -45,7 +46,8 @@
           "pump_min_watts": "Lägsta pumpeffekt före uppvärmning",
           "second_temperature_sensor": "Extra temperaturgivare (säkerhet)",
           "shelly_host": "Shellyns IP-adress (stänger av om HA stannar)",
-          "shelly_output": "Shelly-utgång för värmaren (0 eller 1)"
+          "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
+          "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)"
         }
       }
     }
@@ -123,6 +125,15 @@
       },
       "forecast_cost": {
         "name": "Väntad kostnad, kommande 7 dagar"
+      },
+      "water_test_due": {
+        "name": "Nästa klor- och pH-kontroll"
+      },
+      "filter_clean_due": {
+        "name": "Nästa filterrengöring"
+      },
+      "water_change_due": {
+        "name": "Nästa vattenbyte"
       }
     },
     "binary_sensor": {
@@ -131,11 +142,23 @@
       },
       "fault": {
         "name": "Fel"
+      },
+      "maintenance": {
+        "name": "Underhåll krävs"
       }
     },
     "button": {
       "reset_fault": {
         "name": "Återställ fel"
+      },
+      "water_test_done": {
+        "name": "Klor och pH kontrollerat"
+      },
+      "filter_clean_done": {
+        "name": "Filtret rengjort"
+      },
+      "water_change_done": {
+        "name": "Vattnet bytt"
       }
     },
     "select": {
@@ -177,6 +200,15 @@
       },
       "smart_min": {
         "name": "Smart: får sjunka till"
+      },
+      "water_test_days": {
+        "name": "Kontrollera klor och pH var"
+      },
+      "filter_clean_days": {
+        "name": "Rengör filtret var"
+      },
+      "water_change_days": {
+        "name": "Byt vatten var"
       }
     },
     "switch": {

@@ -5,7 +5,7 @@
 Dansk · [English](manual_en.md)
 
 Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
-er billigst. Manualen passer til version 0.8.0.
+er billigst. Manualen passer til version 0.9.0.
 
 1. [Til familien](#1-til-familien)
 2. [Vælg tilstand](#2-vælg-tilstand)
@@ -89,6 +89,17 @@ Spørg leverandøren af dit filter, hvor meget det skal køre.
 - Priserne kommer fra din prissensor. Tjek selv, om den har tariffer og moms med.
 
 Varmemodellen lærer løbende, hvor hurtigt badet varmer og køler, så prognosen bliver bedre med tiden.
+
+**Vedligehold**
+
+| Opgave | Normalt interval | Gør |
+| --- | --- | --- |
+| Tjek klor og pH | 3 dage | Mål, juster efter midlets vejledning, og tryk **Klor og pH tjekket** |
+| Rens filteret | 14 dage | Skyl eller rens, og tryk **Filteret er renset** |
+| Skift vandet | 90 dage | Slå **Badet er tømt** til, tøm, rengør, fyld, slå fra, og tryk **Vandet er skiftet** |
+
+Intervallerne er forslag. Følg leverandøren af dit bad og dine plejemidler. 0 dage slår en opgave fra.
+Påmindelser sendes tidligst kl. 9, også til telefonen, hvis en notify-tjeneste er valgt under Konfigurer.
 
 ## 6. Status og fejl
 

@@ -5,7 +5,7 @@
 [Dansk](manual.md) · English
 
 Advanced Hot Tub controls the pump and heater of a wood-fired-style hot tub with an electric heater and
-puts the heating where electricity is cheapest. This manual matches version 0.8.0. The integration is
+puts the heating where electricity is cheapest. This manual matches version 0.9.0. The integration is
 available in Danish, English, German, Swedish and Norwegian; the supplied dashboard is in Danish.
 
 ## 1. For the family
@@ -46,6 +46,10 @@ Weekly bath days and the extra bath apply in **Smart** and **Plan a time**.
 | Circulation every / length | 0–12 h / 6–30 min | Short, regular pump runs; 0 turns them off |
 | Trial run | on/off | Shows what it would do. Touches no relays and gives **no frost protection** |
 | Tub is drained | on/off | Turns pump and heater off. **No frost protection** for water left in pipes and pump |
+
+**Maintenance:** reminders to check chlorine and pH (every 3 days), clean the filter (14) and change the
+water (90). Press the matching button when done; 0 days turns a task off. Choose a notify service under
+Configure to get them on your phone.
 
 ## 4. Faults
 

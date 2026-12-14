@@ -87,6 +87,22 @@ views:
       icon: mdi:cash
       grid_options:
         columns: full
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: binary_sensor.badeplan_maintenance
+        state: 'on'
+      card:
+        type: entities
+        title: 🧽 Badet trænger til pleje
+        show_header_toggle: false
+        entities:
+        - entity: button.badeplan_water_test_done
+          name: Klor og pH – tryk når gjort
+        - entity: button.badeplan_filter_clean_done
+          name: Filterrens – tryk når gjort
+        - entity: button.badeplan_water_change_done
+          name: Vandskift – tryk når gjort
 - title: Indstillinger
   path: indstillinger
   icon: mdi:cog
@@ -183,6 +199,28 @@ views:
         name: Pumpetid i dag
       - entity: sensor.badeplan_filter_week_done
         name: Pumpetid i ugen
+    - type: entities
+      title: Vedligehold
+      show_header_toggle: false
+      entities:
+      - entity: sensor.badeplan_water_test_due
+        name: 'Klor og pH: næste'
+      - entity: button.badeplan_water_test_done
+        name: 'Klor og pH: gjort'
+      - entity: number.badeplan_water_test_days
+        name: 'Klor og pH: dage'
+      - entity: sensor.badeplan_filter_clean_due
+        name: 'Filterrens: næste'
+      - entity: button.badeplan_filter_clean_done
+        name: 'Filterrens: gjort'
+      - entity: number.badeplan_filter_clean_days
+        name: 'Filterrens: dage'
+      - entity: sensor.badeplan_water_change_due
+        name: 'Vandskift: næste'
+      - entity: button.badeplan_water_change_done
+        name: 'Vandskift: gjort'
+      - entity: number.badeplan_water_change_days
+        name: 'Vandskift: dage'
 - title: Detaljer
   path: vildmarksbad
   icon: mdi:chart-line

@@ -1,6 +1,7 @@
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 
 from .const import STATES
+from .maintenance import TASKS
 from .entity import BathEntity
 
 
@@ -27,6 +28,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (CostMonthSensor, "cost_month"),
             (ForecastSensor, "forecast_cost"),
             (RateSensor, "heat_rate"),
+            *((DueSensor, f"{task}_due") for task in TASKS),
             (LossSensor, "heat_loss"),
         )
     )
@@ -229,6 +231,16 @@ class ForecastSensor(BathEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         return {"dage": self.coordinator.data["forecast"]}
+
+
+class DueSensor(BathEntity, SensorEntity):
+    """Naeste gang en vedligeholdsopgave skal goeres."""
+
+    _attr_device_class = SensorDeviceClass.DATE
+
+    @property
+    def native_value(self):
+        return self.coordinator.data["maintenance"]["due"][self._key.removesuffix("_due")]
 
 
 class RateSensor(BathEntity, SensorEntity):

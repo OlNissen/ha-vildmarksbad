@@ -13,6 +13,9 @@ NUMBERS = {
     "filter_day": (0, 24, 0.5, "h"),
     "smart_min": (25, 40, 0.5, "°C"),
     "filter_week": (0, 100, 1, "h"),
+    "water_test_days": (0, 30, 1, "d"),
+    "filter_clean_days": (0, 90, 1, "d"),
+    "water_change_days": (0, 365, 1, "d"),
 }
 
 

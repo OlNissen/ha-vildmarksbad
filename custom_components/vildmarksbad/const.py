@@ -28,6 +28,7 @@ CONF_PUMP_MIN_WATTS = "pump_min_watts"
 CONF_SECOND_TEMP = "second_temperature_sensor"
 CONF_SHELLY_HOST = "shelly_host"
 CONF_SHELLY_ID = "shelly_output"
+CONF_NOTIFY = "notify_service"
 
 # Varmerelaeet slukker selv efter saa mange sekunder, hvis ingen fornyer det.
 FAILSAFE_SECONDS = 300
@@ -65,6 +66,9 @@ DEFAULT_SETTINGS = {
     "filter_day": 0.0,
     "filter_week": 0.0,
     "extra": None,
+    "water_test_days": 3.0,
+    "filter_clean_days": 14.0,
+    "water_change_days": 90.0,
     "bathing": None,  # hvornaar der blev trykket "Jeg gaar i bad nu"
     "days": {str(i): {"on": False, "time": "19:00"} for i in range(7)},
 }

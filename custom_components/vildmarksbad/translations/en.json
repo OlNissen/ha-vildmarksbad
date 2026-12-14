@@ -18,7 +18,8 @@
           "pump_min_watts": "Minimum pump power before heating",
           "second_temperature_sensor": "Second temperature sensor (safety)",
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
-          "shelly_output": "Shelly output for the heater (0 or 1)"
+          "shelly_output": "Shelly output for the heater (0 or 1)",
+          "notify_service": "Notify service (e.g. mobile_app_my_phone)"
         }
       }
     },
@@ -45,7 +46,8 @@
           "pump_min_watts": "Minimum pump power before heating",
           "second_temperature_sensor": "Second temperature sensor (safety)",
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
-          "shelly_output": "Shelly output for the heater (0 or 1)"
+          "shelly_output": "Shelly output for the heater (0 or 1)",
+          "notify_service": "Notify service (e.g. mobile_app_my_phone)"
         }
       }
     }
@@ -123,6 +125,15 @@
       },
       "forecast_cost": {
         "name": "Expected cost, next 7 days"
+      },
+      "water_test_due": {
+        "name": "Next chlorine and pH check"
+      },
+      "filter_clean_due": {
+        "name": "Next filter cleaning"
+      },
+      "water_change_due": {
+        "name": "Next water change"
       }
     },
     "binary_sensor": {
@@ -131,11 +142,23 @@
       },
       "fault": {
         "name": "Fault"
+      },
+      "maintenance": {
+        "name": "Maintenance due"
       }
     },
     "button": {
       "reset_fault": {
         "name": "Reset fault"
+      },
+      "water_test_done": {
+        "name": "Chlorine and pH checked"
+      },
+      "filter_clean_done": {
+        "name": "Filter cleaned"
+      },
+      "water_change_done": {
+        "name": "Water changed"
       }
     },
     "select": {
@@ -177,6 +200,15 @@
       },
       "smart_min": {
         "name": "Smart: may drop to"
+      },
+      "water_test_days": {
+        "name": "Check chlorine and pH every"
+      },
+      "filter_clean_days": {
+        "name": "Clean the filter every"
+      },
+      "water_change_days": {
+        "name": "Change the water every"
       }
     },
     "switch": {

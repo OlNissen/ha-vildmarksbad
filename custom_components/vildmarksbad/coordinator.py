@@ -19,6 +19,7 @@ from homeassistant.util import dt as dt_util
 from . import const as c
 from .bathing import LidGuess
 from .controller import Controller, Inputs
+from .maintenance import TASKS, due_dates, overdue
 from .filterplan import measuring_hours, plan_filter
 from .planner import (
     TOLERANCE,
@@ -54,6 +55,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.model = ThermalModel.from_specs(self.conf[c.CONF_LITRES], self.conf[c.CONF_WATTS])
         self.controller = Controller()
         self._lid = LidGuess()
+        self._done: dict[str, str] = {}  # vedligehold: opgave -> sidst gjort
+        self._notified: dict[str, str] = {}  # opgave -> forfaldsdato, der er sagt til om
         self._bath_heat = False  # lige trykket: varm helt op til maalet
         self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
@@ -87,6 +90,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.controller.restore(saved.get("control", {}), dt_util.utcnow())
         self._runtime = saved.get("runtime", {})
         self.usage = Usage(saved.get("usage"))
+        # Nye opgaver regnes som gjort i dag, saa der ikke paamindes om alt paa en gang.
+        today = dt_util.as_local(dt_util.utcnow()).date().isoformat()
+        self._done = {key: saved.get("done", {}).get(key, today) for key in TASKS}
+        self._notified = saved.get("notified", {})
         watched = [
             self.conf[key]
             for key in (
@@ -118,6 +125,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "control": self.controller.memory(),
                 "runtime": self._runtime,
                 "usage": self.usage.days,
+                "done": self._done,
+                "notified": self._notified,
             }
         )
 
@@ -147,6 +156,50 @@ class Coordinator(DataUpdateCoordinator[dict]):
         days = deepcopy(self.settings["days"])
         days[str(day)][key] = value
         await self.async_set("days", days)
+
+    async def async_done(self, key: str) -> None:
+        self._done[key] = dt_util.as_local(dt_util.utcnow()).date().isoformat()
+        self._notified.pop(key, None)
+        await self._save()
+        await self.async_refresh()
+
+    async def _notify(self, message: str) -> None:
+        """Send til de valgte telefoner. En fejl her maa aldrig stoppe styringen."""
+        for name in str(self.conf.get(c.CONF_NOTIFY) or "").split(","):
+            name = name.strip().removeprefix("notify.")
+            if not name:
+                continue
+            try:
+                await self.hass.services.async_call(
+                    "notify", name, {"title": "Advanced Hot Tub", "message": message}, blocking=False
+                )
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Kunne ikke sende besked til %s: %s", name, err)
+
+    def _danish(self) -> bool:
+        language = getattr(getattr(self.hass, "config", None), "language", "da")
+        return language.startswith("da")
+
+    async def _maintain(self, now: datetime) -> dict:
+        local = dt_util.as_local(now)
+        due = due_dates(self._done, {key: self.settings[f"{key}_days"] for key in TASKS})
+        late = overdue(due, local.date())
+        notice = f"{c.DOMAIN}_vedligehold"
+        if not late:
+            if self._notified:
+                self._notified = {}
+                persistent_notification.async_dismiss(self.hass, notice)
+            return {"due": due, "overdue": []}
+        new = [key for key in late if self._notified.get(key) != due[key].isoformat()]
+        if new and local.hour >= 9:  # ikke om natten
+            text = ", ".join(TASKS[key][1 if self._danish() else 2] for key in late)
+            persistent_notification.async_create(
+                self.hass, text, title="Advanced Hot Tub", notification_id=notice
+            )
+            await self._notify(text)
+            self._notified = {key: due[key].isoformat() for key in late}
+            await self._save()
+        return {"due": due, "overdue": late}
 
     async def async_reset_fault(self) -> None:
         self.controller.reset()
@@ -354,6 +407,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "runtime": self.runtime(now),
             "used": self.usage.periods(dt_util.as_local(now).date()),
             "history": self.usage.history(),
+            "maintenance": await self._maintain(now),
             "forecast": [] if self._prices_missing else self._forecast(),
             "fault": self.controller.fault,
             "prices_missing": self._prices_missing,
@@ -554,6 +608,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 title="Advanced Hot Tub",
                 notification_id=f"{c.DOMAIN}_fejl",
             )
+            await self._notify(f"Varmen er slukket: {self.controller.fault.replace('_', ' ')}.")
             await self._save()
         if self.controller.memory() != memory_before:
             await self._save()

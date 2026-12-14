@@ -18,7 +18,8 @@
           "pump_min_watts": "Mindestleistung der Pumpe vor dem Heizen",
           "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
-          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)"
+          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
+          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)"
         }
       }
     },
@@ -45,7 +46,8 @@
           "pump_min_watts": "Mindestleistung der Pumpe vor dem Heizen",
           "second_temperature_sensor": "Zweiter Temperatursensor (Sicherheit)",
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
-          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)"
+          "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
+          "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)"
         }
       }
     }
@@ -123,6 +125,15 @@
       },
       "forecast_cost": {
         "name": "Erwartete Kosten, nächste 7 Tage"
+      },
+      "water_test_due": {
+        "name": "Nächste Chlor- und pH-Prüfung"
+      },
+      "filter_clean_due": {
+        "name": "Nächste Filterreinigung"
+      },
+      "water_change_due": {
+        "name": "Nächster Wasserwechsel"
       }
     },
     "binary_sensor": {
@@ -131,11 +142,23 @@
       },
       "fault": {
         "name": "Störung"
+      },
+      "maintenance": {
+        "name": "Wartung fällig"
       }
     },
     "button": {
       "reset_fault": {
         "name": "Störung zurücksetzen"
+      },
+      "water_test_done": {
+        "name": "Chlor und pH geprüft"
+      },
+      "filter_clean_done": {
+        "name": "Filter gereinigt"
+      },
+      "water_change_done": {
+        "name": "Wasser gewechselt"
       }
     },
     "select": {
@@ -177,6 +200,15 @@
       },
       "smart_min": {
         "name": "Smart: darf sinken auf"
+      },
+      "water_test_days": {
+        "name": "Chlor und pH prüfen alle"
+      },
+      "filter_clean_days": {
+        "name": "Filter reinigen alle"
+      },
+      "water_change_days": {
+        "name": "Wasser wechseln alle"
       }
     },
     "switch": {
