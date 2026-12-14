@@ -1,7 +1,7 @@
 from homeassistant.components.number import NumberEntity
 
 from .entity import BathEntity
-from .maintenance import MEASUREMENTS
+from .maintenance import ADDITIONS, MEASUREMENTS
 
 # key: (min, max, trin, enhed)
 NUMBERS = {
@@ -29,6 +29,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(
         [Setting(coordinator, key) for key in NUMBERS]
         + [Measurement(coordinator, key) for key in MEASUREMENTS]
+        + [Addition(coordinator, key) for key in ADDITIONS]
         + [Bathers(coordinator, "bathers")]
     )
 
@@ -74,6 +75,30 @@ class Measurement(BathEntity, NumberEntity):
 
     async def async_set_native_value(self, value):
         await self.coordinator.async_enter(self._measure, value)
+
+
+class Addition(BathEntity, NumberEntity):
+    """Hvad der er haeldt i vandet. Gemmes sammen med maalingen."""
+
+    _attr_mode = "box"
+    _attr_native_min_value = 0
+
+    def __init__(self, coordinator, key):
+        super().__init__(coordinator, key)
+        high, step, unit = ADDITIONS[key][:3]
+        self._attr_native_max_value, self._attr_native_step = high, step
+        self._attr_native_unit_of_measurement = unit
+
+    @property
+    def available(self):
+        return getattr(super(), "available", True) and self._key in self.coordinator.enabled_additions()
+
+    @property
+    def native_value(self):
+        return self.coordinator.entered.get(self._key)
+
+    async def async_set_native_value(self, value):
+        await self.coordinator.async_enter(self._key, value)
 
 
 class Bathers(BathEntity, NumberEntity):

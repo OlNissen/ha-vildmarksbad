@@ -282,6 +282,7 @@ class MeasurementLog(BathEntity, SensorEntity):
         return {
             "maalinger": self.coordinator.care.log[-20:][::-1],
             "raad": self.coordinator.data["maintenance"]["advice"],
+            "maalt": bool(self.coordinator.care.current()),
         }
 
 

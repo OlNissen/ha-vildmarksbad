@@ -20,7 +20,8 @@
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
-          "measurements": "Messwerte (Teststreifen)"
+          "measurements": "Messwerte (Teststreifen)",
+          "additions": "Zugegebene Mittel"
         }
       }
     },
@@ -49,7 +50,8 @@
           "shelly_host": "Shelly-IP-Adresse (schaltet ab, falls HA ausfällt)",
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
-          "measurements": "Messwerte (Teststreifen)"
+          "measurements": "Messwerte (Teststreifen)",
+          "additions": "Zugegebene Mittel"
         }
       }
     }
@@ -286,6 +288,21 @@
       },
       "cheap_temp": {
         "name": "Billiger Strom: heizen bis"
+      },
+      "add_chlorine": {
+        "name": "Zugegeben: Chlorgranulat"
+      },
+      "add_tablets": {
+        "name": "Zugegeben: Chlortabletten"
+      },
+      "add_shock": {
+        "name": "Zugegeben: Schockchlor"
+      },
+      "add_ph_minus": {
+        "name": "Zugegeben: pH-Minus"
+      },
+      "add_ph_plus": {
+        "name": "Zugegeben: pH-Plus"
       }
     },
     "switch": {
@@ -367,6 +384,15 @@
         "hardness": "Wasserhärte",
         "cyanuric": "Cyanursäure",
         "bromine": "Brom"
+      }
+    },
+    "additions": {
+      "options": {
+        "add_chlorine": "Chlorgranulat",
+        "add_tablets": "Chlortabletten",
+        "add_shock": "Schockchlor",
+        "add_ph_minus": "pH-Minus",
+        "add_ph_plus": "pH-Plus"
       }
     }
   }

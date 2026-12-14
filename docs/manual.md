@@ -113,6 +113,10 @@ målinger under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
 | Cyanursyre | højst 100 mg/L; derover skal vandet skiftes |
 | Brom | 3–5 mg/L |
 
+**Når du hælder noget i:** tryk på mængden under **Hvad har du hældt i?**, og tryk **Gem**. Det kommer
+med i historikken. Hvilke midler der vises, vælges i opsætningen (klorgranulat fra start). Dosér efter
+emballagen.
+
 | Opgave | Påmindelse fra start |
 | --- | --- |
 | Mål vandet | Dagen efter et bad, ellers efter 7 dage |

@@ -20,7 +20,8 @@
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
           "shelly_output": "Shelly output for the heater (0 or 1)",
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
-          "measurements": "Measurements (test strips)"
+          "measurements": "Measurements (test strips)",
+          "additions": "Chemicals you add"
         }
       }
     },
@@ -49,7 +50,8 @@
           "shelly_host": "Shelly IP address (auto-off if HA stops)",
           "shelly_output": "Shelly output for the heater (0 or 1)",
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
-          "measurements": "Measurements (test strips)"
+          "measurements": "Measurements (test strips)",
+          "additions": "Chemicals you add"
         }
       }
     }
@@ -286,6 +288,21 @@
       },
       "cheap_temp": {
         "name": "Cheap power: heat up to"
+      },
+      "add_chlorine": {
+        "name": "Added: Chlorine granules"
+      },
+      "add_tablets": {
+        "name": "Added: Chlorine tablets"
+      },
+      "add_shock": {
+        "name": "Added: Shock chlorine"
+      },
+      "add_ph_minus": {
+        "name": "Added: pH minus"
+      },
+      "add_ph_plus": {
+        "name": "Added: pH plus"
       }
     },
     "switch": {
@@ -367,6 +384,15 @@
         "hardness": "Hardness",
         "cyanuric": "Cyanuric acid",
         "bromine": "Bromine"
+      }
+    },
+    "additions": {
+      "options": {
+        "add_chlorine": "Chlorine granules",
+        "add_tablets": "Chlorine tablets",
+        "add_shock": "Shock chlorine",
+        "add_ph_minus": "pH minus",
+        "add_ph_plus": "pH plus"
       }
     }
   }

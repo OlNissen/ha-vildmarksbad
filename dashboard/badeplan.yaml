@@ -708,6 +708,438 @@ views:
                 entity_id: number.badeplan_value_bromine
               data:
                 value: 20
+    - type: markdown
+      content: '### 💧 Hvad har du hældt i?'
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: number.badeplan_add_chlorine
+        state_not: unavailable
+      card:
+        type: vertical-stack
+        cards:
+        - type: markdown
+          content: '**Klorgranulat (g)** — {% set v = states(''number.badeplan_add_chlorine'') %}{% if v in [''unknown'',''unavailable''] %}intet{% else %}{{ v|float|int }} ✅{% endif %}'
+        - type: grid
+          columns: 3
+          square: false
+          cards:
+          - type: button
+            name: Intet
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 0
+          - type: button
+            name: '5'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 5
+          - type: button
+            name: '10'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 10
+          - type: button
+            name: '20'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 20
+          - type: button
+            name: '30'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 30
+          - type: button
+            name: '50'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_chlorine
+              data:
+                value: 50
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: number.badeplan_add_tablets
+        state_not: unavailable
+      card:
+        type: vertical-stack
+        cards:
+        - type: markdown
+          content: '**Klortabletter (stk)** — {% set v = states(''number.badeplan_add_tablets'') %}{% if v in [''unknown'',''unavailable''] %}intet{% else %}{{ v|float|int }} ✅{% endif %}'
+        - type: grid
+          columns: 3
+          square: false
+          cards:
+          - type: button
+            name: Intet
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 0
+          - type: button
+            name: '1'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 1
+          - type: button
+            name: '2'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 2
+          - type: button
+            name: '3'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 3
+          - type: button
+            name: '4'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 4
+          - type: button
+            name: '5'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_tablets
+              data:
+                value: 5
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: number.badeplan_add_shock
+        state_not: unavailable
+      card:
+        type: vertical-stack
+        cards:
+        - type: markdown
+          content: '**Chokklor (g)** — {% set v = states(''number.badeplan_add_shock'') %}{% if v in [''unknown'',''unavailable''] %}intet{% else %}{{ v|float|int }} ✅{% endif %}'
+        - type: grid
+          columns: 3
+          square: false
+          cards:
+          - type: button
+            name: Intet
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 0
+          - type: button
+            name: '20'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 20
+          - type: button
+            name: '30'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 30
+          - type: button
+            name: '50'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 50
+          - type: button
+            name: '75'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 75
+          - type: button
+            name: '100'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_shock
+              data:
+                value: 100
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: number.badeplan_add_ph_minus
+        state_not: unavailable
+      card:
+        type: vertical-stack
+        cards:
+        - type: markdown
+          content: '**pH-minus (g)** — {% set v = states(''number.badeplan_add_ph_minus'') %}{% if v in [''unknown'',''unavailable''] %}intet{% else %}{{ v|float|int }} ✅{% endif %}'
+        - type: grid
+          columns: 3
+          square: false
+          cards:
+          - type: button
+            name: Intet
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 0
+          - type: button
+            name: '10'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 10
+          - type: button
+            name: '20'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 20
+          - type: button
+            name: '30'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 30
+          - type: button
+            name: '50'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 50
+          - type: button
+            name: '100'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_minus
+              data:
+                value: 100
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: number.badeplan_add_ph_plus
+        state_not: unavailable
+      card:
+        type: vertical-stack
+        cards:
+        - type: markdown
+          content: '**pH-plus (g)** — {% set v = states(''number.badeplan_add_ph_plus'') %}{% if v in [''unknown'',''unavailable''] %}intet{% else %}{{ v|float|int }} ✅{% endif %}'
+        - type: grid
+          columns: 3
+          square: false
+          cards:
+          - type: button
+            name: Intet
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 0
+          - type: button
+            name: '10'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 10
+          - type: button
+            name: '20'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 20
+          - type: button
+            name: '30'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 30
+          - type: button
+            name: '50'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 50
+          - type: button
+            name: '100'
+            show_icon: true
+            icon: mdi:cup-water
+            icon_height: 28px
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_add_ph_plus
+              data:
+                value: 100
     - type: button
       name: Gem måling
       icon: mdi:content-save
@@ -722,10 +1154,10 @@ views:
           entity_id: button.badeplan_save_measurement
     - type: markdown
       content: |-
-        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}{% set r = state_attr('sensor.badeplan_measurement_log','raad') or [] %}{% set n = {'ph':'pH','chlorine':'klor','total_chlorine':'total klor','alkalinity':'alkalinitet','hardness':'hårdhed','cyanuric':'cyanursyre','bromine':'brom'} %}{% if not log %}Ingen målinger gemt endnu.{% else %}**Senest gemt {{ as_datetime(log[0].dato).strftime('%d-%m') }}:** {% for k, v in log[0].items() if k != 'dato' %}{{ n[k] }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}
+        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}{% set r = state_attr('sensor.badeplan_measurement_log','raad') or [] %}{% set n = {'add_chlorine':'tilsat klor (g)','add_tablets':'klortabletter','add_shock':'chokklor (g)','add_ph_minus':'pH-minus (g)','add_ph_plus':'pH-plus (g)','ph':'pH','chlorine':'klor','total_chlorine':'total klor','alkalinity':'alkalinitet','hardness':'hårdhed','cyanuric':'cyanursyre','bromine':'brom'} %}{% if not log %}Ingen målinger gemt endnu.{% else %}**Senest gemt {{ as_datetime(log[0].dato).strftime('%d-%m') }}:** {% for k, v in log[0].items() if k != 'dato' %}{{ n[k] }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}
 
         {% if r %}⚠️ {% for x in r %}
-        - {{ x }}{% endfor %}{% else %}✅ Ser fint ud.{% endif %}{% endif %}
+        - {{ x }}{% endfor %}{% elif state_attr('sensor.badeplan_measurement_log','maalt') %}✅ Ser fint ud.{% endif %}{% endif %}
     - type: entities
       title: Gjort i dag
       show_header_toggle: false
@@ -935,7 +1367,7 @@ views:
     - type: markdown
       content: |-
         {% set r = state_attr('sensor.badeplan_measurement_log','raad') or [] %}{% if r %}### ⚠️ Råd{% for x in r %}
-        - {{ x }}{% endfor %}{% elif states('sensor.badeplan_measurement_log') not in ['unknown','unavailable'] %}✅ Seneste målinger ser fine ud.{% else %}Ingen målinger endnu.{% endif %}
+        - {{ x }}{% endfor %}{% elif state_attr('sensor.badeplan_measurement_log','maalt') %}✅ Seneste målinger ser fine ud.{% else %}Ingen målinger endnu.{% endif %}
   - type: grid
     cards:
     - type: heading
@@ -981,7 +1413,7 @@ views:
       heading: Historik
     - type: markdown
       content: |-
-        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}{% set n = {'ph':'pH','chlorine':'klor','total_chlorine':'total klor','alkalinity':'alkalinitet','hardness':'hårdhed','cyanuric':'cyanursyre','bromine':'brom'} %}{% if not log %}Ingen målinger endnu.{% endif %}{% for row in log %}
+        {% set log = state_attr('sensor.badeplan_measurement_log','maalinger') or [] %}{% set n = {'add_chlorine':'tilsat klor (g)','add_tablets':'klortabletter','add_shock':'chokklor (g)','add_ph_minus':'pH-minus (g)','add_ph_plus':'pH-plus (g)','ph':'pH','chlorine':'klor','total_chlorine':'total klor','alkalinity':'alkalinitet','hardness':'hårdhed','cyanuric':'cyanursyre','bromine':'brom'} %}{% if not log %}Ingen målinger endnu.{% endif %}{% for row in log %}
         **{{ as_datetime(row.dato).strftime('%d-%m-%Y') }}**: {% for k, v in row.items() if k != 'dato' %}{{ n[k] }} {{ v }}{{ ', ' if not loop.last }}{% endfor %}
         {% endfor %}
     - type: conditional

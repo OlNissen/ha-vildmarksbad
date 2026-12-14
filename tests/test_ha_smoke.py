@@ -451,6 +451,20 @@ class SmokeTest(unittest.TestCase):
         self.co.conf[const.CONF_MEASUREMENTS] = ["hardness"]
         self.assertEqual(self.co.enabled_measurements(), {"hardness"})
 
+    def test_added_chlorine_is_logged_but_is_not_a_test(self):
+        self.set("trial", True)
+        self.co.care.done["water_test"] = "2026-12-01"
+        self.run_async(self.co.async_enter("add_chlorine", 20))
+        self.run_async(self.co.async_enter("add_ph_minus", 30))  # ikke valgt
+        self.run_async(self.co.async_save_measurement())
+        self.assertEqual(self.co.care.log[-1]["add_chlorine"], 20)
+        self.assertNotIn("add_ph_minus", self.co.care.log[-1])
+        self.assertEqual(self.co.care.done["water_test"], "2026-12-01")
+        self.assertEqual(self.co.care.latest(), {})
+        self.run_async(self.co.async_enter("add_chlorine", 0))
+        self.run_async(self.co.async_save_measurement())
+        self.assertEqual(len(self.co.care.log), 1)
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

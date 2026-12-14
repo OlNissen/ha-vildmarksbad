@@ -22,6 +22,15 @@ MEASUREMENTS = {
     "bromine": (0, 20, 0.1, "mg/L", False, "Brom", 3.0, 5.0),
 }
 
+# Midler, der haeldes i: noegle: (hoejeste, trin, enhed, navn)
+ADDITIONS = {
+    "add_chlorine": (500, 1, "g", "klorgranulat"),
+    "add_tablets": (20, 1, "stk", "klortabletter"),
+    "add_shock": (500, 1, "g", "chokklor"),
+    "add_ph_minus": (500, 1, "g", "pH-minus"),
+    "add_ph_plus": (500, 1, "g", "pH-plus"),
+}
+
 PARTIAL_SHARE = 0.25  # et delvist skift regnes som en fjerdedel
 LOG_LENGTH = 200
 

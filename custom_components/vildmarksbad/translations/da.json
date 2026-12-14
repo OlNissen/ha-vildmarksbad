@@ -20,7 +20,8 @@
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
           "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
           "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
-          "measurements": "Målinger (teststrimler)"
+          "measurements": "Målinger (teststrimler)",
+          "additions": "Midler, du hælder i"
         }
       }
     },
@@ -49,7 +50,8 @@
           "shelly_host": "Shelly'ens IP-adresse (auto-sluk, hvis HA går ned)",
           "shelly_output": "Shelly-udgang til varmen (0 eller 1)",
           "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
-          "measurements": "Målinger (teststrimler)"
+          "measurements": "Målinger (teststrimler)",
+          "additions": "Midler, du hælder i"
         }
       }
     }
@@ -286,6 +288,21 @@
       },
       "cheap_temp": {
         "name": "Billig strøm: varm op til"
+      },
+      "add_chlorine": {
+        "name": "Tilsat: Klorgranulat"
+      },
+      "add_tablets": {
+        "name": "Tilsat: Klortabletter"
+      },
+      "add_shock": {
+        "name": "Tilsat: Chokklor"
+      },
+      "add_ph_minus": {
+        "name": "Tilsat: pH-minus"
+      },
+      "add_ph_plus": {
+        "name": "Tilsat: pH-plus"
       }
     },
     "switch": {
@@ -367,6 +384,15 @@
         "hardness": "Hårdhed",
         "cyanuric": "Cyanursyre",
         "bromine": "Brom"
+      }
+    },
+    "additions": {
+      "options": {
+        "add_chlorine": "Klorgranulat",
+        "add_tablets": "Klortabletter",
+        "add_shock": "Chokklor",
+        "add_ph_minus": "pH-minus",
+        "add_ph_plus": "pH-plus"
       }
     }
   }

@@ -19,7 +19,7 @@ from homeassistant.util import dt as dt_util
 from . import const as c
 from .bathing import LidGuess
 from .controller import Controller, Inputs
-from .maintenance import MEASUREMENTS, TASKS, Care, overdue
+from .maintenance import ADDITIONS, MEASUREMENTS, TASKS, Care, overdue
 from .filterplan import measuring_hours, plan_filter
 from .planner import (
     cheap_limit,
@@ -189,8 +189,17 @@ class Coordinator(DataUpdateCoordinator[dict]):
         chosen = self.conf.get(c.CONF_MEASUREMENTS)
         return set(c.DEFAULT_MEASUREMENTS if chosen is None else chosen) & MEASUREMENTS.keys()
 
+    def enabled_additions(self) -> set[str]:
+        chosen = self.conf.get(c.CONF_ADDITIONS)
+        return set(c.DEFAULT_ADDITIONS if chosen is None else chosen) & ADDITIONS.keys()
+
     async def async_save_measurement(self) -> None:
-        values = {k: v for k, v in self.entered.items() if k in self.enabled_measurements()}
+        # 0 af et middel betyder, at intet er haeldt i.
+        enabled = self.enabled_measurements() | self.enabled_additions()
+        values = {k: v for k, v in self.entered.items() if k in enabled and (v or k not in ADDITIONS)}
+        if not values:
+            self.entered = {}
+            await self.async_refresh()
         if not self.care.measure(values, self._today()):
             return
         self.entered = {}

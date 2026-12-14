@@ -96,6 +96,9 @@ Tal fra teststrimler gemmes med dato, giver historik og råd, og hvilke værdier
 (pH og frit klor fra start). Påmindelser sendes tidligst kl. 9 til Home Assistant og den
 valgte notify-tjeneste.
 
+Under **Mål vandet** noteres også, hvad der hældes i (klor, chokklor, pH-plus og -minus). Midlerne vælges
+i opsætningen og gemmes med dato i samme historik.
+
 ## Forbrug og pris
 
 Forbruget måles på varmelegemets og pumpens effektsensorer og ganges med elprisen i samme øjeblik.
