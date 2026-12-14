@@ -9,6 +9,18 @@ views:
   sections:
   - type: grid
     cards:
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: sensor.vildmarksbad_temperatur
+        above: 41.2
+      card:
+        type: markdown
+        content: |-
+          ## 🌡️ Vandet er for varmt
+          {{ states('sensor.vildmarksbad_temperatur') | float | round(1) | string | replace('.', ',') }} °C. **Bad ikke**, før det er kølet ned.
+      grid_options:
+        columns: full
     - type: markdown
       content: |
         {% set changed = states('date.badeplan_water_changed') %}

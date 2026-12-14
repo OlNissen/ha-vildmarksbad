@@ -175,6 +175,7 @@ Det gør integrationen:
   ikke kan nå at køle ned igen. Sæt tallet til badetemperaturen eller lavere for at slå det fra.
 - Kasseføleren (valgfri) måler dér, hvor rørene ligger. Ved 15 °C eller derover køres ingen ekstra
   frostkørsler; under 8 °C kører pumpen med det samme og bliver ved, til kassen er 8 °C igen.
+- Er vandet over 41,2 °C, får du en besked, og familiesiden viser en advarsel.
 - Varmerelæet: vælger du dets temperaturføler i opsætningen, viser integrationen God, Varm eller For
   varm og sender en besked ved grænsen (90 °C). Varmen stoppes ikke.
 - Varmetid tæller som pumpe- og filtertid. En fast kørsel springes over, hvis pumpen har kørt inden

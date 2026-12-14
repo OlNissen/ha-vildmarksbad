@@ -599,6 +599,34 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertIn(("switch.pump", True), self.hass.calls)
 
+    def test_hot_water_warns_once(self):
+        sent = []
+
+        async def call(domain, service, data, **kwargs):
+            if domain == "notify":
+                sent.append(data["message"])
+
+        self.hass.services.async_call = call
+        self.co.conf[const.CONF_NOTIFY] = "notify.mobile_app_x"
+        for value, messages in ((41.0, 0), (41.3, 1), (41.5, 1), (41.0, 1), (40.5, 1), (41.4, 2)):
+            self.run_async(self.co._watch_hot(value))
+            self.assertEqual(len(sent), messages, value)
+
+    def test_afternoon_bath_is_heated_on_cheap_night_power(self):
+        from custom_components.vildmarksbad import planner
+
+        now = datetime(2026, 12, 13, 22, 0, tzinfo=timezone.utc)
+        price = lambda when: (0.2 if when < now + timedelta(hours=8) else 3.0, False)
+        slots = planner.make_slots(now, timedelta(hours=22), price)
+        bath = planner.Session(now + timedelta(hours=18), now + timedelta(hours=19), 41.0)
+        result = planner.plan(slots, 38.8, -1, [bath], 30, 41, 0.9, 0.0033, 1.7, ceiling=41)
+        cheap = sum(h for s, h in zip(result.slots, result.heat) if s.price < 1)
+        dear = sum(h for s, h in zip(result.slots, result.heat) if s.price >= 1)
+        self.assertGreater(cheap, 2 * dear)
+        self.assertEqual(result.shortfalls, [])
+        self.assertLessEqual(max(result.temps), 41.01)
+        print("\nnatvarme:", cheap, "billige kvarterer,", dear, "dyre")
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

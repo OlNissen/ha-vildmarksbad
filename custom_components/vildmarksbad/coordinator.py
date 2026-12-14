@@ -48,6 +48,7 @@ WEATHER_EVERY = timedelta(minutes=30)
 NIGHT_FROM, NIGHT_TO = 22, 6  # her maa der gemmes varme
 RELAY_NEAR = 10.0  # "varm" saa mange grader under graensen; en ny besked foerst efter det
 BOX_WARM, BOX_COLD = 15.0, 8.0  # kassen med roerene: ingen frostkoersler / koer med det samme
+HOT_WARN, HOT_CLEAR = 41.2, 40.8  # advarsel over 41 grader; lidt luft, saa den ikke bipper i ring
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -93,6 +94,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._outdoor = 5.0
         self._relay_alarm = False
         self._relay_max: tuple[date, float] | None = None
+        self._hot_alarm = False
         self._box: float | None = None  # temperaturen i kassen med roerene
         self._cold = 5.0  # koldeste ude: nu eller i de naeste timer
         self._weather: list[tuple[datetime, float]] = []
@@ -301,6 +303,25 @@ class Coordinator(DataUpdateCoordinator[dict]):
         state = "for_varm" if temp >= warn else "varm" if temp >= warn - RELAY_NEAR else "god"
         return {"state": state, "temp": temp, "max": self._relay_max[1], "warn": warn}
 
+    async def _watch_hot(self, temp: float | None) -> None:
+        """Siger til, naar vandet er varmere, end man boer bade i."""
+        if temp is None:
+            return
+        notice = f"{c.DOMAIN}_varmt"
+        if temp > HOT_WARN and not self._hot_alarm:
+            self._hot_alarm = True
+            value = f"{temp:.1f}"
+            text = (
+                f"Vandet er {value.replace('.', ',')} °C. Det er for varmt: bad ikke, før det er kølet ned."
+                if self._danish() else
+                f"The water is {value} °C. That is too hot: do not bathe until it has cooled."
+            )
+            persistent_notification.async_create(self.hass, text, "Advanced Hot Tub", notice)
+            await self._notify(text)
+        elif self._hot_alarm and temp < HOT_CLEAR:
+            self._hot_alarm = False
+            persistent_notification.async_dismiss(self.hass, notice)
+
     def _danish(self) -> bool:
         language = getattr(getattr(self.hass, "config", None), "language", "da")
         return language.startswith("da")
@@ -487,6 +508,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._outdoor = outdoor
         await self._update_weather(now)
         relay = await self._watch_relay(now)
+        await self._watch_hot(temp)
         self._box = self._number(c.CONF_BOX_TEMP) if self.conf.get(c.CONF_BOX_TEMP) else None
         # Udsigten kan kun goere frostsikringen mere forsigtig, aldrig mindre.
         self._cold = coldest(self._weather, self._outdoor, now, FROST_AHEAD)
