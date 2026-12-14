@@ -134,7 +134,7 @@ views:
           cards:
           - type: custom:button-card
             entity: number.badeplan_value_ph
-            name: 6,4
+            name: 6,2
             show_icon: false
             show_state: false
             tap_action:
@@ -143,18 +143,41 @@ views:
               target:
                 entity_id: number.badeplan_value_ph
               data:
-                value: 6.4
+                value: 6.2
             styles:
               card:
               - height: 64px
               - border-radius: 12px
               - border: '2px solid #c62828'
-              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 6.4) < 0.05 ? ''#c62828'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
-              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 6.4) < 0.05 ? ''0 0 14px #c62828'' : ''none''; ]]]'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 6.2) < 0.05 ? ''#c62828'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 6.2) < 0.05 ? ''0 0 14px #c62828'' : ''none''; ]]]'
               name:
               - font-size: 20px
               - font-weight: bold
-              - color: '[[[ return Math.abs(Number(entity && entity.state) - 6.4) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 6.2) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+          - type: custom:button-card
+            entity: number.badeplan_value_ph
+            name: 6,6
+            show_icon: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_value_ph
+              data:
+                value: 6.6
+            styles:
+              card:
+              - height: 64px
+              - border-radius: 12px
+              - border: '2px solid #c62828'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 6.6) < 0.05 ? ''#c62828'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 6.6) < 0.05 ? ''0 0 14px #c62828'' : ''none''; ]]]'
+              name:
+              - font-size: 20px
+              - font-weight: bold
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 6.6) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_ph
             name: 6,8
@@ -180,6 +203,29 @@ views:
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 6.8) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_ph
+            name: 7,0
+            show_icon: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_value_ph
+              data:
+                value: 7.0
+            styles:
+              card:
+              - height: 64px
+              - border-radius: 12px
+              - border: '2px solid #2e7d32'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 7.0) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 7.0) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
+              name:
+              - font-size: 20px
+              - font-weight: bold
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 7.0) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+          - type: custom:button-card
+            entity: number.badeplan_value_ph
             name: 7,2
             show_icon: false
             show_state: false
@@ -203,7 +249,7 @@ views:
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 7.2) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_ph
-            name: 7,6
+            name: 7,4
             show_icon: false
             show_state: false
             tap_action:
@@ -212,21 +258,44 @@ views:
               target:
                 entity_id: number.badeplan_value_ph
               data:
-                value: 7.6
+                value: 7.4
             styles:
               card:
               - height: 64px
               - border-radius: 12px
               - border: '2px solid #2e7d32'
-              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 7.6) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
-              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 7.6) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 7.4) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 7.4) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
               name:
               - font-size: 20px
               - font-weight: bold
-              - color: '[[[ return Math.abs(Number(entity && entity.state) - 7.6) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 7.4) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_ph
-            name: '8'
+            name: 7,8
+            show_icon: false
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: number.set_value
+              target:
+                entity_id: number.badeplan_value_ph
+              data:
+                value: 7.8
+            styles:
+              card:
+              - height: 64px
+              - border-radius: 12px
+              - border: '2px solid #ef8f00'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 7.8) < 0.05 ? ''#ef8f00'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 7.8) < 0.05 ? ''0 0 14px #ef8f00'' : ''none''; ]]]'
+              name:
+              - font-size: 20px
+              - font-weight: bold
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 7.8) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+          - type: custom:button-card
+            entity: number.badeplan_value_ph
+            name: 8,0
             show_icon: false
             show_state: false
             tap_action:
@@ -894,7 +963,7 @@ views:
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 0) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_cyanuric
-            name: '30'
+            name: 30-50
             show_icon: false
             show_state: false
             tap_action:
@@ -903,41 +972,18 @@ views:
               target:
                 entity_id: number.badeplan_value_cyanuric
               data:
-                value: 30
+                value: 40
             styles:
               card:
               - height: 64px
               - border-radius: 12px
               - border: '2px solid #2e7d32'
-              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 30) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
-              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 30) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 40) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 40) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
               name:
               - font-size: 20px
               - font-weight: bold
-              - color: '[[[ return Math.abs(Number(entity && entity.state) - 30) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
-          - type: custom:button-card
-            entity: number.badeplan_value_cyanuric
-            name: '50'
-            show_icon: false
-            show_state: false
-            tap_action:
-              action: perform-action
-              perform_action: number.set_value
-              target:
-                entity_id: number.badeplan_value_cyanuric
-              data:
-                value: 50
-            styles:
-              card:
-              - height: 64px
-              - border-radius: 12px
-              - border: '2px solid #2e7d32'
-              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 50) < 0.05 ? ''#2e7d32'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
-              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 50) < 0.05 ? ''0 0 14px #2e7d32'' : ''none''; ]]]'
-              name:
-              - font-size: 20px
-              - font-weight: bold
-              - color: '[[[ return Math.abs(Number(entity && entity.state) - 50) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 40) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_cyanuric
             name: '100'
@@ -986,7 +1032,7 @@ views:
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 150) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
           - type: custom:button-card
             entity: number.badeplan_value_cyanuric
-            name: '300'
+            name: '240'
             show_icon: false
             show_state: false
             tap_action:
@@ -995,18 +1041,18 @@ views:
               target:
                 entity_id: number.badeplan_value_cyanuric
               data:
-                value: 300
+                value: 240
             styles:
               card:
               - height: 64px
               - border-radius: 12px
               - border: '2px solid #c62828'
-              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 300) < 0.05 ? ''#c62828'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
-              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 300) < 0.05 ? ''0 0 14px #c62828'' : ''none''; ]]]'
+              - background-color: '[[[ return Math.abs(Number(entity && entity.state) - 240) < 0.05 ? ''#c62828'' : ''var(--ha-card-background, var(--card-background-color))''; ]]]'
+              - box-shadow: '[[[ return Math.abs(Number(entity && entity.state) - 240) < 0.05 ? ''0 0 14px #c62828'' : ''none''; ]]]'
               name:
               - font-size: 20px
               - font-weight: bold
-              - color: '[[[ return Math.abs(Number(entity && entity.state) - 300) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+              - color: '[[[ return Math.abs(Number(entity && entity.state) - 240) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
     - type: conditional
       conditions:
       - condition: state
