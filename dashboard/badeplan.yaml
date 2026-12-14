@@ -2575,7 +2575,7 @@ views:
       extend_to: now
       transform: 'return x === ''on'' ? 1 : 0;'
     - entity: sensor.elpris
-      name: Elpris
+      name: Elpris (kendt og prognose)
       yaxis_id: pris
       type: line
       curve: stepline
@@ -2583,7 +2583,8 @@ views:
       color: '#ffca28'
       extend_to: false
       data_generator: |
-        return [...(entity.attributes.raw_today || []), ...(entity.attributes.raw_tomorrow || [])]
+        const a = entity.attributes;
+        return [...(a.raw_today || []), ...(a.raw_tomorrow || []), ...(a.forecast || [])]
           .map(p => [new Date(p.hour).getTime(), p.price]);
   - type: custom:apexcharts-card
     header:
