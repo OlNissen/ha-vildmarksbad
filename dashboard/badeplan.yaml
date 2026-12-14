@@ -2172,7 +2172,7 @@ views:
       - entity: sensor.badeplan_filter_week_done
         name: Pumpetid i ugen
     - type: entities
-      title: Billig strøm
+      title: Billig strøm og natvarme
       show_header_toggle: false
       entities:
       - entity: switch.badeplan_cheap_boost
@@ -2183,6 +2183,12 @@ views:
         name: Varmer på billig strøm nu
       - entity: number.badeplan_night_temp
         name: Gem varme om natten op til
+    - type: markdown
+      content: '**Overtemperatur** (gem varme over 41 °C om natten) indstilles under [integrationens Konfigurer](/config/integrations/integration/vildmarksbad). 41 = slået fra. Eget ansvar: bad aldrig i vand over 41 °C.'
+    - type: entities
+      title: Varmerelæ og kasse
+      show_header_toggle: false
+      entities:
       - entity: sensor.badeplan_relay
         name: Varmerelæ
       - type: attribute
