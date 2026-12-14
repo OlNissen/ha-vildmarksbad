@@ -22,6 +22,7 @@ from .controller import Controller, Inputs
 from .maintenance import MEASUREMENTS, TASKS, Care, overdue
 from .filterplan import measuring_hours, plan_filter
 from .planner import (
+    cheap_limit,
     TOLERANCE,
     Plan,
     Session,
@@ -57,6 +58,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._lid = LidGuess()
         self.care = Care(None, date.min)
         self.entered: dict[str, float] = {}  # indtastede maalinger, der ikke er gemt endnu
+        self._cheap: dict = {"active": False, "limit": None, "price": None}
         self._bath_heat = False  # lige trykket: varm helt op til maalet
         self._store: Store = Store(hass, 1, f"{c.DOMAIN}.{entry.entry_id}")
         self._lock = asyncio.Lock()
@@ -310,6 +312,26 @@ class Coordinator(DataUpdateCoordinator[dict]):
             key=lambda s: s.start,
         )
 
+    def _cheap_power(self, now: datetime, temp: float | None, mode: str, bathing: bool, empty: bool) -> dict:
+        """Varm ekstra op, naar stroemmen er meget billig, saa badet taerer paa det bagefter."""
+        slots = self._plan.slots if self._plan else []
+        limit = None if self._prices_missing else cheap_limit(slots)
+        price = slots[0].price if slots and not self._prices_missing else None
+        result = {"active": False, "limit": limit, "price": price}
+        if not self.settings["cheap_boost"] or limit is None or temp is None or bathing or empty:
+            return result
+        if mode == c.MODE_PLANNED:
+            # Uden et bad inden for to doegn siver varmen vaek igen.
+            if not any(s.start - now <= timedelta(hours=48) for s in self.sessions(now)):
+                return result
+        elif mode != c.MODE_SMART:
+            return result
+        if slots[0].estimated or price > limit:
+            return result
+        goal = min(c.PLAN_MAX, self.settings["cheap_temp"])
+        result["active"] = temp < goal - TOLERANCE or (self._cheap["active"] and temp < goal)
+        return result
+
     async def _make_plan(
         self, now: datetime, temp: float
     ) -> tuple[Plan, tuple[datetime, float] | None]:
@@ -411,6 +433,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
             want_heat = want_heat or temp < target - TOLERANCE or (
                 (self._bath_heat or self._want_heat) and temp < target
             )
+        self._cheap = self._cheap_power(now, temp, mode, bool(until), empty)
+        want_heat = want_heat or self._cheap["active"]
         running = pump_on
         if running and self.conf.get(c.CONF_PUMP_POWER):
             running = (self._number(c.CONF_PUMP_POWER) or 0) >= self.conf[c.CONF_PUMP_MIN_WATTS]
@@ -448,6 +472,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "maintenance": await self._maintain(now),
             "forecast": [] if self._prices_missing else self._forecast(),
             "fault": self.controller.fault,
+            "cheap": self._cheap,
             "prices_missing": self._prices_missing,
         }
 

@@ -196,6 +196,16 @@ views:
         name: Pumpetid i dag
       - entity: sensor.badeplan_filter_week_done
         name: Pumpetid i ugen
+    - type: entities
+      title: Billig strøm
+      show_header_toggle: false
+      entities:
+      - entity: switch.badeplan_cheap_boost
+        name: Varm ekstra ved billig strøm
+      - entity: number.badeplan_cheap_temp
+        name: Varm op til
+      - entity: binary_sensor.badeplan_cheap_power
+        name: Varmer på billig strøm nu
 - title: Vandpleje
   path: vandpleje
   icon: mdi:water-check

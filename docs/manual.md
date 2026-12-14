@@ -5,7 +5,7 @@
 Dansk · [English](manual_en.md)
 
 Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
-er billigst. Manualen passer til version 0.10.0.
+er billigst. Manualen passer til version 0.11.0.
 
 1. [Til familien](#1-til-familien)
 2. [Vælg tilstand](#2-vælg-tilstand)
@@ -68,6 +68,11 @@ under 4 timer op til 41 °C. Med 30 °C er der omkring 14 timer.
 | Et ekstra bad | dag og tid | Ét bad uden for ugeplanen |
 | Prøvekørsel | til/fra | Viser, hvad den ville gøre. Rører ingen relæer og giver **ingen frostsikring** |
 | Badet er tømt | til/fra | Slukker pumpe og varme. **Ingen frostsikring** af vand, der står i rør og pumpe |
+
+**Varm ekstra ved billig strøm** (slået fra fra start): er strømmen meget billig, varmes der op til
+**Billig strøm: varm op til** (højst 41 °C), og badet tærer på varmen bagefter. "Meget billig" betyder
+lige så billig som ugens 15 billigste timer og mindst 20 % under ugens snit. Gælder i Smart, og i
+Planlæg tid, når der er bad inden for to døgn. Det sparer mest, når priserne svinger meget.
 
 ## 4. Pumpe og filter
 

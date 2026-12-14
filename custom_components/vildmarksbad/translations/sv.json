@@ -175,6 +175,9 @@
       },
       "maintenance": {
         "name": "Underhåll krävs"
+      },
+      "cheap_power": {
+        "name": "Värmer på billig el"
       }
     },
     "button": {
@@ -278,6 +281,9 @@
       },
       "value_bromine": {
         "name": "Mätvärde: brom"
+      },
+      "cheap_temp": {
+        "name": "Billig el: värm upp till"
       }
     },
     "switch": {
@@ -331,6 +337,9 @@
       },
       "measure_bromine": {
         "name": "Mät brom"
+      },
+      "cheap_boost": {
+        "name": "Värm extra vid billig el"
       }
     },
     "time": {

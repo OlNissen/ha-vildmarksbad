@@ -8,7 +8,12 @@ from .maintenance import MEASUREMENTS
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        [Flag(coordinator, "trial"), Flag(coordinator, "empty"), Bathing(coordinator, "bathing")]
+        [
+            Flag(coordinator, "trial"),
+            Flag(coordinator, "empty"),
+            Flag(coordinator, "cheap_boost"),
+            Bathing(coordinator, "bathing"),
+        ]
         + [BathDay(coordinator, day, name) for day, name in enumerate(DAYS)]
         + [Flag(coordinator, f"measure_{key}") for key in MEASUREMENTS]
     )

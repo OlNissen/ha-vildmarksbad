@@ -73,6 +73,8 @@ DEFAULT_SETTINGS = {
     "partial_baths": 15.0,
     "water_change_baths": 60.0,
     "water_change_days": 180.0,
+    "cheap_boost": False,  # varm ekstra, naar stroemmen er meget billig
+    "cheap_temp": 41.0,
     "measure_ph": True,
     "measure_chlorine": True,
     "measure_total_chlorine": False,

@@ -220,6 +220,20 @@ class CareTest(unittest.TestCase):
         self.assertEqual(again.due(self.SETTINGS, self.today)["water_test"].isoformat(), "2026-12-15")
 
 
+class CheapTest(unittest.TestCase):
+    def slots(self, prices):
+        start = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        return [planner.Slot(start + timedelta(hours=i), start + timedelta(hours=i + 1), p) for i, p in enumerate(prices)]
+
+    def test_limit_is_cheapest_hours_and_clearly_below_mean(self):
+        self.assertAlmostEqual(planner.cheap_limit(self.slots([0.2] * 15 + [2.0] * 85)), 0.2)
+        # Flade priser: intet er ekstra billigt.
+        self.assertLess(planner.cheap_limit(self.slots([1.0] * 48)), 1.0)
+        # Negative priser: kun de billigste.
+        self.assertAlmostEqual(planner.cheap_limit(self.slots([-2.0] * 15 + [-1.0] * 33)), -2.0)
+        self.assertIsNone(planner.cheap_limit([]))
+
+
 class LidTest(unittest.TestCase):
     def run_temps(self, temps):
         lid = bathing.LidGuess()

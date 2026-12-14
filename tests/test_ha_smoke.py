@@ -459,6 +459,23 @@ class SmokeTest(unittest.TestCase):
         self.run_async(self.co.async_set_bathers(0))
         self.assertEqual((self.co.care.person_baths, self.co.care.filter_baths), (0, 0))
 
+    def test_cheap_power_heats_extra_only_when_cheap(self):
+        self.set("trial", True)
+        self.set("mode", const.MODE_SMART)
+        self.set("smart_min", 30)
+        self.set("target", 40)
+        self.hass.values["sensor.temp"] = State("39")
+        cheap = prices(2.0)
+        cheap.attributes["raw_today"][12]["price"] = 0.2
+        self.hass.values["sensor.price"] = cheap
+        self.tick(600)
+        self.assertFalse(self.co.data["cheap"]["active"])  # slaaet fra fra start
+        self.set("cheap_boost", True)
+        self.assertTrue(self.co.data["cheap"]["active"])
+        self.assertTrue(self.co.data["want_heat"])
+        self.tick(3600)  # prisen er 2.0 igen
+        self.assertFalse(self.co.data["cheap"]["active"])
+
     def test_every_entity_can_be_read(self):
         for day in range(7):
             self.run_async(self.co.async_set_day(day, "on", True))

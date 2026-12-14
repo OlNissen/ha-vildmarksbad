@@ -82,6 +82,12 @@ læres varmetabet ikke, og fejlen "temperaturen stiger ikke" er slået fra.
 
 `dashboard/badeplan.yaml` har tre faner: **Familie** (enkel), **Indstillinger** (alt) og **Detaljer** (grafer).
 
+## Ekstra billig strøm
+
+Slå **Varm ekstra ved billig strøm** til, så varmer badet op til en højere temperatur (højst 41 °C),
+når prisen lige nu er lige så lav som ugens 15 billigste timer og mindst 20 % under ugens snit, og tærer
+på varmen bagefter. Gælder i Smart, og i Planlæg tid, når der er bad inden for to døgn. Slået fra fra start.
+
 ## Vedligehold
 
 Vedligeholdet følger brugen. Badeknappen og de faste badetider tæller badene, og du kan rette, hvor

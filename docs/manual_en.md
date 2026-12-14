@@ -5,7 +5,7 @@
 [Dansk](manual.md) · English
 
 Advanced Hot Tub controls the pump and heater of a wood-fired-style hot tub with an electric heater and
-puts the heating where electricity is cheapest. This manual matches version 0.10.0. The integration is
+puts the heating where electricity is cheapest. This manual matches version 0.11.0. The integration is
 available in Danish, English, German, Swedish and Norwegian; the supplied dashboard is in Danish.
 
 ## 1. For the family
@@ -51,6 +51,10 @@ Weekly bath days and the extra bath apply in **Smart** and **Plan a time**.
 correct how many people were in. Enter test strip values and press **Save test result** to keep a history;
 each measurement can be switched on or off (pH and free chlorine by default). The water is rated in
 percent from person-baths and age, and a partial change buys more time. Limits are adjustable.
+
+**Extra heat on cheap power** (off by default): when the price is as low as the week's 15 cheapest hours
+and at least 20 % below the week's average, the tub heats to a higher temperature (41 °C at most) and
+uses that heat later. Applies in Smart, and in Plan a time with a bath within two days.
 
 ## 4. Faults
 

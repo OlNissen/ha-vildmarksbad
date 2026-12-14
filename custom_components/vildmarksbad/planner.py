@@ -83,6 +83,21 @@ def make_slots(now: datetime, horizon: timedelta, price_at) -> list[Slot]:
     return slots
 
 
+def cheap_limit(slots: list[Slot], hours: float = 15.0, share: float = 0.8) -> float | None:
+    """Hoejeste pris, der er ekstra billig: snittet af de billigste timer, og klart under ugens snit."""
+    if not slots:
+        return None
+    cheapest, counted, total = sorted(slots, key=lambda s: s.price), 0.0, 0.0
+    for slot in cheapest:
+        take = min(slot.hours, hours - counted)
+        counted += take
+        total += take * slot.price
+        if counted >= hours - 1e-9:
+            break
+    mean = sum(s.price * s.hours for s in slots) / sum(s.hours for s in slots)
+    return min(total / counted, mean - (1 - share) * abs(mean))
+
+
 def plan(
     slots: list[Slot],
     temp: float,
