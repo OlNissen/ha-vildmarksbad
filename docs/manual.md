@@ -97,6 +97,8 @@ Varmemodellen lærer løbende, hvor hurtigt badet varmer og køler, så prognose
 
 **Vedligehold**
 
+På mobilen er det nemmest på fanen **Mål vandet**: tryk på tallet, og tryk **Gem måling**.
+
 Sådan måler du: dyp strimlen, aflæs efter emballagens vejledning, skriv tallene ind, og tryk
 **Gem måling**. Biltemas strimler måler pH og klor. Har du andre strimler, så vælg flere
 målinger under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
