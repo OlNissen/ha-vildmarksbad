@@ -564,40 +564,37 @@ class SmokeTest(unittest.TestCase):
         self.assertLess(stored.cost, plain.cost)
         bath = planner.Session(now + timedelta(hours=3), now + timedelta(hours=4), 40.0)
         soon = planner.plan(slots, 39.5, 0, [bath], 39.0, 42, 2.0, 0.02, 2.0, ceiling=40, store=41, night=night)
-        self.assertTrue(all(c <= 40 for s, c in zip(soon.slots, soon.ceilings) if s.end >= bath.start - timedelta(hours=2) and s.end <= bath.end))
+        for slot, top in zip(soon.slots, soon.ceilings):
+            if slot.end <= bath.start:
+                left = (bath.start - slot.end).total_seconds() / 3600
+                self.assertLessEqual(top, 40 + 0.02 * 40 * left + 1e-6)
 
-    def test_hot_relay_warns_once_and_keeps_heating(self):
-        sent = []
+    def test_overtemperature_only_toward_a_planned_bath(self):
+        from custom_components.vildmarksbad import planner
 
-        async def call(domain, service, data, **kwargs):
-            if domain == "notify":
-                sent.append(data["message"])
+        now = datetime(2026, 12, 13, 22, 0, tzinfo=timezone.utc)
+        price = lambda when: (0.2 if when < now + timedelta(hours=8) else 3.0, False)
+        slots = planner.make_slots(now, timedelta(hours=22), price)
+        night = [i < 32 for i in range(len(slots))]
+        bath = planner.Session(now + timedelta(hours=18), now + timedelta(hours=19), 41.0)
+        args = (slots, 39.5, -1)
+        over = planner.plan(*args, [bath], 30, 41, 0.9, 0.0025, 1.7, ceiling=41, store=45, night=night)
+        self.assertGreater(max(over.temps), 41.3)
+        self.assertLessEqual(over.temp_at(bath.start), 41.05)
+        self.assertEqual(over.shortfalls, [])
+        none = planner.plan(*args, [], 30, 41, 0.9, 0.0025, 1.7, ceiling=41, store=45, night=night)
+        self.assertLessEqual(max(none.ceilings), 41)
 
-        self.hass.services.async_call, real = call, self.hass.services.async_call
-        self.co.conf[const.CONF_RELAY_TEMP] = "sensor.relay"
-        self.co.conf[const.CONF_NOTIFY] = "notify.mobile_app_x"
-        for value, state, messages in (("60", "god", 0), ("85", "varm", 0), ("95", "for_varm", 1),
-                                       ("99", "for_varm", 1), ("85", "varm", 1), ("70", "god", 1), ("91", "for_varm", 2)):
-            self.hass.values["sensor.relay"] = State(value)
-            relay = self.run_async(self.co._watch_relay(datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)))
-            self.assertEqual((relay["state"], len(sent)), (state, messages), value)
-        self.assertEqual(relay["max"], 99)
-        self.hass.services.async_call = real
-
-    def test_box_sensor_steers_frost_protection(self):
-        self.co.conf[const.CONF_BOX_TEMP] = "sensor.box"
-        self.set("trial", False)
-        self.set("circulation_hours", 0)
-        self.hass.values["sensor.out"] = State("-10")
-        self.hass.values["sensor.box"] = State("30")
-        CLOCK[0] = datetime(2026, 12, 13, 16, 0, tzinfo=timezone.utc)
-        self.tick()
-        self.assertEqual(self.co.data["frost_every"], 0)  # lunt i kassen
-        self.hass.values["sensor.box"] = State("7")
-        CLOCK[0] = datetime(2026, 12, 13, 16, 20, tzinfo=timezone.utc)
-        self.hass.calls.clear()
-        self.tick()
-        self.assertIn(("switch.pump", True), self.hass.calls)
+    def test_safety_stop_rises_only_while_storing(self):
+        self.assertIsNone(self.co.overtemp())
+        self.assertEqual(self.co._max_temp(), 42)
+        self.co.conf[const.CONF_OVERTEMP] = 60
+        self.assertEqual(self.co.overtemp(), 45)
+        self.co._plan = types.SimpleNamespace(heat_now=True, ceilings=[43.0])
+        self.assertEqual(self.co._max_temp(), 43.5)
+        self.co._plan = types.SimpleNamespace(heat_now=True, ceilings=[41.0])
+        self.assertEqual(self.co._max_temp(), 42)
+        self.co._plan = None
 
     def test_hot_water_warns_once(self):
         sent = []

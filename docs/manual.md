@@ -176,6 +176,10 @@ Det gør integrationen:
 - Kasseføleren (valgfri) måler dér, hvor rørene ligger. Ved 15 °C eller derover køres ingen ekstra
   frostkørsler; under 8 °C kører pumpen med det samme og bliver ved, til kassen er 8 °C igen.
 - Er vandet over 41,2 °C, får du en besked, og familiesiden viser en advarsel.
+- Overtemperatur (opsætningen, slået fra ved 41): på eget ansvar og kun hvor børn ikke kan komme til.
+  Om natten frem mod et planlagt bad må der gemmes op til den valgte værdi (højst 45 °C), men aldrig
+  mere, end at vandet er nede på badetemperaturen til badet. Uden planlagt bad sker det ikke.
+  Sikkerhedsstoppet på 42 °C hæves kun, mens det sker. Advarslen over 41 °C gælder stadig.
 - Varmerelæet: vælger du dets temperaturføler i opsætningen, viser integrationen God, Varm eller For
   varm og sender en besked ved grænsen (90 °C). Varmen stoppes ikke.
 - Varmetid tæller som pumpe- og filtertid. En fast kørsel springes over, hvis pumpen har kørt inden

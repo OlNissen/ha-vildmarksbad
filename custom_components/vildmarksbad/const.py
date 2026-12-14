@@ -57,7 +57,9 @@ STATES = [
     "fejl", "sensor_mangler", "max_temperatur", "ville_varme", "ville_vente", "shelly_svarer_ikke", "venter_paa_udstyr",
 ]
 
-MAX_TEMP = 42.0  # her slukker varmen altid
+MAX_TEMP = 42.0  # her slukker varmen altid, undtagen under valgt overtemperatur
+CONF_OVERTEMP = "overtemperature"  # ejerens valg: gem varme op til saa meget; PLAN_MAX = fra
+OVERTEMP_MAX = 45.0
 PLAN_MAX = 41.0  # hoejere forvarmer planen aldrig
 
 DEFAULT_SETTINGS = {

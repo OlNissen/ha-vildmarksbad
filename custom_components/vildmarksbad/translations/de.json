@@ -24,7 +24,11 @@
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
           "measurements": "Messwerte (Teststreifen)",
-          "additions": "Zugegebene Mittel"
+          "additions": "Zugegebene Mittel",
+          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)"
+        },
+        "data_description": {
+          "overtemperature": "Auf eigene Verantwortung. Nicht aktivieren, wenn Kinder in die Nähe des Bades kommen können. Nur nachts vor einem geplanten Bad. Nie über 41 °C baden."
         }
       }
     },
@@ -57,7 +61,11 @@
           "shelly_output": "Shelly-Ausgang der Heizung (0 oder 1)",
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
           "measurements": "Messwerte (Teststreifen)",
-          "additions": "Zugegebene Mittel"
+          "additions": "Zugegebene Mittel",
+          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)"
+        },
+        "data_description": {
+          "overtemperature": "Auf eigene Verantwortung. Nicht aktivieren, wenn Kinder in die Nähe des Bades kommen können. Nur nachts vor einem geplanten Bad. Nie über 41 °C baden."
         }
       }
     }

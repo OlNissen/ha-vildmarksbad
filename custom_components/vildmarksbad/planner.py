@@ -98,15 +98,7 @@ def cheap_limit(slots: list[Slot], hours: float = 15.0, share: float = 0.8) -> f
     return min(total / counted, mean - (1 - share) * abs(mean))
 
 
-COOL_BEFORE = timedelta(hours=2)
-
-
-def cooling_time(store: float, target: float, outdoor, loss: float) -> timedelta:
-    """Hvor laenge badet er om at falde fra gemmetemperaturen til badetemperaturen."""
-    drop = loss * (store - _out(outdoor, 0))
-    if drop <= 0:
-        return timedelta(hours=24)
-    return max(COOL_BEFORE, timedelta(hours=min((store - target) / drop, 24)))
+COOL_MARGIN = 0.8  # regn med lidt langsommere nedkoeling, end modellen siger
 
 
 def _out(outdoor: float | list[float], i: int) -> float:
@@ -136,12 +128,19 @@ def plan(
         aim = min(upcoming, key=lambda s: s.start).target if upcoming else min_temp
         top = max(aim, min_temp) + OVERSHOOT if ceiling is None else ceiling
         top = min(max_temp, top)
-        # Ikke lige foer et bad: der skal vandet have den temperatur, I har valgt.
-        near = any(
-            s.start - cooling_time(store, s.target, outdoor, loss) <= slot.end <= s.end for s in sessions
-        ) if store else False
-        if store and night and night[len(ceilings)] and not near:
-            top = max(top, min(max_temp, store))
+        if store and night and night[len(ceilings)]:
+            limit = store
+            after = [x for x in sessions if x.end >= slot.end]
+            if after:
+                # Ikke varmere, end at vandet er nede paa badetemperaturen igen til badet.
+                bath = min(after, key=lambda x: x.start)
+                hours = max(0.0, (bath.start - slot.end).total_seconds() / 3600)
+                drop = max(0.0, loss * (bath.target - _out(outdoor, len(ceilings)))) * COOL_MARGIN
+                limit = min(limit, bath.target + drop * hours)
+            else:
+                # Uden et planlagt bad gemmes der aldrig over badevarme.
+                limit = min(limit, max_temp)
+            top = max(top, limit)
         ceilings.append(top)
 
     heat = [False] * n

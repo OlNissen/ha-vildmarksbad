@@ -71,6 +71,12 @@ def _schema(hass, current: dict) -> vol.Schema:
             mark(vol.Optional, c.CONF_HEATER_POWER): entity("sensor"),
             mark(vol.Optional, c.CONF_FLOW): entity("binary_sensor"),
             mark(vol.Optional, c.CONF_OVERHEAT): entity("binary_sensor", True),
+            required(c.CONF_OVERTEMP, c.PLAN_MAX): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=c.PLAN_MAX, max=c.OVERTEMP_MAX, step=0.5, unit_of_measurement="°C",
+                    mode=selector.NumberSelectorMode.SLIDER,
+                )
+            ),
             required(c.CONF_LITRES, 1000): number(200, 5000, "L"),
             required(c.CONF_WATTS, 1700): number(500, 20000, "W"),
             required(c.CONF_PUMP_MIN_WATTS, 20): number(1, 1000, "W"),

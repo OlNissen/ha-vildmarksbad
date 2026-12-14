@@ -24,7 +24,11 @@
           "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
           "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
           "measurements": "Mätvärden (teststickor)",
-          "additions": "Medel du tillsätter"
+          "additions": "Medel du tillsätter",
+          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)"
+        },
+        "data_description": {
+          "overtemperature": "På eget ansvar. Slå inte på om barn kan komma nära badet. Används bara på natten före ett planerat bad. Bada aldrig över 41 °C."
         }
       }
     },
@@ -57,7 +61,11 @@
           "shelly_output": "Shelly-utgång för värmaren (0 eller 1)",
           "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
           "measurements": "Mätvärden (teststickor)",
-          "additions": "Medel du tillsätter"
+          "additions": "Medel du tillsätter",
+          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)"
+        },
+        "data_description": {
+          "overtemperature": "På eget ansvar. Slå inte på om barn kan komma nära badet. Används bara på natten före ett planerat bad. Bada aldrig över 41 °C."
         }
       }
     }

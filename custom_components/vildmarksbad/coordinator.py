@@ -322,6 +322,18 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._hot_alarm = False
             persistent_notification.async_dismiss(self.hass, notice)
 
+    def overtemp(self) -> float | None:
+        """Ejerens valgte overtemperatur, eller None naar den er slaaet fra."""
+        value = float(self.conf.get(c.CONF_OVERTEMP) or c.PLAN_MAX)
+        return min(value, c.OVERTEMP_MAX) if value > c.PLAN_MAX else None
+
+    def _max_temp(self) -> float:
+        """Sikkerhedsstoppet haeves kun, mens planen netop nu gemmer overtemperatur."""
+        plan_ = self._plan
+        if not self.overtemp() or not plan_ or not plan_.heat_now or plan_.ceilings[0] <= c.PLAN_MAX:
+            return c.MAX_TEMP
+        return max(c.MAX_TEMP, min(plan_.ceilings[0], c.OVERTEMP_MAX) + 0.5)
+
     def _danish(self) -> bool:
         language = getattr(getattr(self.hass, "config", None), "language", "da")
         return language.startswith("da")
@@ -468,6 +480,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
             night = [not NIGHT_TO <= dt_util.as_local(s.start).hour < NIGHT_FROM for s in slots]
             # Gemmevarme kun, naar den er sat hoejere end badetemperaturen.
             store = settings["night_temp"] if settings["night_temp"] > settings["target"] else None
+            over = self.overtemp()
+            store = max(store or 0, over) if over else store
             ready = earliest_ready(slots, temp, outdoor, settings["target"], rate, loss, power)
             if mode == c.MODE_PLANNED:
                 result = plan(
@@ -857,7 +871,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 temp=temp,
                 second_temp=second,
                 check_stall=not self.settings["bathing"],
-                max_temp=c.MAX_TEMP,
+                max_temp=self._max_temp(),
                 pump_on=pump_on,
                 heater_on=heater_on,
                 pump_ok=pump_ok,

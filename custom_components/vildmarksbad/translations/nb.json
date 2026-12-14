@@ -24,7 +24,11 @@
           "shelly_output": "Shelly-utgang for varmeren (0 eller 1)",
           "notify_service": "Varslingstjeneste (f.eks. mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
-          "additions": "Midler du tilsetter"
+          "additions": "Midler du tilsetter",
+          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)"
+        },
+        "data_description": {
+          "overtemperature": "På eget ansvar. Ikke slå på hvis barn kan komme i nærheten av badet. Brukes bare om natten før et planlagt bad. Bad aldri over 41 °C."
         }
       }
     },
@@ -57,7 +61,11 @@
           "shelly_output": "Shelly-utgang for varmeren (0 eller 1)",
           "notify_service": "Varslingstjeneste (f.eks. mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
-          "additions": "Midler du tilsetter"
+          "additions": "Midler du tilsetter",
+          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)"
+        },
+        "data_description": {
+          "overtemperature": "På eget ansvar. Ikke slå på hvis barn kan komme i nærheten av badet. Brukes bare om natten før et planlagt bad. Bad aldri over 41 °C."
         }
       }
     }

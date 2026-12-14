@@ -24,7 +24,11 @@
           "shelly_output": "Shelly output for the heater (0 or 1)",
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
           "measurements": "Measurements (test strips)",
-          "additions": "Chemicals you add"
+          "additions": "Chemicals you add",
+          "overtemperature": "Overheating: store heat up to (41 = off)"
+        },
+        "data_description": {
+          "overtemperature": "At your own risk. Do not enable if children can get near the tub. Only used at night ahead of a planned bath, so the water is back at bath temperature. Never bathe above 41 °C."
         }
       }
     },
@@ -57,7 +61,11 @@
           "shelly_output": "Shelly output for the heater (0 or 1)",
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
           "measurements": "Measurements (test strips)",
-          "additions": "Chemicals you add"
+          "additions": "Chemicals you add",
+          "overtemperature": "Overheating: store heat up to (41 = off)"
+        },
+        "data_description": {
+          "overtemperature": "At your own risk. Do not enable if children can get near the tub. Only used at night ahead of a planned bath, so the water is back at bath temperature. Never bathe above 41 °C."
         }
       }
     }
