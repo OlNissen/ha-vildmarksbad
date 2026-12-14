@@ -9,7 +9,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(
         [ResetFault(coordinator, "reset_fault")]
         + [Done(coordinator, f"{task}_done") for task in TASKS]
-        + [SaveMeasurement(coordinator, "save_measurement")]
+        + [SaveMeasurement(coordinator, "save_measurement"), Mix(coordinator, "mix")]
     )
 
 
@@ -30,3 +30,12 @@ class SaveMeasurement(BathEntity, ButtonEntity):
 
     async def async_press(self):
         await self.coordinator.async_save_measurement()
+
+
+class Mix(BathEntity, ButtonEntity):
+    """Bland vandet nu."""
+
+    _attr_icon = "mdi:pump"
+
+    async def async_press(self):
+        await self.coordinator.async_mix()

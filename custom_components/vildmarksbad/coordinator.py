@@ -183,7 +183,26 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
     async def async_enter(self, key: str, value: float) -> None:
         self.entered[key] = value
+        if key in ADDITIONS:
+            # Noget i vandet: bland med det samme. "Intet" fortryder et forkert tryk.
+            if value:
+                await self.async_mix()
+                return
+            if not any(self.entered.get(k) for k in ADDITIONS):
+                await self.async_set("mix_until", None)
+                return
         await self.async_refresh()
+
+    async def async_mix(self) -> None:
+        """Koer pumpen et stykke tid, saa det, der er haeldt i, bliver blandet."""
+        minutes = self.settings["mix_minutes"]
+        until = dt_util.utcnow() + timedelta(minutes=minutes) if minutes else None
+        await self.async_set("mix_until", until.isoformat() if until else None)
+
+    def mixing_until(self) -> datetime | None:
+        value = self.settings["mix_until"]
+        until = datetime.fromisoformat(value) if value else None
+        return until if until and until > dt_util.utcnow() else None
 
     def enabled_measurements(self) -> set[str]:
         chosen = self.conf.get(c.CONF_MEASUREMENTS)
@@ -454,7 +473,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
             self._filter, self._filter_now = [], False
         else:
             self._plan_filter(now)
-        want_pump = not empty and (bool(until) or self._circulate(now) or self._filter_now)
+        want_pump = not empty and (
+            bool(until) or bool(self.mixing_until()) or self._circulate(now) or self._filter_now
+        )
         self._want_heat = want_heat
 
         trial = self.settings["trial"]

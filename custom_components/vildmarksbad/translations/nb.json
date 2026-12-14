@@ -168,6 +168,9 @@
       },
       "last_bromine": {
         "name": "Siste brom"
+      },
+      "mix_until": {
+        "name": "Blander til"
       }
     },
     "binary_sensor": {
@@ -202,6 +205,9 @@
       },
       "save_measurement": {
         "name": "Lagre måling"
+      },
+      "mix": {
+        "name": "Bland vannet nå"
       }
     },
     "select": {
@@ -303,6 +309,9 @@
       },
       "add_ph_plus": {
         "name": "Tilsatt: pH-pluss"
+      },
+      "mix_minutes": {
+        "name": "Bland etter tilsetting"
       }
     },
     "switch": {

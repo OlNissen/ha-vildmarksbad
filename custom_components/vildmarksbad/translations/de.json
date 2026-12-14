@@ -168,6 +168,9 @@
       },
       "last_bromine": {
         "name": "Zuletzt: Brom"
+      },
+      "mix_until": {
+        "name": "Umwälzen bis"
       }
     },
     "binary_sensor": {
@@ -202,6 +205,9 @@
       },
       "save_measurement": {
         "name": "Messung speichern"
+      },
+      "mix": {
+        "name": "Wasser jetzt umwälzen"
       }
     },
     "select": {
@@ -303,6 +309,9 @@
       },
       "add_ph_plus": {
         "name": "Zugegeben: pH-Plus"
+      },
+      "mix_minutes": {
+        "name": "Umwälzen nach Zugabe"
       }
     },
     "switch": {

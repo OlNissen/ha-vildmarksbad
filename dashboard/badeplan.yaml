@@ -1967,6 +1967,8 @@ views:
               - font-size: 20px
               - font-weight: bold
               - color: '[[[ return Math.abs(Number(entity && entity.state) - 100) < 0.05 ? ''#ffffff'' : ''var(--primary-text-color)''; ]]]'
+    - type: markdown
+      content: '{% set t = states(''sensor.badeplan_mix_until'') %}{% if t not in [''unknown'',''unavailable''] %}🔄 Pumpen blander til kl. **{{ as_local(as_datetime(t)).strftime(''%H:%M'') }}**{% else %}Pumpen starter selv, når du noterer, at du har hældt noget i.{% endif %}'
     - type: button
       name: Gem måling
       icon: mdi:content-save
@@ -2342,6 +2344,14 @@ views:
         name: 'Skift: personbade'
       - entity: number.badeplan_water_change_days
         name: 'Skift: dage'
+    - type: entities
+      title: Blanding
+      show_header_toggle: false
+      entities:
+      - entity: number.badeplan_mix_minutes
+        name: Pumpen kører efter tilsætning
+      - entity: button.badeplan_mix
+        name: Bland vandet nu
 - title: Detaljer
   path: vildmarksbad
   icon: mdi:chart-line

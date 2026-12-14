@@ -168,6 +168,9 @@
       },
       "last_bromine": {
         "name": "Seneste brom"
+      },
+      "mix_until": {
+        "name": "Blander indtil"
       }
     },
     "binary_sensor": {
@@ -202,6 +205,9 @@
       },
       "save_measurement": {
         "name": "Gem måling"
+      },
+      "mix": {
+        "name": "Bland vandet nu"
       }
     },
     "select": {
@@ -303,6 +309,9 @@
       },
       "add_ph_plus": {
         "name": "Tilsat: pH-plus"
+      },
+      "mix_minutes": {
+        "name": "Bland efter tilsætning"
       }
     },
     "switch": {

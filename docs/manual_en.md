@@ -56,6 +56,7 @@ percent from person-baths and age, and a partial change buys more time. Limits a
 and at least 20 % below the week's average, the tub heats to a higher temperature (41 °C at most) and
 uses that heat later. Applies in Smart, and in Plan a time with a bath within two days.
 
+When you record an addition, the pump runs for 30 minutes to mix it (adjustable).
 You can also record what you add (chlorine, shock, pH plus/minus); choose them under Configure.
 
 ## 4. Faults

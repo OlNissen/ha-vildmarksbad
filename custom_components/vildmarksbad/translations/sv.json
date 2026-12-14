@@ -168,6 +168,9 @@
       },
       "last_bromine": {
         "name": "Senaste brom"
+      },
+      "mix_until": {
+        "name": "Blandar till"
       }
     },
     "binary_sensor": {
@@ -202,6 +205,9 @@
       },
       "save_measurement": {
         "name": "Spara mätning"
+      },
+      "mix": {
+        "name": "Blanda vattnet nu"
       }
     },
     "select": {
@@ -303,6 +309,9 @@
       },
       "add_ph_plus": {
         "name": "Tillsatt: pH-plus"
+      },
+      "mix_minutes": {
+        "name": "Blanda efter tillsats"
       }
     },
     "switch": {

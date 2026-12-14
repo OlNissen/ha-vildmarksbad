@@ -168,6 +168,9 @@
       },
       "last_bromine": {
         "name": "Last bromine"
+      },
+      "mix_until": {
+        "name": "Mixing until"
       }
     },
     "binary_sensor": {
@@ -202,6 +205,9 @@
       },
       "save_measurement": {
         "name": "Save test result"
+      },
+      "mix": {
+        "name": "Mix the water now"
       }
     },
     "select": {
@@ -303,6 +309,9 @@
       },
       "add_ph_plus": {
         "name": "Added: pH plus"
+      },
+      "mix_minutes": {
+        "name": "Mix after adding"
       }
     },
     "switch": {

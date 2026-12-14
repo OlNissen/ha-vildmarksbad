@@ -113,6 +113,9 @@ målinger under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
 | Cyanursyre | højst 100 mg/L; derover skal vandet skiftes |
 | Brom | 3–5 mg/L |
 
+**Pumpen blander selv:** når du trykker en mængde, kører pumpen i 30 minutter (kan ændres; 0 slår det
+fra). Trykker du **Intet** bagefter, stopper den igen. Det virker ikke under prøvekørsel eller tømt bad.
+
 **Når du hælder noget i:** tryk på mængden under **Hvad har du hældt i?**, og tryk **Gem**. Det kommer
 med i historikken. Hvilke midler der vises, vælges i opsætningen (klorgranulat fra start). Dosér efter
 emballagen.

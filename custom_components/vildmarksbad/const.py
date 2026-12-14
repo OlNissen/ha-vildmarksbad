@@ -79,6 +79,8 @@ DEFAULT_SETTINGS = {
     "water_change_days": 180.0,
     "cheap_boost": False,  # varm ekstra, naar stroemmen er meget billig
     "cheap_temp": 41.0,
+    "mix_minutes": 30.0,  # saa laenge blander pumpen, naar der er haeldt noget i
+    "mix_until": None,
     "bathing": None,  # hvornaar der blev trykket "Jeg gaar i bad nu"
     "days": {str(i): {"on": False, "time": "19:00"} for i in range(7)},
 }

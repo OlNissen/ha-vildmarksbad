@@ -465,6 +465,22 @@ class SmokeTest(unittest.TestCase):
         self.run_async(self.co.async_save_measurement())
         self.assertEqual(len(self.co.care.log), 1)
 
+    def test_adding_chlorine_runs_the_pump_without_heat(self):
+        self.set("trial", False)
+        self.set("mode", const.MODE_FROST)
+        self.set("circulation_hours", 0)
+        self.tick()
+        self.assertEqual(self.hass.values["switch.pump"].state, "off")
+        self.run_async(self.co.async_enter("add_chlorine", 10))
+        self.assertIsNotNone(self.co.mixing_until())
+        self.assertFalse(self.co.data["want_heat"])
+        self.assertIn(("switch.pump", True), self.hass.calls)
+        self.run_async(self.co.async_enter("add_chlorine", 0))  # fortrudt
+        self.assertIsNone(self.co.mixing_until())
+        self.run_async(self.co.async_enter("add_chlorine", 10))
+        CLOCK[0] += timedelta(minutes=31)
+        self.assertIsNone(self.co.mixing_until())
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

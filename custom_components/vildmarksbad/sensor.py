@@ -34,6 +34,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             *((LastMeasurement, f"last_{key}") for key in MEASUREMENTS),
             (MeasurementLog, "measurement_log"),
             (WearSensor, "water_wear"),
+            (MixSensor, "mix_until"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -300,6 +301,16 @@ class WearSensor(BathEntity, SensorEntity):
     def extra_state_attributes(self):
         care = self.coordinator.care
         return {"personbade": round(care.person_baths, 1), "bade_siden_filterrens": care.filter_baths}
+
+
+class MixSensor(BathEntity, SensorEntity):
+    """Hvor laenge pumpen blander."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        return self.coordinator.mixing_until()
 
 
 class RateSensor(BathEntity, SensorEntity):
