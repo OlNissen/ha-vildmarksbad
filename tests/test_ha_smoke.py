@@ -518,6 +518,21 @@ class SmokeTest(unittest.TestCase):
         self.tick()
         self.assertTrue(self.on("switch.pump"))  # koldt ved foeleren: koer med det samme
 
+    def test_heating_replaces_the_periodic_pump_run(self):
+        now = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+        self.set("circulation_hours", 12)
+        self.co._plan, self.co._last_run = None, None
+        self.assertTrue(self.co._circulate(now))
+        self.co._last_run = now - timedelta(hours=2)  # har lige koert
+        self.assertFalse(self.co._circulate(now))
+        self.co._last_run = now - timedelta(hours=7)
+        heat = {"start": now + timedelta(hours=3), "end": now + timedelta(hours=4)}
+        self.co._plan = types.SimpleNamespace(blocks=lambda: [heat])  # varmen kommer snart
+        self.assertFalse(self.co._circulate(now))
+        heat["start"], heat["end"] = now + timedelta(hours=8), now + timedelta(hours=9)
+        self.assertTrue(self.co._circulate(now))
+        self.co._plan = None
+
     def test_bathing_button_counts_one_bath(self):
         self.set("trial", True)
         for on in (True, False, True):

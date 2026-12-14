@@ -89,6 +89,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._pipe_temp: float | None = None  # sidste maaling i roerene efter stilstand
         self._pump_since: tuple[bool, datetime] | None = None  # pumpens tilstand og siden hvornaar
         self._frost_done: tuple | None = None  # vinduet, der allerede er skyllet igennem
+        self._last_run: datetime | None = None  # sidst pumpen havde koert laenge nok til at taelle
         self._releasing = False
         self._runtime: dict[str, float] = {}  # timer med pumpe pr. lokal dato
         self._last_tick: datetime | None = None
@@ -664,10 +665,22 @@ class Coordinator(DataUpdateCoordinator[dict]):
         minutes = self.settings["circulation_minutes"]
         hours = self.settings["circulation_hours"]
         local = dt_util.as_local(now)
-        return hours > 0 and (local.hour * 60 + local.minute) % (hours * 60) < minutes
+        if not hours or (local.hour * 60 + local.minute) % (hours * 60) >= minutes:
+            return False
+        return not self._covered(now, timedelta(hours=hours / 2), timedelta(minutes=minutes))
+
+    def _covered(self, now: datetime, reach: timedelta, needed: timedelta) -> bool:
+        """Har pumpen lige koert, eller skal den snart alligevel for at varme?"""
+        if self._last_run and now - self._last_run < reach:
+            return True
+        blocks = self._plan.blocks() if self._plan else []
+        return any(b["start"] - now < reach and b["end"] - max(b["start"], now) >= needed for b in blocks)
 
     def _watch_pipes(self, now: datetime, pump_on: bool, pipe: float | None) -> None:
         """Naar pumpen starter efter stilstand, viser foeleren, hvor kolde roerene blev."""
+        since = self._pump_since
+        if since and since[0] and now - since[1] >= timedelta(minutes=self.settings["circulation_minutes"]):
+            self._last_run = now
         if self._pump_since is None:
             self._pump_since = (pump_on, now)
         elif self._pump_since[0] != pump_on:
@@ -700,6 +713,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         period = int(self._frost_every * 60)
         window, into = divmod(local.hour * 60 + local.minute, period)
         key = (local.date(), period, window)
+        if not pump_on and self._last_run and now - self._last_run < timedelta(minutes=period / 4):
+            return False
         if into >= max(self.settings["circulation_minutes"], 10) or (flush_only and self._frost_done == key):
             return False
         if (
