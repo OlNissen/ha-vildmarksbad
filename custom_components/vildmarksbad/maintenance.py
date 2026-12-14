@@ -16,7 +16,7 @@ MEASUREMENTS = {
     "ph": (6.0, 9.0, 0.1, None, True, "pH", 7.0, 7.6),
     "chlorine": (0, 20, 0.1, "mg/L", True, "Frit klor", 1.0, 5.0),
     "total_chlorine": (0, 20, 0.1, "mg/L", False, "Total klor", 1.0, 6.0),
-    "alkalinity": (0, 300, 10, "mg/L", False, "Alkalinitet", 80, 120),
+    "alkalinity": (0, 300, 10, "mg/L", True, "Alkalinitet", 80, 120),
     "hardness": (0, 1000, 10, "mg/L", False, "Hårdhed", 100, 300),
     "cyanuric": (0, 300, 10, "mg/L", False, "Cyanursyre", 0, 100),
     "bromine": (0, 20, 0.1, "mg/L", False, "Brom", 3.0, 5.0),

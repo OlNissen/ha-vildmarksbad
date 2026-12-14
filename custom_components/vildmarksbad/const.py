@@ -33,7 +33,7 @@ CONF_NOTIFY = "notify_service"
 CONF_MEASUREMENTS = "measurements"
 CONF_ADDITIONS = "additions"
 DEFAULT_ADDITIONS = ["add_chlorine"]
-DEFAULT_MEASUREMENTS = ["ph", "chlorine"]  # det, Biltemas teststrimler maaler
+DEFAULT_MEASUREMENTS = ["ph", "chlorine", "alkalinity"]  # det, typiske teststrimler maaler
 
 # Varmerelaeet slukker selv efter saa mange sekunder, hvis ingen fornyer det.
 FAILSAFE_SECONDS = 300
