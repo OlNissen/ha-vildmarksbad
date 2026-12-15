@@ -11,6 +11,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
             Flag(coordinator, "trial"),
             Flag(coordinator, "empty"),
             Flag(coordinator, "cheap_boost"),
+            Flag(coordinator, "vacation"),
+            Flag(coordinator, "ready_notice"),
             Bathing(coordinator, "bathing"),
         ]
         + [BathDay(coordinator, day, name) for day, name in enumerate(DAYS)]

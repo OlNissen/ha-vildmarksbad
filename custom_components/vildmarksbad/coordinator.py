@@ -50,6 +50,9 @@ NIGHT_FROM, NIGHT_TO = 22, 6  # her maa der gemmes varme
 RELAY_NEAR = 10.0  # "varm" saa mange grader under graensen; en ny besked foerst efter det
 BOX_WARM, BOX_COLD = 15.0, 8.0  # kassen med roerene: ingen frostkoersler / koer med det samme
 HOT_WARN, HOT_CLEAR = 41.2, 40.8  # advarsel over 41 grader; lidt luft, saa den ikke bipper i ring
+LID_WARN, LID_CLEAR = 1.6, 1.3  # afkoling i forhold til normalen: besked / alt godt igen
+READY_WINDOW = timedelta(hours=3)  # saa tidligt maa "badet er klar" komme foer et bad
+LATE_AT = timedelta(hours=1)  # saa tidligt advares der om et bad, der ikke naas
 COLD_WATER = 20.0  # koldere vand i badet giver mindre at tage af: et trin oftere
 PIPE_WARM, PIPE_COLD = 20.0, 10.0  # maalt i roerene efter stilstand: sjaeldnere / oftere
 PIPE_DANGER = 8.0  # saa koldt i roerene starter pumpen med det samme
@@ -267,6 +270,60 @@ class Coordinator(DataUpdateCoordinator[dict]):
         await self._save()
         await self.async_refresh()
 
+    async def _watch_lid(self) -> None:
+        """Hurtigere afkoling end normalt tyder paa, at laaget er glemt."""
+        ratio = self.model.last_ratio
+        if ratio is None:
+            return
+        self.settings["lid_ratio"] = round(ratio, 2)
+        notice = f"{c.DOMAIN}_lid"
+        if ratio >= LID_WARN and not self.settings["lid_alarm"]:
+            self.settings["lid_alarm"] = True
+            text = (
+                f"Badet taber varme {ratio:.1f} gange hurtigere end normalt. Er laaget glemt?"
+                if self._danish() else
+                f"The tub is losing heat {ratio:.1f} times faster than normal. Is the lid left off?"
+            )
+            persistent_notification.async_create(self.hass, text, "Advanced Hot Tub", notice)
+            await self._notify(text)
+        elif ratio < LID_CLEAR and self.settings["lid_alarm"]:
+            self.settings["lid_alarm"] = False
+            persistent_notification.async_dismiss(self.hass, notice)
+
+    async def _watch_ready(self, now: datetime, temp: float | None, sessions: list, until) -> None:
+        """Besked, naar badet er klar til det planlagte bad, og naar det ikke naas."""
+        if not self.settings["ready_notice"] or temp is None or until:
+            return
+        for session in sessions:
+            when = dt_util.as_local(session.start).strftime("%H:%M")
+            key = session.start.isoformat()
+            ready = temp >= session.target - TOLERANCE
+            if ready and session.start - READY_WINDOW <= now <= session.start + timedelta(minutes=30):
+                if self.settings["ready_sent"] != key:
+                    self.settings["ready_sent"] = key
+                    await self._save()
+                    await self._notify(
+                        f"Badet er klar: {temp:.1f} °C. Planlagt bad kl. {when}."
+                        if self._danish() else
+                        f"The tub is ready: {temp:.1f} °C. Bath planned at {when}."
+                    )
+                return
+            if not ready and session.start - LATE_AT <= now < session.start:
+                if self.settings["late_sent"] != key:
+                    self.settings["late_sent"] = key
+                    await self._save()
+                    expected = self._ready[0] if self._ready else None
+                    if expected is None or expected > session.start + timedelta(minutes=10):
+                        at = dt_util.as_local(expected).strftime("%H:%M") if expected else None
+                        await self._notify(
+                            (f"Badet naar ikke {session.target:.0f} °C til kl. {when}; "
+                             + (f"tidligst klar kl. {at}." if at else "det er ikke til at sige hvornaar."))
+                            if self._danish() else
+                            (f"The tub will not reach {session.target:.0f} °C by {when}; "
+                             + (f"earliest ready {at}." if at else "no ready time can be given."))
+                        )
+                return
+
     async def _notify(self, message: str) -> None:
         """Send til de valgte telefoner. En fejl her maa aldrig stoppe styringen."""
         for name in str(self.conf.get(c.CONF_NOTIFY) or "").split(","):
@@ -428,6 +485,32 @@ class Coordinator(DataUpdateCoordinator[dict]):
         state = self.hass.states.get(entity_id or "")
         return state is not None and state.state == "on"
 
+    def vacation(self, now: datetime | None = None) -> bool:
+        """Er feriemode aktiv: slaaet til, og i dag ligger mellem fra og hjemme igen."""
+        if not self.settings["vacation"]:
+            return False
+        today = dt_util.as_local(now or dt_util.utcnow()).date()
+        start, back = self.settings["vacation_from"], self.settings["vacation_back"]
+        return (not start or today >= date.fromisoformat(start)) and (
+            not back or today < date.fromisoformat(back)
+        )
+
+    def _away(self, day: date) -> bool:
+        """Ligger den dag i ferien?"""
+        if not self.settings["vacation"]:
+            return False
+        start, back = self.settings["vacation_from"], self.settings["vacation_back"]
+        return (not start or day >= date.fromisoformat(start)) and (
+            not back or day < date.fromisoformat(back)
+        )
+
+    def effective_mode(self) -> str:
+        """I ferien holdes badet kun frostfrit; planen forvarmer stadig til bade efter ferien."""
+        mode = self.settings["mode"]
+        if self.vacation() and mode != c.MODE_FROST:
+            return c.MODE_PLANNED
+        return mode
+
     def sessions(self, now: datetime) -> list[Session]:
         """Kommende og igangvaerende bade, i UTC."""
         length = timedelta(hours=self.settings["duration"])
@@ -436,13 +519,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
         for offset in range(-1, 8):
             day = today + timedelta(days=offset)
             setting = self.settings["days"][str(day.weekday())]
-            if setting["on"]:
+            if setting["on"] and not self._away(day):
                 local = datetime.combine(
                     day, time.fromisoformat(setting["time"]), dt_util.get_default_time_zone()
                 )
                 starts.append(dt_util.as_utc(local))
         if self.settings["extra"]:
-            starts.append(dt_util.as_utc(datetime.fromisoformat(self.settings["extra"])))
+            extra = dt_util.as_utc(datetime.fromisoformat(self.settings["extra"]))
+            if not self._away(dt_util.as_local(extra).date()):
+                starts.append(extra)
         return sorted(
             (Session(s, s + length, self.settings["target"]) for s in starts if s + length > now),
             key=lambda s: s.start,
@@ -480,7 +565,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         price_at = prices.at if prices else lambda when: (0.0, True)
         sessions = self.sessions(now)
         settings = dict(self.settings)
-        mode = settings["mode"]
+        mode = self.effective_mode()
         measured, forecast = self._outdoor, self._weather
         heating = self._want_heat
         missing = self._prices_missing
@@ -566,9 +651,10 @@ class Coordinator(DataUpdateCoordinator[dict]):
         if until:
             self.model.forget()
         elif not empty and self.model.observe(now, temp, self._outdoor, heating):
+            await self._watch_lid()
             await self._save()
 
-        mode = self.settings["mode"]
+        mode = self.effective_mode()
         if temp is None or empty:
             self._plan, self._ready, self._compare = None, None, None
         elif (
@@ -626,6 +712,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             state = "frostsikrer"
 
         sessions = self.sessions(now) if mode in (c.MODE_PLANNED, c.MODE_SMART) else []
+        await self._watch_ready(now, temp, sessions, until)
         for session in sessions:
             if session.start <= now and not empty and not self._bathed_recently(session.start):
                 self.care.bath(dt_util.as_local(now))
@@ -641,6 +728,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "relay": relay,
             "compare": self._compare,
             "forecast_check": self.forecast_log.report(),
+            "vacation": self.vacation(now),
             "box_temp": self._box,
             "coldest": round(self._cold, 1),
             "weather": bool(self._weather),

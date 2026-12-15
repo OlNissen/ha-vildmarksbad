@@ -203,6 +203,9 @@
       },
       "forecast_check": {
         "name": "Prisprognosens afvigelse"
+      },
+      "lid_ratio": {
+        "name": "Varmetab i forhold til normalt"
       }
     },
     "binary_sensor": {
@@ -388,6 +391,12 @@
       },
       "cheap_boost": {
         "name": "Varm ekstra ved billig strøm"
+      },
+      "vacation": {
+        "name": "Feriemode"
+      },
+      "ready_notice": {
+        "name": "Besked når badet er klar"
       }
     },
     "time": {
@@ -421,6 +430,12 @@
     "date": {
       "water_changed": {
         "name": "Vandet sidst skiftet"
+      },
+      "vacation_from": {
+        "name": "Ferie fra"
+      },
+      "vacation_back": {
+        "name": "Hjemme igen"
       }
     }
   },

@@ -21,6 +21,22 @@ views:
           {{ states('sensor.vildmarksbad_temperatur') | float(0) | round(1) | string | replace('.', ',') }} °C. **Bad ikke**, før det er kølet ned.
       grid_options:
         columns: full
+    - type: conditional
+      conditions:
+      - condition: state
+        entity: switch.badeplan_vacation
+        state: 'on'
+      card:
+        type: markdown
+        content: 🌴 **Feriemode:** ingen bade og ingen forvarmning, kun frostsikring. Badet varmes op igen, så det er klar til første bad efter ferien.
+    - type: conditional
+      conditions:
+      - condition: numeric_state
+        entity: sensor.badeplan_lid_ratio
+        above: 160
+      card:
+        type: markdown
+        content: 🧊 **Er låget glemt?** Badet taber varme meget hurtigere end normalt. Læg låget på.
     - type: markdown
       content: |
         {% set changed = states('date.badeplan_water_changed') %}
@@ -2212,6 +2228,20 @@ views:
         entity: sensor.badeplan_forecast_check
         attribute: dage
         name: Dage sammenlignet
+    - type: entities
+      title: Ferie og beskeder
+      show_header_toggle: false
+      entities:
+      - entity: switch.badeplan_vacation
+        name: Feriemode
+      - entity: date.badeplan_vacation_from
+        name: Ferie fra
+      - entity: date.badeplan_vacation_back
+        name: Hjemme igen
+      - entity: switch.badeplan_ready_notice
+        name: Besked når badet er klar
+      - entity: sensor.badeplan_lid_ratio
+        name: Varmetab i forhold til normalt
     - type: markdown
       content: '**Overtemperatur** gemmer varme over 41 °C om natten frem mod et planlagt bad. Det højst tilladte sættes under [Konfigurer](/config/integrations/integration/vildmarksbad). Eget ansvar: bad aldrig i vand over 41 °C.'
     - type: entities

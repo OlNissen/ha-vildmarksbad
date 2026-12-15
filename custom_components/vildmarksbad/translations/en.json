@@ -203,6 +203,9 @@
       },
       "forecast_check": {
         "name": "Price forecast error"
+      },
+      "lid_ratio": {
+        "name": "Heat loss compared with normal"
       }
     },
     "binary_sensor": {
@@ -388,6 +391,12 @@
       },
       "cheap_boost": {
         "name": "Extra heat on cheap power"
+      },
+      "vacation": {
+        "name": "Holiday mode"
+      },
+      "ready_notice": {
+        "name": "Notify when the tub is ready"
       }
     },
     "time": {
@@ -421,6 +430,12 @@
     "date": {
       "water_changed": {
         "name": "Water last changed"
+      },
+      "vacation_from": {
+        "name": "Away from"
+      },
+      "vacation_back": {
+        "name": "Back home"
       }
     }
   },

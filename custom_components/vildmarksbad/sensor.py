@@ -39,6 +39,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (RelaySensor, "relay"),
             (OvertempSensor, "overtemp_saving"),
             (ForecastCheckSensor, "forecast_check"),
+            (LidSensor, "lid_ratio"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -55,7 +56,7 @@ class StatusSensor(BathEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         data = self.coordinator.data
-        return {"fejl": data["fault"], "priser_mangler": data["prices_missing"], "frost_hver_timer": data["frost_every"], "roer_temperatur": data["pipe_temp"], "koldest_6_timer": data["coldest"], "vejrudsigt": data["weather"], "kasse_temperatur": data["box_temp"]}
+        return {"fejl": data["fault"], "priser_mangler": data["prices_missing"], "frost_hver_timer": data["frost_every"], "roer_temperatur": data["pipe_temp"], "koldest_6_timer": data["coldest"], "vejrudsigt": data["weather"], "kasse_temperatur": data["box_temp"], "ferie": data["vacation"]}
 
 
 class NextHeatSensor(BathEntity, SensorEntity):
@@ -315,6 +316,22 @@ class MixSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.mixing_until()
+
+
+class LidSensor(BathEntity, SensorEntity):
+    """Seneste afkoling i procent af normalen. Over 160 % tyder paa et glemt laag."""
+
+    _attr_icon = "mdi:hot-tub"
+    _attr_native_unit_of_measurement = "%"
+
+    @property
+    def native_value(self):
+        ratio = self.coordinator.settings["lid_ratio"]
+        return round(ratio * 100) if ratio else None
+
+    @property
+    def extra_state_attributes(self):
+        return {"alarm": self.coordinator.settings["lid_alarm"]}
 
 
 class ForecastCheckSensor(BathEntity, SensorEntity):

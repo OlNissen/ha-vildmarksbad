@@ -659,6 +659,68 @@ class SmokeTest(unittest.TestCase):
         log.record({"forecast": hours(day, 9)}, today, ident)  # en rigtig dag overskrives ikke
         self.assertAlmostEqual(log.report()["bias"], -1.0, places=2)
 
+    def capture_notifications(self):
+        sent = []
+
+        async def call(domain, service, data, **kwargs):
+            if domain == "notify":
+                sent.append(data["message"])
+
+        self.hass.services.async_call = call
+        self.co.conf[const.CONF_NOTIFY] = "notify.mobile_app_x"
+        return sent
+
+    def test_forgotten_lid_warns_once(self):
+        sent = self.capture_notifications()
+        for ratio, messages, alarm in ((1.1, 0, False), (1.8, 1, True), (2.2, 1, True), (1.4, 1, True), (1.0, 1, False), (1.7, 2, True)):
+            self.co.model.last_ratio = ratio
+            self.run_async(self.co._watch_lid())
+            self.assertEqual((len(sent), self.co.settings["lid_alarm"]), (messages, alarm), ratio)
+
+    def test_ready_message_comes_once_and_late_warning_only_when_needed(self):
+        from custom_components.vildmarksbad import planner
+
+        sent = self.capture_notifications()
+        now = datetime(2026, 12, 15, 17, 0, tzinfo=timezone.utc)
+        session = planner.Session(now + timedelta(hours=2), now + timedelta(hours=5), 41.0)
+        watch = lambda when, temp, until=None: self.run_async(self.co._watch_ready(when, temp, [session], until))
+        watch(now, 40.0)
+        self.assertEqual(sent, [])  # ikke klar, og for tidligt til en advarsel
+        watch(now + timedelta(minutes=10), 41.0)
+        watch(now + timedelta(minutes=20), 41.0)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("klar", sent[0])
+        self.co.settings["ready_sent"] = None
+        self.co._ready = None
+        watch(now + timedelta(hours=1, minutes=5), 39.0)
+        watch(now + timedelta(hours=1, minutes=10), 39.0)
+        self.assertEqual(len(sent), 2)
+        self.assertIn("naar ikke", sent[1])
+        self.co.settings["ready_notice"] = False
+        self.co.settings["late_sent"] = None
+        watch(now + timedelta(hours=1, minutes=20), 39.0)
+        self.assertEqual(len(sent), 2)
+
+    def test_vacation_skips_baths_and_only_keeps_frost_protection(self):
+        now = CLOCK[0]
+        for day in range(7):
+            self.run_async(self.co.async_set_day(day, "on", True))
+        before = len(self.co.sessions(now))
+        today = now.date()
+        self.set("vacation", True)
+        self.set("vacation_from", today.isoformat())
+        self.set("vacation_back", (today + timedelta(days=3)).isoformat())
+        self.set("mode", const.MODE_SMART)
+        sessions = self.co.sessions(now)
+        self.assertLess(len(sessions), before)
+        self.assertTrue(all(s.start.date() >= today + timedelta(days=3) for s in sessions))
+        self.assertTrue(self.co.vacation(now))
+        self.assertEqual(self.co.effective_mode(), const.MODE_PLANNED)
+        self.set("vacation_back", (today - timedelta(days=1)).isoformat())  # ferien er slut
+        self.assertFalse(self.co.vacation(now))
+        self.assertEqual(self.co.effective_mode(), const.MODE_SMART)
+        self.assertEqual(len(self.co.sessions(now)), before)
+
     def test_last_pump_time_is_remembered(self):
         self.assertIsNone(self.co.settings["pump_last"])
         self.hass.values["switch.pump"] = State("on")

@@ -381,6 +381,26 @@ class ControllerTest(unittest.TestCase):
 
 
 class ThermalTest(unittest.TestCase):
+    def test_forgotten_lid_is_flagged_and_not_learned(self):
+        model = ThermalModel(1.46, 0.008)
+        t = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+        model.observe(t, 40.0, 0.0, False)
+        t += timedelta(hours=6)
+        model.observe(t, 38.0, 0.0, False)  # normal afkoling
+        self.assertLess(model.last_ratio, 1.3)
+        normal = model.loss
+        temp = 38.0
+        for window in (1, 2):  # laaget af: to vinduer laeres der ikke af
+            t += timedelta(hours=6)
+            temp -= 5.0
+            model.observe(t, temp, 0.0, False)
+            self.assertGreater(model.last_ratio, 1.6)
+            self.assertEqual(model.loss, normal, window)
+        t += timedelta(hours=6)
+        temp -= 5.0
+        model.observe(t, temp, 0.0, False)  # det tredje: det er nu det nye normale
+        self.assertGreater(model.loss, normal)
+
     def test_learns_loss_and_rate(self):
         model = ThermalModel(1.46, 0.008)
         model.observe(NOW, 40.0, 0.0, False)

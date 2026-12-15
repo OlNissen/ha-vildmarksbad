@@ -203,6 +203,9 @@
       },
       "forecast_check": {
         "name": "Abweichung der Preisprognose"
+      },
+      "lid_ratio": {
+        "name": "Wärmeverlust im Vergleich zur Norm"
       }
     },
     "binary_sensor": {
@@ -388,6 +391,12 @@
       },
       "cheap_boost": {
         "name": "Extra heizen bei billigem Strom"
+      },
+      "vacation": {
+        "name": "Urlaubsmodus"
+      },
+      "ready_notice": {
+        "name": "Benachrichtigen, wenn der Pool bereit ist"
       }
     },
     "time": {
@@ -421,6 +430,12 @@
     "date": {
       "water_changed": {
         "name": "Wasser zuletzt gewechselt"
+      },
+      "vacation_from": {
+        "name": "Verreist ab"
+      },
+      "vacation_back": {
+        "name": "Wieder zu Hause"
       }
     }
   },

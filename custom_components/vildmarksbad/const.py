@@ -87,6 +87,14 @@ DEFAULT_SETTINGS = {
     "overtemp": 45.0,  # dagligt valg; aldrig over det, der er tilladt i opsaetningen
     "relay_warn": 90.0,  # saa varmt maa relaeet blive, foer der sendes besked
     "night_temp": 41.0,  # saa varmt maa der gemmes til om natten; hoejst badetemperaturen = fra
+    "vacation": False,  # feriemode: ingen bade og ingen forvarmning, kun frostsikring
+    "vacation_from": None,
+    "vacation_back": None,  # foerste dag hjemme igen
+    "ready_notice": True,  # besked, naar badet er klar
+    "ready_sent": None,
+    "late_sent": None,
+    "lid_ratio": None,  # sidste afkoling i forhold til normalen
+    "lid_alarm": False,
     "mix_minutes": 30.0,  # saa laenge blander pumpen, naar der er haeldt noget i
     "mix_until": None,
     "pump_last": None,  # sidst pumpen koerte

@@ -203,6 +203,9 @@
       },
       "forecast_check": {
         "name": "Prisprognosens avvikelse"
+      },
+      "lid_ratio": {
+        "name": "Värmeförlust jämfört med normalt"
       }
     },
     "binary_sensor": {
@@ -388,6 +391,12 @@
       },
       "cheap_boost": {
         "name": "Värm extra vid billig el"
+      },
+      "vacation": {
+        "name": "Semesterläge"
+      },
+      "ready_notice": {
+        "name": "Meddela när badet är klart"
       }
     },
     "time": {
@@ -421,6 +430,12 @@
     "date": {
       "water_changed": {
         "name": "Vattnet senast bytt"
+      },
+      "vacation_from": {
+        "name": "Borta från"
+      },
+      "vacation_back": {
+        "name": "Hemma igen"
       }
     }
   },

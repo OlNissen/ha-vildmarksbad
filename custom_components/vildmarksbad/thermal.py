@@ -8,6 +8,8 @@ LOSS_LIMITS = (0.001, 0.08)  # pr. time
 WEIGHT = 0.3  # ny maalings vaegt
 # Varmetab i W pr. grad med laag paa, maalt ved at holde badet varmt et doegn.
 DEFAULT_UA = 6.2
+LID_RATIO = 1.6  # saa meget hurtigere afkoling end normalt tyder paa et laag, der er af
+LID_SKIP = 2  # vinduer i traek, der ikke laeres af; derefter er det nye normalen
 MODEL_VERSION = 2  # haev, naar et gemt varmetab skal kasseres
 
 
@@ -21,6 +23,8 @@ class ThermalModel:
         self.heat_rate = heat_rate
         self.loss = loss
         self._anchor: tuple[datetime, float, bool] | None = None
+        self.last_ratio: float | None = None  # seneste afkoling i forhold til normalen
+        self._high = 0
 
     @classmethod
     def from_specs(cls, litres: float, watts: float, ua: float = DEFAULT_UA) -> ThermalModel:
@@ -35,6 +39,7 @@ class ThermalModel:
         self, now: datetime, temp: float | None, outdoor: float, heating: bool
     ) -> bool:
         """temp: foeleren i badet, saa den gaelder ogsaa, naar pumpen staar."""
+        self.last_ratio = None
         if self._anchor and self._anchor[2] != heating:
             self._anchor = None
         if temp is None:
@@ -56,5 +61,11 @@ class ThermalModel:
             return True
         if above < 10 or start_temp - temp < 0.5:
             return False
-        self.loss = _blend(self.loss, (start_temp - temp) / hours / above, LOSS_LIMITS)
+        measured = (start_temp - temp) / hours / above
+        self.last_ratio = measured / self.loss
+        if self.last_ratio > LID_RATIO and self._high < LID_SKIP:
+            self._high += 1  # formentlig laaget af: det maa ikke blive det nye normale
+            return True
+        self._high = 0
+        self.loss = _blend(self.loss, measured, LOSS_LIMITS)
         return True
