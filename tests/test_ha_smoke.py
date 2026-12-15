@@ -639,6 +639,26 @@ class SmokeTest(unittest.TestCase):
         self.assertEqual((compare["temp"], compare["brugt"]), (45, False))
         self.assertAlmostEqual(compare["forskel"], compare["uden"] - compare["med"], places=1)
 
+    def test_price_forecast_is_compared_with_real_prices(self):
+        from datetime import datetime, timedelta, timezone
+        log = importlib.import_module(f"{PKG}.forecastlog").ForecastLog()
+        day = datetime(2026, 12, 20, tzinfo=timezone.utc)
+
+        def hours(d, level):
+            return [{"hour": (d + timedelta(hours=h)).isoformat(), "price": level + (0.5 if h >= 12 else 0)} for h in range(24)]
+
+        ident = lambda value: value
+        today = day.date()
+        log.record({"forecast": hours(day, 0.3)}, today, ident)
+        self.assertIsNone(log.report())  # der er ingen rigtige priser endnu
+        log.record({"raw_today": hours(day, 1.3)}, today, ident)
+        report = log.report()
+        self.assertEqual(report["dage"], 1)
+        self.assertAlmostEqual(report["bias"], -1.0, places=2)  # prognosen var for lav
+        self.assertAlmostEqual(report["bias_nat"], -1.0, places=2)
+        log.record({"forecast": hours(day, 9)}, today, ident)  # en rigtig dag overskrives ikke
+        self.assertAlmostEqual(log.report()["bias"], -1.0, places=2)
+
     def test_last_pump_time_is_remembered(self):
         self.assertIsNone(self.co.settings["pump_last"])
         self.hass.values["switch.pump"] = State("on")

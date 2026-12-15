@@ -16,6 +16,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
+from .forecastlog import ForecastLog
 from . import const as c
 from .bathing import LidGuess
 from .controller import Controller, Inputs
@@ -110,6 +111,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self._last_tick: datetime | None = None
         self._unsaved = 0.0
         self.usage = Usage()
+        self.forecast_log = ForecastLog()
         self._power: tuple[datetime, float] | None = None  # sidste maaling i kW
         self._unsaved_usage = 0.0
         self._pump_kw = 0.03
@@ -130,6 +132,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.controller.restore(saved.get("control", {}), dt_util.utcnow())
         self._runtime = saved.get("runtime", {})
         self.usage = Usage(saved.get("usage"))
+        self.forecast_log = ForecastLog(saved.get("forecast_log"))
         self.care = Care(saved.get("care"), self._today())
         watched = [
             self.conf[key]
@@ -162,6 +165,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "control": self.controller.memory(),
                 "runtime": self._runtime,
                 "usage": self.usage.days,
+                "forecast_log": self.forecast_log.days,
                 "care": self.care.memory(),
             }
         )
@@ -470,6 +474,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
         state = self.hass.states.get(self.conf[c.CONF_PRICE])
         prices = PriceTable(state.attributes if state else {})
         self._prices_missing = not prices
+        if state and self.forecast_log.record(state.attributes, self._today(), dt_util.as_local):
+            await self._save()
         # Uden priser varmes der stadig til tiden.
         price_at = prices.at if prices else lambda when: (0.0, True)
         sessions = self.sessions(now)
@@ -634,6 +640,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "frost_every": self._frost_every,
             "relay": relay,
             "compare": self._compare,
+            "forecast_check": self.forecast_log.report(),
             "box_temp": self._box,
             "coldest": round(self._cold, 1),
             "weather": bool(self._weather),

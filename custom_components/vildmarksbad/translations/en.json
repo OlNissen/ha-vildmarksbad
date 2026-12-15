@@ -200,6 +200,9 @@
       },
       "pump_last": {
         "name": "Pump last ran"
+      },
+      "forecast_check": {
+        "name": "Price forecast error"
       }
     },
     "binary_sensor": {

@@ -200,6 +200,9 @@
       },
       "pump_last": {
         "name": "Pumpe lief zuletzt"
+      },
+      "forecast_check": {
+        "name": "Abweichung der Preisprognose"
       }
     },
     "binary_sensor": {

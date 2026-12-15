@@ -247,3 +247,7 @@ køler det af mellem badene.
 
 **Hvad sker der ved strømsvigt?** Varmen starter slukket, hvis Shelly'en er sat op som i trin 4.
 Integrationen husker indstillinger og efterløb.
+
+### Prisprognosens træfsikkerhed
+
+Integrationen gemmer prognosen for hver dag og sammenligner den med de rigtige priser, når de kommer. "Prisprognosens afvigelse" er den gennemsnitlige fejl i kr/kWh; "Natten" er prognosen minus de rigtige priser mellem kl. 00 og 06 (negativ = prognosen var for lav). Tallene kommer først efter et par dage.

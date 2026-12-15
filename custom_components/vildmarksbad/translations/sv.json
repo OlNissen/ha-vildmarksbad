@@ -200,6 +200,9 @@
       },
       "pump_last": {
         "name": "Pumpen gick senast"
+      },
+      "forecast_check": {
+        "name": "Prisprognosens avvikelse"
       }
     },
     "binary_sensor": {

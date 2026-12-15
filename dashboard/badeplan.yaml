@@ -2201,6 +2201,17 @@ views:
         attribute: pris_med
         name: Pris med
         suffix: ' kr.'
+      - entity: sensor.badeplan_forecast_check
+        name: Prognosen rammer forkert med
+      - type: attribute
+        entity: sensor.badeplan_forecast_check
+        attribute: bias_nat
+        name: 'Natten: prognose minus rigtig'
+        suffix: ' kr/kWh'
+      - type: attribute
+        entity: sensor.badeplan_forecast_check
+        attribute: dage
+        name: Dage sammenlignet
     - type: markdown
       content: '**Overtemperatur** gemmer varme over 41 °C om natten frem mod et planlagt bad. Det højst tilladte sættes under [Konfigurer](/config/integrations/integration/vildmarksbad). Eget ansvar: bad aldrig i vand over 41 °C.'
     - type: entities

@@ -38,6 +38,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (PumpLastSensor, "pump_last"),
             (RelaySensor, "relay"),
             (OvertempSensor, "overtemp_saving"),
+            (ForecastCheckSensor, "forecast_check"),
             (LossSensor, "heat_loss"),
         )
     )
@@ -314,6 +315,22 @@ class MixSensor(BathEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.mixing_until()
+
+
+class ForecastCheckSensor(BathEntity, SensorEntity):
+    """Hvor meget prisprognosen ramte ved siden af (gennemsnit, kr/kWh)."""
+
+    _attr_icon = "mdi:chart-bell-curve"
+    _attr_native_unit_of_measurement = "DKK/kWh"
+
+    @property
+    def native_value(self):
+        report = self.coordinator.data["forecast_check"]
+        return report["fejl"] if report else None
+
+    @property
+    def extra_state_attributes(self):
+        return self.coordinator.data["forecast_check"] or {}
 
 
 class PumpLastSensor(BathEntity, SensorEntity):
