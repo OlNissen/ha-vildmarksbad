@@ -25,9 +25,13 @@ async def async_setup_entry(hass, entry, async_add_entities):
             (EnergyTodaySensor, "energy_today"),
             (EnergyWeekSensor, "energy_week"),
             (EnergyMonthSensor, "energy_month"),
+            (EnergyYearSensor, "energy_year"),
+            (EnergyTotalSensor, "energy_total"),
             (CostTodaySensor, "cost_today"),
             (CostWeekSensor, "cost_week"),
             (CostMonthSensor, "cost_month"),
+            (CostYearSensor, "cost_year"),
+            (CostTotalSensor, "cost_total"),
             (ForecastSensor, "forecast_cost"),
             (RateSensor, "heat_rate"),
             *((DueSensor, f"{task}_due") for task in TASKS),
@@ -205,6 +209,22 @@ class EnergyMonthSensor(EnergyTodaySensor):
     period = "month"
 
 
+class EnergyYearSensor(EnergyTodaySensor):
+    period = "year"
+
+
+class EnergyTotalSensor(EnergyTodaySensor):
+    """Siden start. Skoenet for et helt aar staar i attributterne."""
+
+    period = "total"
+    _attr_suggested_display_precision = 0
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data
+        return {"siden": data["since"], "skoen_pr_aar": (data["per_year"] or {}).get("kwh")}
+
+
 class CostTodaySensor(UsedSensor):
     index = 1
     _attr_native_unit_of_measurement = "DKK"
@@ -225,6 +245,20 @@ class CostWeekSensor(UsedSensor):
 
 class CostMonthSensor(CostWeekSensor):
     period = "month"
+
+
+class CostYearSensor(CostWeekSensor):
+    period = "year"
+    _attr_suggested_display_precision = 0
+
+
+class CostTotalSensor(CostYearSensor):
+    period = "total"
+
+    @property
+    def extra_state_attributes(self):
+        data = self.coordinator.data
+        return {"siden": data["since"], "skoen_pr_aar": (data["per_year"] or {}).get("kr")}
 
 
 class ForecastSensor(BathEntity, SensorEntity):

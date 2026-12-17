@@ -25,7 +25,8 @@
           "notify_service": "Varslingstjeneste (f.eks. mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
           "additions": "Midler du tilsetter",
-          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)"
+          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)",
+          "notify_ready": "Klar-varsel til (tomt = som over)"
         },
         "data_description": {
           "overtemperature": "På eget ansvar. Ikke slå på hvis barn kan komme i nærheten av badet. Brukes bare om natten før et planlagt bad. Bad aldri over 41 °C."
@@ -62,7 +63,8 @@
           "notify_service": "Varslingstjeneste (f.eks. mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
           "additions": "Midler du tilsetter",
-          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)"
+          "overtemperature": "Overtemperatur: lagre varme opptil (41 = av)",
+          "notify_ready": "Klar-varsel til (tomt = som over)"
         },
         "data_description": {
           "overtemperature": "På eget ansvar. Ikke slå på hvis barn kan komme i nærheten av badet. Brukes bare om natten før et planlagt bad. Bad aldri over 41 °C."
@@ -206,6 +208,18 @@
       },
       "lid_ratio": {
         "name": "Varmetap sammenlignet med normalt"
+      },
+      "energy_year": {
+        "name": "Forbruk i år"
+      },
+      "energy_total": {
+        "name": "Forbruk totalt"
+      },
+      "cost_year": {
+        "name": "Pris i år"
+      },
+      "cost_total": {
+        "name": "Pris totalt"
       }
     },
     "binary_sensor": {

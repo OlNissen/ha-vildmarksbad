@@ -257,3 +257,11 @@ Integrationen gemmer prognosen for hver dag og sammenligner den med de rigtige p
 - **Glemt låg:** integrationen måler, hvor hurtigt badet køler, og sammenligner med det normale. Køler det over 1,6 gange så hurtigt, får du en besked. Sensoren "Varmetab i forhold til normalt" viser tallet i procent. Tal over 160 % kan også komme af hård blæst, så det er et tip, ikke en sikker dom. Måling, der ser ud til at stamme fra et åbent låg, bruges ikke til at lære varmetabet.
 - **Besked når badet er klar:** inden for 3 timer før et planlagt bad får du en besked, når vandet har nået badetemperaturen. En time før får du i stedet besked, hvis badet ikke når den til tiden, med det tidspunkt, det tidligst er klar. Kan slås fra med "Besked når badet er klar".
 - **Feriemode:** slå "Feriemode" til og vælg "Ferie fra" og "Hjemme igen" (den første dag, I er hjemme). I perioden springes ugeplanens og det ekstra bad over, og badet holdes frostfrit. Planen starter selv opvarmningen i tide til første bad efter ferien, så det varer cirka halvanden dag at varme op fra frostgrader. Er "Hjemme igen" tom, varer ferien, til du slår den fra.
+
+### Forbrug og pris i år og i alt
+
+"Forbrug i år" og "Pris i år" tæller fra 1. januar, "i alt" fra den dag, integrationen begyndte at måle. Dagene gemmes i 70 dage, men årstotalerne gemmes for altid. Under "i alt" står et skøn for et helt år, når der er mindst 14 dages målinger. Skønnet regner den målte periode om til 365 dage, så det bliver for højt, hvis målingerne kun dækker vinteren.
+
+### Hvem får beskeden om klar
+
+Under Konfigurer kan du under "Besked om klar til" skrive de notify-tjenester, der skal have "badet er klar" og "badet når det ikke". Er feltet tomt, får de samme telefoner som til alle andre beskeder. Fejl, varmt vand og relæ går altid til alle.

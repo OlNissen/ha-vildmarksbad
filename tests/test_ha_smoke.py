@@ -670,6 +670,23 @@ class SmokeTest(unittest.TestCase):
         self.co.conf[const.CONF_NOTIFY] = "notify.mobile_app_x"
         return sent
 
+    def test_ready_message_goes_to_the_chosen_phones_only(self):
+        calls = []
+
+        async def call(domain, service, data, **kwargs):
+            calls.append(service)
+
+        self.hass.services.async_call = call
+        self.co.conf[const.CONF_NOTIFY] = "mobile_app_far, mobile_app_mor"
+        self.run_async(self.co._notify("fejl"))
+        self.run_async(self.co._notify("klar", ready=True))  # ingen valgt: de samme som ellers
+        self.assertEqual(calls, ["mobile_app_far", "mobile_app_mor"] * 2)
+        calls.clear()
+        self.co.conf[const.CONF_NOTIFY_READY] = "notify.mobile_app_mor"
+        self.run_async(self.co._notify("fejl"))
+        self.run_async(self.co._notify("klar", ready=True))
+        self.assertEqual(calls, ["mobile_app_far", "mobile_app_mor", "mobile_app_mor"])
+
     def test_forgotten_lid_warns_once(self):
         sent = self.capture_notifications()
         for ratio, messages, alarm in ((1.1, 0, False), (1.8, 1, True), (2.2, 1, True), (1.4, 1, True), (1.0, 1, False), (1.7, 2, True)):

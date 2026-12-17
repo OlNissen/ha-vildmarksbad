@@ -381,6 +381,25 @@ class ControllerTest(unittest.TestCase):
 
 
 class ThermalTest(unittest.TestCase):
+    def test_usage_totals_per_year_and_since_start(self):
+        from datetime import date
+        u = usage.Usage({"2026-12-10": [2.0, 4.0]})  # allerede maalt foer totalerne fandtes
+        self.assertEqual(u.total(), (2.0, 4.0))
+        self.assertEqual(u.totals["since"], "2026-12-10")
+        u.add(date(2026, 12, 31), 10.0, 2.0)
+        u.add(date(2027, 1, 1), 5.0, 1.0)
+        self.assertEqual(u.year(2026), (12.0, 24.0))
+        self.assertEqual(u.year(2027), (5.0, 5.0))
+        self.assertEqual(u.total(), (17.0, 29.0))
+        self.assertEqual(u.periods(date(2027, 1, 2))["year"], (5.0, 5.0))
+        u.add(date(2027, 3, 31), 1.0, 1.0)  # dagene smutter efter 70 dage, aarene ikke
+        self.assertNotIn("2026-12-10", u.days)
+        self.assertEqual(u.year(2026), (12.0, 24.0))
+        self.assertIsNone(u.per_year(date(2026, 12, 20)))  # for faa dage til et skoen
+        estimate = u.per_year(date(2027, 3, 31))
+        self.assertEqual(estimate["dage"], 112)
+        self.assertEqual(estimate["kwh"], round(18 / 112 * 365))
+
     def test_forgotten_lid_is_flagged_and_not_learned(self):
         model = ThermalModel(1.46, 0.008)
         t = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)

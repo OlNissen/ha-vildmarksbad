@@ -90,6 +90,10 @@ def _schema(hass, current: dict) -> vol.Schema:
                 description={"suggested_value": current.get(c.CONF_NOTIFY)},
             ): selector.TextSelector(),
             vol.Optional(
+                c.CONF_NOTIFY_READY,
+                description={"suggested_value": current.get(c.CONF_NOTIFY_READY)},
+            ): selector.TextSelector(),
+            vol.Optional(
                 c.CONF_MEASUREMENTS,
                 description={"suggested_value": current.get(c.CONF_MEASUREMENTS, c.DEFAULT_MEASUREMENTS)},
             ): selector.SelectSelector(
@@ -138,6 +142,7 @@ class VildmarksbadOptionsFlow(OptionsFlow):
             cleared = {key: None for key in SUGGESTED if key not in user_input}
             cleared.setdefault(c.CONF_SHELLY_HOST, None)
             cleared.setdefault(c.CONF_NOTIFY, None)
+            cleared.setdefault(c.CONF_NOTIFY_READY, None)
             cleared.setdefault(c.CONF_MEASUREMENTS, [])
             cleared.setdefault(c.CONF_ADDITIONS, [])
             return self.async_create_entry(data={**cleared, **user_input})

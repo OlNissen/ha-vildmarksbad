@@ -33,6 +33,7 @@ CONF_SECOND_TEMP = "second_temperature_sensor"
 CONF_SHELLY_HOST = "shelly_host"
 CONF_SHELLY_ID = "shelly_output"
 CONF_NOTIFY = "notify_service"
+CONF_NOTIFY_READY = "notify_ready"  # hvem der faar "badet er klar"; tom = de samme som ellers
 CONF_MEASUREMENTS = "measurements"
 CONF_ADDITIONS = "additions"
 DEFAULT_ADDITIONS = ["add_chlorine"]

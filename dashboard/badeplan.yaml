@@ -2719,6 +2719,28 @@ views:
     - entity: sensor.badeplan_cost_week
     - entity: sensor.badeplan_energy_month
     - entity: sensor.badeplan_cost_month
+    - entity: sensor.badeplan_energy_year
+      name: Forbrug i år
+    - entity: sensor.badeplan_cost_year
+      name: Pris i år
+    - entity: sensor.badeplan_energy_total
+      name: Forbrug i alt
+    - entity: sensor.badeplan_cost_total
+      name: Pris i alt
+    - type: attribute
+      entity: sensor.badeplan_energy_total
+      attribute: skoen_pr_aar
+      name: 'Skøn pr. år: forbrug'
+      suffix: ' kWh'
+    - type: attribute
+      entity: sensor.badeplan_cost_total
+      attribute: skoen_pr_aar
+      name: 'Skøn pr. år: pris'
+      suffix: ' kr.'
+    - type: attribute
+      entity: sensor.badeplan_cost_total
+      attribute: siden
+      name: Målt siden
     - entity: sensor.badeplan_forecast_cost
   - type: custom:apexcharts-card
     header:

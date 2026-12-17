@@ -25,7 +25,8 @@
           "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
           "additions": "Midler, du hælder i",
-          "overtemperature": "Overtemperatur: gem varme op til (41 = fra)"
+          "overtemperature": "Overtemperatur: gem varme op til (41 = fra)",
+          "notify_ready": "Besked om klar til (notify-tjenester, tom = som ovenfor)"
         },
         "data_description": {
           "overtemperature": "Eget ansvar. Må ikke slås til, hvis børn kan komme i nærheden af badet. Bruges kun om natten frem mod et planlagt bad, så vandet er nede på badetemperaturen igen. Bad aldrig i vand over 41 °C."
@@ -62,7 +63,8 @@
           "notify_service": "Besked til (notify-tjeneste, fx mobile_app_min_telefon)",
           "measurements": "Målinger (teststrimler)",
           "additions": "Midler, du hælder i",
-          "overtemperature": "Overtemperatur: gem varme op til (41 = fra)"
+          "overtemperature": "Overtemperatur: gem varme op til (41 = fra)",
+          "notify_ready": "Besked om klar til (notify-tjenester, tom = som ovenfor)"
         },
         "data_description": {
           "overtemperature": "Eget ansvar. Må ikke slås til, hvis børn kan komme i nærheden af badet. Bruges kun om natten frem mod et planlagt bad, så vandet er nede på badetemperaturen igen. Bad aldrig i vand over 41 °C."
@@ -206,6 +208,18 @@
       },
       "lid_ratio": {
         "name": "Varmetab i forhold til normalt"
+      },
+      "energy_year": {
+        "name": "Forbrug i år"
+      },
+      "energy_total": {
+        "name": "Forbrug i alt"
+      },
+      "cost_year": {
+        "name": "Pris i år"
+      },
+      "cost_total": {
+        "name": "Pris i alt"
       }
     },
     "binary_sensor": {

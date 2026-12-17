@@ -25,7 +25,8 @@
           "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
           "measurements": "Mätvärden (teststickor)",
           "additions": "Medel du tillsätter",
-          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)"
+          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)",
+          "notify_ready": "Klar-meddelande till (tomt = som ovan)"
         },
         "data_description": {
           "overtemperature": "På eget ansvar. Slå inte på om barn kan komma nära badet. Används bara på natten före ett planerat bad. Bada aldrig över 41 °C."
@@ -62,7 +63,8 @@
           "notify_service": "Notifieringstjänst (t.ex. mobile_app_min_telefon)",
           "measurements": "Mätvärden (teststickor)",
           "additions": "Medel du tillsätter",
-          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)"
+          "overtemperature": "Övertemperatur: lagra värme upp till (41 = av)",
+          "notify_ready": "Klar-meddelande till (tomt = som ovan)"
         },
         "data_description": {
           "overtemperature": "På eget ansvar. Slå inte på om barn kan komma nära badet. Används bara på natten före ett planerat bad. Bada aldrig över 41 °C."
@@ -206,6 +208,18 @@
       },
       "lid_ratio": {
         "name": "Värmeförlust jämfört med normalt"
+      },
+      "energy_year": {
+        "name": "Förbrukning i år"
+      },
+      "energy_total": {
+        "name": "Förbrukning totalt"
+      },
+      "cost_year": {
+        "name": "Kostnad i år"
+      },
+      "cost_total": {
+        "name": "Kostnad totalt"
       }
     },
     "binary_sensor": {

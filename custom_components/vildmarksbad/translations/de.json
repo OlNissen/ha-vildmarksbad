@@ -25,7 +25,8 @@
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
           "measurements": "Messwerte (Teststreifen)",
           "additions": "Zugegebene Mittel",
-          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)"
+          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)",
+          "notify_ready": "Bereit-Nachricht an (leer = wie oben)"
         },
         "data_description": {
           "overtemperature": "Auf eigene Verantwortung. Nicht aktivieren, wenn Kinder in die Nähe des Bades kommen können. Nur nachts vor einem geplanten Bad. Nie über 41 °C baden."
@@ -62,7 +63,8 @@
           "notify_service": "Benachrichtigungsdienst (z. B. mobile_app_mein_handy)",
           "measurements": "Messwerte (Teststreifen)",
           "additions": "Zugegebene Mittel",
-          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)"
+          "overtemperature": "Übertemperatur: Wärme speichern bis (41 = aus)",
+          "notify_ready": "Bereit-Nachricht an (leer = wie oben)"
         },
         "data_description": {
           "overtemperature": "Auf eigene Verantwortung. Nicht aktivieren, wenn Kinder in die Nähe des Bades kommen können. Nur nachts vor einem geplanten Bad. Nie über 41 °C baden."
@@ -206,6 +208,18 @@
       },
       "lid_ratio": {
         "name": "Wärmeverlust im Vergleich zur Norm"
+      },
+      "energy_year": {
+        "name": "Verbrauch dieses Jahr"
+      },
+      "energy_total": {
+        "name": "Verbrauch gesamt"
+      },
+      "cost_year": {
+        "name": "Kosten dieses Jahr"
+      },
+      "cost_total": {
+        "name": "Kosten gesamt"
       }
     },
     "binary_sensor": {

@@ -134,7 +134,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.controller.fault = saved.get("fault")
         self.controller.restore(saved.get("control", {}), dt_util.utcnow())
         self._runtime = saved.get("runtime", {})
-        self.usage = Usage(saved.get("usage"))
+        self.usage = Usage(saved.get("usage"), saved.get("usage_totals"))
         self.forecast_log = ForecastLog(saved.get("forecast_log"))
         self.care = Care(saved.get("care"), self._today())
         watched = [
@@ -168,6 +168,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
                 "control": self.controller.memory(),
                 "runtime": self._runtime,
                 "usage": self.usage.days,
+                "usage_totals": self.usage.totals,
                 "forecast_log": self.forecast_log.days,
                 "care": self.care.memory(),
             }
@@ -305,7 +306,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
                     await self._notify(
                         f"Badet er klar: {temp:.1f} °C. Planlagt bad kl. {when}."
                         if self._danish() else
-                        f"The tub is ready: {temp:.1f} °C. Bath planned at {when}."
+                        f"The tub is ready: {temp:.1f} °C. Bath planned at {when}.",
+                        ready=True,
                     )
                 return
             if not ready and session.start - LATE_AT <= now < session.start:
@@ -320,13 +322,15 @@ class Coordinator(DataUpdateCoordinator[dict]):
                              + (f"tidligst klar kl. {at}." if at else "det er ikke til at sige hvornaar."))
                             if self._danish() else
                             (f"The tub will not reach {session.target:.0f} °C by {when}; "
-                             + (f"earliest ready {at}." if at else "no ready time can be given."))
+                             + (f"earliest ready {at}." if at else "no ready time can be given.")),
+                            ready=True,
                         )
                 return
 
-    async def _notify(self, message: str) -> None:
+    async def _notify(self, message: str, ready: bool = False) -> None:
         """Send til de valgte telefoner. En fejl her maa aldrig stoppe styringen."""
-        for name in str(self.conf.get(c.CONF_NOTIFY) or "").split(","):
+        who = (self.conf.get(c.CONF_NOTIFY_READY) if ready else None) or self.conf.get(c.CONF_NOTIFY)
+        for name in str(who or "").split(","):
             name = name.strip().removeprefix("notify.")
             if not name:
                 continue
@@ -736,6 +740,8 @@ class Coordinator(DataUpdateCoordinator[dict]):
             "filter": self._filter,
             "runtime": self.runtime(now),
             "used": self.usage.periods(dt_util.as_local(now).date()),
+            "per_year": self.usage.per_year(dt_util.as_local(now).date()),
+            "since": self.usage.totals["since"],
             "history": self.usage.history(),
             "maintenance": await self._maintain(now),
             "forecast": [] if self._prices_missing else self._forecast(),

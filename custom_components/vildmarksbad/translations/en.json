@@ -25,7 +25,8 @@
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
           "measurements": "Measurements (test strips)",
           "additions": "Chemicals you add",
-          "overtemperature": "Overheating: store heat up to (41 = off)"
+          "overtemperature": "Overheating: store heat up to (41 = off)",
+          "notify_ready": "Ready message to (notify services, empty = as above)"
         },
         "data_description": {
           "overtemperature": "At your own risk. Do not enable if children can get near the tub. Only used at night ahead of a planned bath, so the water is back at bath temperature. Never bathe above 41 °C."
@@ -62,7 +63,8 @@
           "notify_service": "Notify service (e.g. mobile_app_my_phone)",
           "measurements": "Measurements (test strips)",
           "additions": "Chemicals you add",
-          "overtemperature": "Overheating: store heat up to (41 = off)"
+          "overtemperature": "Overheating: store heat up to (41 = off)",
+          "notify_ready": "Ready message to (notify services, empty = as above)"
         },
         "data_description": {
           "overtemperature": "At your own risk. Do not enable if children can get near the tub. Only used at night ahead of a planned bath, so the water is back at bath temperature. Never bathe above 41 °C."
@@ -206,6 +208,18 @@
       },
       "lid_ratio": {
         "name": "Heat loss compared with normal"
+      },
+      "energy_year": {
+        "name": "Energy this year"
+      },
+      "energy_total": {
+        "name": "Energy in total"
+      },
+      "cost_year": {
+        "name": "Cost this year"
+      },
+      "cost_total": {
+        "name": "Cost in total"
       }
     },
     "binary_sensor": {
