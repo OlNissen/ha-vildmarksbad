@@ -1,5 +1,8 @@
-# Visning til Home Assistant: opret et dashboard, vælg "Rå konfigurationseditor" og indsæt.
-# Prognosegrafen kræver apexcharts-card; resten er indbyggede kort. Ret sensor.vildmarksbad_temperatur, hvis din føler hedder noget andet.
+# Dashboard til Advanced Hot Tub.
+# 1. Hent apexcharts-card og button-card i HACS.
+# 2. Opret et dashboard med adressen badeplan-dashboard, åbn den rå konfigurationseditor, og indsæt hele filen.
+# 3. Erstat disse tre med dine egne: sensor.vildmarksbad_temperatur (vandet), switch.vildmarksbad_varme (varmerelæet)
+#    og sensor.elpris (elprisen). Navne med badeplan_ hører til integrationen og skal ikke ændres.
 views:
 - title: Familie
   path: familie

@@ -5,19 +5,77 @@
 Dansk · [English](manual_en.md)
 
 Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
-er billigst. Manualen passer til version 0.11.0.
+er billigst. Er du ny, så begynd med [Installation](#1-installation). Skal du bare bade, så læs
+[Til familien](#2-til-familien). Manualen passer til version 0.27.0.
 
-1. [Til familien](#1-til-familien)
-2. [Vælg tilstand](#2-vælg-tilstand)
-3. [Indstillinger](#3-indstillinger)
-4. [Pumpe og filter](#4-pumpe-og-filter)
-5. [Forbrug og pris](#5-forbrug-og-pris)
-6. [Status og fejl](#6-status-og-fejl)
-7. [Sikkerhed](#7-sikkerhed)
-8. [Installation](#8-installation)
+1. [Installation](#1-installation)
+2. [Til familien](#2-til-familien)
+3. [Vælg tilstand](#3-vælg-tilstand)
+4. [Indstillinger](#4-indstillinger)
+5. [Pumpe og filter](#5-pumpe-og-filter)
+6. [Forbrug, pris og vedligehold](#6-forbrug-pris-og-vedligehold)
+7. [Status og fejl](#7-status-og-fejl)
+8. [Sikkerhed](#8-sikkerhed)
 9. [Spørgsmål og svar](#9-spørgsmål-og-svar)
 
-## 1. Til familien
+## 1. Installation
+
+### Det skal du bruge
+
+- Home Assistant 2025.1 eller nyere (logoet vises fra 2026.3).
+- Et elektrisk varmelegeme og en pumpe med hvert sit relæ, fx en Shelly med to udgange.
+- En temperaturføler i badet og en udetemperatur.
+- En elprissensor fra [Energi Data Service](https://github.com/MTrab/energidataservice) eller
+  [Nord Pool fra HACS](https://github.com/custom-components/nordpool). Sensoren skal have attributten
+  `raw_today`. Det har den Nord Pool-integration, der er indbygget i Home Assistant, ikke.
+- Stærkt anbefalet: måling af pumpens effekt eller en flowvagt, og en ekstra føler i røret ved varmelegemet.
+- Til dashboardet: `apexcharts-card` (grafer) og `button-card` (siden til vandmåling).
+
+### Trin for trin
+
+1. Åbn HACS, tryk på de tre prikker, vælg **Custom repositories**, indsæt
+   `https://github.com/OlNissen/ha-vildmarksbad` med typen **Integration**, og hent **Advanced Hot Tub**.
+   Eller kopiér `custom_components/vildmarksbad` til Home Assistants `custom_components`.
+2. Genstart, og tilføj **Advanced Hot Tub** under **Indstillinger → Enheder og tjenester**.
+3. Udfyld felterne nedenfor.
+4. Sæt i relæet varmeudgangen til at være **slukket**, når strømmen kommer igen.
+5. Opret et dashboard med adressen `badeplan-dashboard`, og indsæt `dashboard/badeplan.yaml` i den rå
+   konfigurationseditor. Erstat `sensor.vildmarksbad_temperatur`, `switch.vildmarksbad_varme` og
+   `sensor.elpris` med dine egne. Har dashboardet en anden adresse, så ret også
+   `/badeplan-dashboard/maal` i filen.
+6. Lad **Prøvekørsel** være slået til, til planerne ser rigtige ud. Badet frostsikres ikke imens.
+7. Slå al anden styring af de samme relæer fra. To styringer på ét relæ får det til at klapre, og den
+   anden kan tænde varmen uden om sikringerne.
+8. Slå Prøvekørsel fra, mens du er hjemme, og afprøv: stop pumpen under opvarmning, og genstart
+   Home Assistant under opvarmning. Varmen skal slukke begge gange.
+
+### Felterne i opsætningen
+
+Du kan ændre dem senere under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
+
+| Felt | Skal udfyldes | Betydning |
+| --- | --- | --- |
+| Vandtemperatur | Ja | Føleren i badet |
+| Ekstra temperaturføler | Nej | Sidder i røret ved varmelegemet og afslører for lidt flow. Er den valgt, varmes der ikke, når den ikke svarer |
+| Udetemperatur | Ja | Bruges til varmetab og frostsikring |
+| Vejrudsigt | Nej | Gør varmeplan og frostsikring bedre |
+| Temperaturføler i varmerens relæ | Nej | Giver besked, hvis relæet bliver for varmt |
+| Temperaturføler i kassen | Nej | Måler, hvor pumpe og rør ligger, så frostsikringen passer bedre |
+| Elpris | Ja | Prissensoren |
+| Varmerelæ og Pumperelæ | Ja | De to kontakter, integrationen styrer |
+| Pumpens effekt | Anbefales | Viser, om pumpen faktisk kører |
+| Varmelegemets effekt | Nej | Giver det rigtige forbrug. Uden den regnes med varmelegemets størrelse |
+| Flowvagt | Anbefales | Skal være tændt, når vandet løber |
+| Relæernes overophedningsalarm | Nej | Slukker varmen, hvis et relæ melder overophedning |
+| Overtemperatur | 41 = fra | Se [Sikkerhed](#8-sikkerhed), før du ændrer den |
+| Vandmængde og Varmelegemets størrelse | Ja | Første gæt på, hvor hurtigt badet varmer. Derefter lærer integrationen af målingerne |
+| Mindste pumpeeffekt | Ja | Under dette tal regnes pumpen for stoppet. Sæt det lidt under det, pumpen normalt bruger |
+| Shelly'ens IP-adresse og udgang | Anbefales | Lader varmen slukke selv, hvis Home Assistant går ned. Kræver Shelly Plus, Pro, Gen3 eller senere uden adgangskode. Første udgang er 0, den næste 1 |
+| Besked til | Nej | Notify-tjenester, fx `mobile_app_min_telefon`. Flere adskilles med komma |
+| Besked om klar til | Nej | Hvem der får "badet er klar". Tom betyder de samme som ovenfor |
+| Målinger og Midler | Nej | Hvad du måler og hælder i, så kun de felter vises |
+
+## 2. Til familien
 
 Åbn fanen **Familie**.
 
@@ -43,7 +101,7 @@ at låget er på igen. Det sidste er et skøn og kan tage fejl.
 **Bad senere:** tryk **Vi vil bade**, og vælg dag og tid. Et koldt bad tager mange timer at varme op
 (ca. 0,8 °C i timen for 1600 liter og 1,7 kW), så vælg hellere et tidspunkt end at trykke "nu".
 
-## 2. Vælg tilstand
+## 3. Vælg tilstand
 
 | Tilstand | Brug den når | Sådan gør den |
 | --- | --- | --- |
@@ -58,7 +116,7 @@ Faste badedage og et ekstra bad bruges i **Smart** og **Planlæg tid**.
 **Smart bund:** jo lavere, jo billigere, men jo længere tid tager et spontant bad. Med 38 °C er der
 under 4 timer op til 41 °C. Med 30 °C er der omkring 14 timer.
 
-## 3. Indstillinger
+## 4. Indstillinger
 
 | Indstilling | Område | Betydning |
 | --- | --- | --- |
@@ -77,7 +135,7 @@ under 4 timer op til 41 °C. Med 30 °C er der omkring 14 timer.
 lige så billig som ugens 15 billigste timer og mindst 20 % under ugens snit. Gælder i Smart, og i
 Planlæg tid, når der er bad inden for to døgn. Det sparer mest, når priserne svinger meget.
 
-## 4. Pumpe og filter
+## 5. Pumpe og filter
 
 | Indstilling | Område | Betydning |
 | --- | --- | --- |
@@ -89,12 +147,12 @@ Planlæg tid, når der er bad inden for to døgn. Det sparer mest, når priserne
 Tid, hvor pumpen alligevel kører, tæller med i filtertiden. Resten lægges i de billigste kvarterer.
 Spørg leverandøren af dit filter, hvor meget det skal køre.
 
-## 5. Forbrug og pris
+## 6. Forbrug, pris og vedligehold
 
 - **Brugt** og **pris** vises for i dag, ugen og måneden, målt på varmelegemet og pumpen.
 - **Prisprognosen** viser ventet forbrug og pris dag for dag. En stjerne betyder, at dagen bygger på
   skønnede priser, som kan ændre sig meget.
-- Priserne kommer fra din prissensor. Tjek selv, om den har tariffer og moms med.
+- Priserne vises i kroner og kommer fra din prissensor. Tjek selv, om den har tariffer og moms med.
 
 Varmemodellen lærer løbende, hvor hurtigt badet varmer og køler, så prognosen bliver bedre med tiden.
 
@@ -136,7 +194,7 @@ var flere, færre eller ingen. **Vandet er brugt** viser i procent, hvor tæt I 
 Tallene er et udgangspunkt, ikke en officiel norm. Ret dem, så de passer til jeres bad; 0 slår en
 grænse fra.
 
-## 6. Status og fejl
+## 7. Status og fejl
 
 | Status | Betydning | Gør |
 | --- | --- | --- |
@@ -158,15 +216,17 @@ grænse fra.
 | Overophedning | Et relæ melder, at det er for varmt. Tjek installationen |
 | Temperaturen stiger ikke | Låget er af i hårdt vejr, føleren sidder forkert, eller varmelegemet virker ikke |
 
-## 7. Sikkerhed
+## 8. Sikkerhed
 
 Det gør integrationen:
 
 - Pumpen starter før varmen, og varmen slukkes før pumpen.
 - Varmen slukkes straks, hvis flowet forsvinder. Kommer der ikke flow inden 30 sekunder, låses den.
+  Det kræver, at du har valgt pumpens effekt eller en flowvagt; ellers går integrationen ud fra, at pumpen kører.
 - Der varmes ikke ved 42 °C, uden temperaturmåling, eller hvis vandet ved varmen er 5 °C varmere end badet.
 - Stiger temperaturen ikke på to timers varme, stoppes der med en fejl (ikke mens badeknappen er tændt).
 - Med Shelly-adressen udfyldt slukker varmen selv efter 5 minutter, hvis Home Assistant går i stå.
+  Uden den kan varmen blive ved med at være tændt.
 - Vejrudsigten (valgfri i opsætningen) bruges i varmeplanen, så varmetabet regnes med den ventede
   temperatur. Frostsikringen går efter det koldeste nu eller de næste 6 timer. Din egen udeføler vejer
   tungest de første timer.
@@ -205,33 +265,6 @@ Det gør den **ikke**:
 
 Mærk altid på vandet, før børn går i.
 
-## 8. Installation
-
-**Du skal bruge**
-
-- Home Assistant 2025.1 eller nyere (logoet vises fra 2026.3).
-- Relæ til pumpe og relæ til varme, f.eks. Shelly 2PM.
-- En temperaturføler i badet og en udetemperatur.
-- En elprissensor fra Energi Data Service eller Nord Pool.
-- Anbefalet: flowføler, effektmåling, en ekstra føler i flowet ved varmen.
-- Til graferne: `apexcharts-card`. Til mobilsiden: `button-card`.
-
-**Trin**
-
-1. Tilføj repoet i HACS/Marketplace som brugerdefineret integration, og installér. Eller kopiér
-   `custom_components/vildmarksbad` til Home Assistants `custom_components`.
-2. Genstart, og tilføj **Advanced Hot Tub** under **Enheder og tjenester**.
-3. Vælg følere og relæer, skriv vandmængde og varmelegemets effekt. Skriv eventuelt Shelly'ens
-   IP-adresse og udgangen til varmen. Shelly'en må ikke have adgangskode.
-4. Sæt i Shelly'en varmeudgangen til at være **slukket**, når strømmen kommer igen.
-5. Opret et dashboard, og indsæt `dashboard/badeplan.yaml` i den rå konfigurationseditor.
-6. Lad **Prøvekørsel** være slået til, til planerne ser rigtige ud.
-7. Slå al anden styring af de samme relæer fra. To styringer på ét relæ får det til at klapre.
-8. Slå Prøvekørsel fra, mens du er hjemme, og afprøv: stop pumpen under opvarmning, og genstart
-   Home Assistant under opvarmning. Varmen skal slukke begge gange.
-
-Valg af følere og relæer ændres senere under **Enheder og tjenester → Advanced Hot Tub → Konfigurer**.
-
 ## 9. Spørgsmål og svar
 
 **Hvorfor varmer den ikke, når jeg trykker "Jeg går i bad nu"?**
@@ -245,12 +278,12 @@ fejl, eller varmen har været slukket i under 5 minutter.
 **Hvorfor er vandet koldere end badetemperaturen?** I Smart må det falde til bunden, og i Planlæg tid
 køler det af mellem badene.
 
-**Hvad sker der ved strømsvigt?** Varmen starter slukket, hvis Shelly'en er sat op som i trin 4.
+**Hvad sker der ved strømsvigt?** Varmen starter slukket, hvis relæet er sat op som i trin 4 under [Installation](#1-installation).
 Integrationen husker indstillinger og efterløb.
 
 ### Prisprognosens træfsikkerhed
 
-Integrationen gemmer prognosen for hver dag og sammenligner den med de rigtige priser, når de kommer. "Prisprognosens afvigelse" er den gennemsnitlige fejl i kr/kWh; "Natten" er prognosen minus de rigtige priser mellem kl. 00 og 06 (negativ = prognosen var for lav). Tallene kommer først efter et par dage.
+Integrationen gemmer prognosen for hver dag og sammenligner den med de rigtige priser, når de kommer. "Prisprognosens afvigelse" er den gennemsnitlige fejl i kr./kWh; "Natten" er prognosen minus de rigtige priser mellem kl. 00 og 06 (negativ = prognosen var for lav). Tallene kommer først efter et par dage.
 
 ### Glemt låg, besked om klar og feriemode
 
