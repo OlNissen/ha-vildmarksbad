@@ -131,3 +131,7 @@ Mere hjælp i [manualen](docs/manual.md). Finder du ikke svaret, så
 Testene kræver kun Python, ikke Home Assistant:
 
     python -m unittest discover -s tests
+
+## Licens
+
+[MIT](LICENSE). Du må frit bruge, ændre og dele koden. Den leveres uden garanti, og du bruger den på eget ansvar.
