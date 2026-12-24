@@ -5,7 +5,7 @@
 [Dansk](manual.md) · English
 
 Advanced Hot Tub controls the pump and heater of a hot tub with an electric heater and
-puts the heating where electricity is cheapest. This manual matches version 0.27.0. The integration is
+puts the heating where electricity is cheapest. This manual matches version 0.28.0. The integration is
 available in Danish, English, German, Swedish and Norwegian; the supplied dashboard is in Danish.
 
 ## 1. Installation
@@ -49,7 +49,7 @@ Open the **Familie** (family) tab.
 - **Not warm yet:** pick a day and time under **Vi vil bade** (we want to bathe).
 - **Bathing now:** take off the lid and press **I'm bathing now**. The pump starts, and the heater too
   if the water is below the bath temperature. Put the lid back afterwards. The button turns itself off
-  after the bath duration, or earlier when the temperature suggests the lid is back on (an estimate).
+  after 4 hours (or the bath duration, if longer), or earlier when the temperature suggests the lid is back on (an estimate).
 
 A cold tub takes many hours to heat (about 0.8 °C per hour for 1600 litres and 1.7 kW), so choose a
 time ahead rather than pressing "now".

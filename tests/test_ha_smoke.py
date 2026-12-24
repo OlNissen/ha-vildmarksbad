@@ -410,6 +410,19 @@ class SmokeTest(unittest.TestCase):
             self.tick()
             self.assertFalse(self.on("switch.heater"))
 
+    def test_bathing_button_outlasts_a_short_planned_bath(self):
+        self.set("circulation_hours", 0)
+        self.set("duration", 1.0)
+        self.set("trial", False)
+        self.hass.values["sensor.price"] = prices(9.0)
+        asyncio.run(self.co.async_set_bathing(True))
+        self.tick()
+        self.tick()
+        self.tick(2 * 3600)
+        self.assertIsNotNone(self.co.settings["bathing"])
+        self.assertTrue(self.on("switch.pump"))
+        self.assertTrue(self.on("switch.heater"))
+
     def test_bathing_button_can_be_pressed_back(self):
         self.set("trial", False)
         asyncio.run(self.co.async_set_bathing(True))

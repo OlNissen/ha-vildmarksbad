@@ -205,7 +205,9 @@ class Coordinator(DataUpdateCoordinator[dict]):
         since = self.settings["bathing"]
         if not since:
             return None
-        return datetime.fromisoformat(since) + timedelta(hours=self.settings["duration"])
+        # Et planlagt bads laengde maa ikke slukke varmen, mens nogen stadig er i.
+        hours = max(self.settings["duration"], c.BATHING_HOURS)
+        return datetime.fromisoformat(since) + timedelta(hours=hours)
 
     async def async_set_day(self, day: int, key: str, value) -> None:
         days = deepcopy(self.settings["days"])

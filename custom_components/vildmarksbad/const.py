@@ -49,6 +49,8 @@ MODE_FROST = "frostsikker"
 MODE_SMART = "smart"
 MODES = [MODE_BATHE, MODE_SMART, MODE_PLANNED, MODE_ECO, MODE_FROST]
 
+BATHING_HOURS = 4.0  # saa laenge holder "Jeg gaar i bad nu" varmen, hvis ingen slaar den fra
+
 FROST_TEMP = 5.0  # vandet maa aldrig blive koldere, uanset tilstand og pris
 
 DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "loerdag", "soendag"]

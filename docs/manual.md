@@ -6,7 +6,7 @@ Dansk · [English](manual_en.md)
 
 Advanced Hot Tub holder styr på pumpe og varme til et vildmarksbad og lægger varmen, hvor strømmen
 er billigst. Er du ny, så begynd med [Installation](#1-installation). Skal du bare bade, så læs
-[Til familien](#2-til-familien). Manualen passer til version 0.27.0.
+[Til familien](#2-til-familien). Manualen passer til version 0.28.0.
 
 1. [Installation](#1-installation)
 2. [Til familien](#2-til-familien)
@@ -92,10 +92,11 @@ den seneste gemte måling.
 **Gå i bad nu**
 
 1. Tag låget af, og tryk **Jeg går i bad nu**.
-2. Pumpen starter. Er vandet under badetemperaturen, tænder varmen.
+2. Pumpen starter. Er vandet under badetemperaturen, tænder varmen, og temperaturen holdes uanset pris, så længe
+   knappen er tændt.
 3. Læg låget på bagefter. Knappen slår selv fra, men du kan også trykke den fra.
 
-Knappen slår selv fra efter badets længde (normalt 3 timer), eller tidligere når temperaturen tyder på,
+Knappen slår selv fra efter 4 timer (eller badets længde, hvis den er længere), eller tidligere når temperaturen tyder på,
 at låget er på igen. Det sidste er et skøn og kan tage fejl.
 
 **Bad senere:** tryk **Vi vil bade**, og vælg dag og tid. Et koldt bad tager mange timer at varme op
@@ -124,7 +125,7 @@ under 4 timer op til 41 °C. Med 30 °C er der omkring 14 timer.
 | Smart: bund | 25–40 °C | Så koldt må badet blive i Smart |
 | Aldrig under | 5–39 °C | Nedre grænse i Planlæg tid |
 | Eco: pris | 0–10 kr./kWh | Højeste pris, Eco må varme til |
-| Badets længde | 1–12 timer | Hvor længe badet holdes varmt, og hvornår knappen slår fra |
+| Badets længde | 1–12 timer | Hvor længe et planlagt bad holdes varmt. Knappen **Jeg går i bad nu** holder mindst 4 timer |
 | Faste badedage | mandag–søndag | Dag og klokkeslæt, hvor vandet skal være varmt |
 | Et ekstra bad | dag og tid | Ét bad uden for ugeplanen |
 | Prøvekørsel | til/fra | Viser, hvad den ville gøre. Rører ingen relæer og giver **ingen frostsikring** |

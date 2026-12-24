@@ -3,7 +3,7 @@
 # Udviklingsplan
 
 Her kan du se, hvad integrationen kan i dag, hvad den ikke kan endnu, og hvad der er idéer til.
-Planen passer til version 0.27.0. Rækkefølgen kan ændre sig, og der er ingen datoer.
+Planen passer til version 0.28.0. Rækkefølgen kan ændre sig, og der er ingen datoer.
 
 Mangler du noget, eller vil du hjælpe? [Opret en sag](https://github.com/OlNissen/ha-vildmarksbad/issues).
 
