@@ -11,7 +11,8 @@ og det elektriske varmelegeme i et vildmarksbad. Du vælger, hvornår badet skal
 regner ud, hvor længe der skal varmes, og lægger varmen i de billigste kvarterer inden da.
 
 > **In English:** Home Assistant integration that heats an electric hot tub when power is cheapest.
-> The integration is available in English, Danish, German, Swedish and Norwegian; the dashboard is in Danish.
+> The integration is available in English, Danish, German, Swedish and Norwegian; the built-in dashboard is in
+> Danish and English.
 > Start with the [English manual](docs/manual_en.md).
 
 ## Det kan den
@@ -73,7 +74,12 @@ Vælg dine følere og relæer, og skriv vandmængden og varmelegemets effekt. Re
 Integrationen starter i **Prøvekørsel**: den viser, hvad den ville gøre, men rører ingen relæer.
 Den frostsikrer heller ikke badet endnu.
 
-### 3. Lav dashboardet
+### 3. Åbn dashboardet
+
+Dashboardet **Advanced** ligger nu i menuen med en fane til badet. Det er lavet af integrationen selv, så du skal
+hverken hente kort eller rette navne. Har du flere af Advanced-integrationerne, får de hver sin fane samme sted.
+
+**Vil du have flere grafer og en side til teststrimler?** Så findes der også et større dashboard på dansk, som du selv sætter op:
 
 1. Hent [apexcharts-card](https://github.com/RomRider/apexcharts-card) (grafer) og
    [button-card](https://github.com/custom-cards/button-card) (siden til vandmåling) i HACS.
@@ -91,7 +97,7 @@ Navne, der begynder med `badeplan_`, hører til integrationen og skal blive stå
 
 ### 4. Vælg, hvornår du vil bade
 
-På fanen **Indstillinger** vælger du en tilstand og eventuelt faste badedage:
+På dashboardet vælger du en tilstand og eventuelt faste badedage:
 
 | Tilstand | Vælg den, når |
 | --- | --- |
@@ -103,7 +109,7 @@ På fanen **Indstillinger** vælger du en tilstand og eventuelt faste badedage:
 
 ### 5. Slå styringen til
 
-1. Følg planen et døgn eller to på fanen **Detaljer**. Ser den rigtig ud?
+1. Følg planen et døgn eller to på dashboardet. Ser den rigtig ud?
 2. **Slå al anden styring af de samme relæer fra**, fx automationer, Node-RED og termostater.
 3. Slå **Prøvekørsel** fra, mens du er hjemme.
 4. Afprøv sikringerne: stop pumpen, mens der varmes, og genstart Home Assistant, mens der varmes.
@@ -120,7 +126,7 @@ varmen af sig selv inden for 5 minutter, hvis Home Assistant går ned. **Uden de
 | Status er **Fejl** | Find årsagen (oftest filter, hane eller pumpe), og tryk **Nulstil fejl** |
 | Status er **Shelly svarer ikke** | Tjek IP-adressen. Shelly'en skal være Plus, Pro, Gen3 eller senere og må ikke have adgangskode |
 | Ingen plan efter pris | Prissensoren skal have attributten `raw_today` |
-| Dashboardet viser "Enhed ikke fundet" | Er de tre navne i trin 3 erstattet? |
+| Det store dashboard viser "Enhed ikke fundet" | Er de tre navne i trin 3 erstattet? |
 | Et kort viser "Custom element doesn't exist" | Hent apexcharts-card og button-card, og genindlæs siden |
 
 Mere hjælp i [manualen](docs/manual.md). Finder du ikke svaret, så

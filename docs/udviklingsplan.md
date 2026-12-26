@@ -26,7 +26,7 @@ tænke over hvordan. Integrationen skal kunne bruges med forskelligt udstyr, ude
 
 ## Kendte begrænsninger
 
-- Dashboardet og beskeden om fejl findes kun på dansk. Andre beskeder er på dansk eller engelsk.
+- Det store dashboard og beskeden om fejl findes kun på dansk. Andre beskeder er på dansk eller engelsk.
 - Priser vises i danske kroner.
 - Automatisk sluk, når Home Assistant går ned, virker kun med Shelly Plus, Pro, Gen3 eller senere uden adgangskode.
 - Om låget er lagt på eller glemt, er et skøn ud fra temperaturen.

@@ -39,7 +39,7 @@ er billigst. Er du ny, så begynd med [Installation](#1-installation). Skal du b
 2. Genstart, og tilføj **Advanced Hot Tub** under **Indstillinger → Enheder og tjenester**.
 3. Udfyld felterne nedenfor.
 4. Sæt i relæet varmeudgangen til at være **slukket**, når strømmen kommer igen.
-5. Opret et dashboard med adressen `badeplan-dashboard`, og indsæt `dashboard/badeplan.yaml` i den rå
+5. Dashboardet **Advanced** kommer af sig selv i menuen. Vil du også have det store dashboard, så opret et med adressen `badeplan-dashboard`, og indsæt `dashboard/badeplan.yaml` i den rå
    konfigurationseditor. Erstat `sensor.vildmarksbad_temperatur`, `switch.vildmarksbad_varme` og
    `sensor.elpris` med dine egne. Har dashboardet en anden adresse, så ret også
    `/badeplan-dashboard/maal` i filen.

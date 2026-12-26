@@ -6,7 +6,8 @@
 
 Advanced Hot Tub controls the pump and heater of a hot tub with an electric heater and
 puts the heating where electricity is cheapest. This manual matches version 0.28.0. The integration is
-available in Danish, English, German, Swedish and Norwegian; the supplied dashboard is in Danish.
+available in Danish, English, German, Swedish and Norwegian; the built-in dashboard (**Advanced** in the
+sidebar) is in Danish and English. The larger YAML dashboard is in Danish only.
 
 ## 1. Installation
 
@@ -32,7 +33,7 @@ available in Danish, English, German, Swedish and Norwegian; the supplied dashbo
    later, also enter its IP address and heater output (the first output is 0; the Shelly must not have a
    password). Without this, the heater can stay on if Home Assistant stops.
 4. In the relay, set the heater output to **off** after power loss.
-5. Create a dashboard with the URL `badeplan-dashboard` and paste `dashboard/badeplan.yaml` into the raw
+5. The **Advanced** dashboard appears in the sidebar by itself. For the larger one, create a dashboard with the URL `badeplan-dashboard` and paste `dashboard/badeplan.yaml` into the raw
    configuration editor. It needs `apexcharts-card` and `button-card`. Replace
    `sensor.vildmarksbad_temperatur` (water temperature), `switch.vildmarksbad_varme` (heater relay) and
    `sensor.elpris` (price) with your own entities.
