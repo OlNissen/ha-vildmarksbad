@@ -85,8 +85,9 @@ class AdvancedDashboardStrategy extends HTMLElement {
     };
     add("hus", t.house, "mdi:home", [...house, ...(extra.house || [])]);
     add("rum", t.rooms, "mdi:floor-plan", [...rooms, ...(extra.rooms || [])]);
-    add("varme", t.heating, "mdi:radiator", [
-      ...this._heating(hass, t, all.filter((e) => e.platform === "advanced_floor_heating")), ...(extra.heating || [])]);
+    // Rummenes termostater fylder mest, så de ekstra kort står før dem
+    const heating = this._heating(hass, t, all.filter((e) => e.platform === "advanced_floor_heating"));
+    add("varme", t.heating, "mdi:radiator", [...heating.overview, ...(extra.heating || []), ...heating.rooms]);
     add("personer", t.persons, "mdi:account-group", [...persons, ...(extra.persons || [])]);
     const tubs = [...new Set(of("vildmarksbad", "status").map((e) => e.device_id))];
     tubs.forEach((device, i) => {
@@ -185,12 +186,11 @@ class AdvancedDashboardStrategy extends HTMLElement {
       cards.push({ type: "entities", title: `${t.pump}: ${name}`, show_header_toggle: false,
         entities: ids.map((entity) => ({ entity, ...this._short(hass, entity) })) });
     }
-    for (const { name, climate } of rooms) {
+    return { overview: cards, rooms: rooms.map(({ name, climate }) => {
       const valve = hass.states[climate]?.attributes.heater_switch;
-      cards.push({ type: "custom:advanced-floor-heating-card", entity: climate, name, show_name: true,
-        ...(typeof valve === "string" ? { switch_entity: valve } : {}) });
-    }
-    return cards;
+      return { type: "custom:advanced-floor-heating-card", entity: climate, name, show_name: true,
+        ...(typeof valve === "string" ? { switch_entity: valve } : {}) };
+    }) };
   }
 
   static _heatRooms(rooms) {
