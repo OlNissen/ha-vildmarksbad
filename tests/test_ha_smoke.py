@@ -85,7 +85,7 @@ def _install_stubs():
     )
     _stub("homeassistant.components")
     _stub("homeassistant.components.persistent_notification")
-    for name in ("frontend", "http", "lovelace", "lovelace.const"):
+    for name in ("frontend", "http", "lovelace", "lovelace.const", "lovelace.resources"):
         _stub(f"homeassistant.components.{name}")
     _stub("homeassistant.components.lovelace.dashboard", LovelaceStorage=object)
     _stub("homeassistant.helpers.config_validation")

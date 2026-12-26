@@ -39,4 +39,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    async_hide_dashboard(hass, entry.entry_id)
+    await async_hide_dashboard(hass, entry.entry_id)
