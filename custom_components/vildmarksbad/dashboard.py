@@ -17,8 +17,10 @@ from homeassistant.components.lovelace.dashboard import LovelaceStorage
 from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.core import HomeAssistant, callback
 
-DASHBOARD_VERSION = 1
-DOMAINS = ("advanced_house_control", "advanced_room_control", "advanced_person", "vildmarksbad")
+DASHBOARD_VERSION = 2
+DOMAINS = (
+    "advanced_house_control", "advanced_room_control", "advanced_floor_heating", "advanced_person", "vildmarksbad",
+)
 URL_PATH = "advanced-dashboard"
 TITLE = "Advanced"
 ICON = "mdi:home-automation"

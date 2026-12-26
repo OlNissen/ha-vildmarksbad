@@ -8,7 +8,7 @@
  *     persons:            # flere felter til personkortet, fx calendars; "entity" er personens status
  *       - entity: sensor.anna_status
  *         calendars: [{ entity: calendar.anna }]
- *     extra_cards:        # ekstra kort på en fane: house, rooms, persons eller hot_tub
+ *     extra_cards:        # ekstra kort på en fane: house, rooms, heating, persons eller hot_tub
  *       house: []
  *     extra_views: []     # hele faner
  *
@@ -31,6 +31,9 @@ const ADV_TEXT = {
     none: "## ⚪ Vandet er ikke målt\nMål vandet, før I går i.", old: "## 🟡 Mål vandet\nDet er over en uge siden sidst.",
     change: "## 🟡 Vandet skal skiftes", adjust: "## 🟡 pH eller alkalinitet skal justeres", fine: "## 🟢 Vandet er fint",
     measured: "Målt", chlorine: "klor",
+    heating: "Varme", heatAlarm: "Problem i gulvvarmen", mode: "Husets tilstand", overview: "Overblik", pump: "Pumpe",
+    room: "Rum", floor: "Gulv", valve: "Ventil", open: "åben", closed: "lukket", off: "fra", missing: "mangler",
+    heatNote: "Målt/ønsket i °C · % er, hvor meget varme rummet beder om · 🪟 vindue åbent · ⚠️ problem",
   },
   en: {
     house: "House", rooms: "Rooms", persons: "People", tub: "Hot tub",
@@ -48,6 +51,9 @@ const ADV_TEXT = {
     none: "## ⚪ The water has not been tested\nTest it before you get in.", old: "## 🟡 Test the water\nThe last test is over a week old.",
     change: "## 🟡 The water needs changing", adjust: "## 🟡 pH or alkalinity needs adjusting", fine: "## 🟢 The water is fine",
     measured: "Tested", chlorine: "chlorine",
+    heating: "Heating", heatAlarm: "Floor heating problem", mode: "House mode", overview: "Overview", pump: "Pump",
+    room: "Room", floor: "Floor", valve: "Valve", open: "open", closed: "closed", off: "off", missing: "missing",
+    heatNote: "Measured/target in °C · % is how much heat the room asks for · 🪟 window open · ⚠️ problem",
   },
 };
 const ADV_DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "loerdag", "soendag"];
@@ -79,6 +85,8 @@ class AdvancedDashboardStrategy extends HTMLElement {
     };
     add("hus", t.house, "mdi:home", [...house, ...(extra.house || [])]);
     add("rum", t.rooms, "mdi:floor-plan", [...rooms, ...(extra.rooms || [])]);
+    add("varme", t.heating, "mdi:radiator", [
+      ...this._heating(hass, t, all.filter((e) => e.platform === "advanced_floor_heating")), ...(extra.heating || [])]);
     add("personer", t.persons, "mdi:account-group", [...persons, ...(extra.persons || [])]);
     const tubs = [...new Set(of("vildmarksbad", "status").map((e) => e.device_id))];
     tubs.forEach((device, i) => {
@@ -96,6 +104,14 @@ class AdvancedDashboardStrategy extends HTMLElement {
     const entry = hass.entities[id];
     const device = entry && hass.devices[entry.device_id];
     return (s && s.attributes[attribute]) || (device && (device.name_by_user || device.name)) || id;
+  }
+
+  // "Advanced Hot Tub Næste bad" bliver til "Næste bad", så navnet kan være på en smal flise
+  static _short(hass, id) {
+    const s = hass.states[id];
+    const device = `${this._name(hass, id)} `;
+    const name = (s && s.attributes.friendly_name) || "";
+    return name.startsWith(device) ? { name: name.slice(device.length) } : {};
   }
 
   // Personens telefon findes gennem de trackere, der er valgt på personen i Home Assistant
@@ -136,6 +152,76 @@ class AdvancedDashboardStrategy extends HTMLElement {
     });
   }
 
+  // Enhederne kendes på deres entiteter: et rum har en termostat, masteren en vælger, og resten er pumpegrupper
+  static _heating(hass, t, entities) {
+    const devices = new Map();
+    for (const e of entities) devices.set(e.device_id, [...(devices.get(e.device_id) || []), e.entity_id]);
+    const domain = (id) => id.split(".")[0];
+    const order = ["select", "sensor", "binary_sensor", "number", "datetime", "switch"];
+    const list = (ids) => ids.filter((id) => order.includes(domain(id)))
+      .sort((a, b) => order.indexOf(domain(a)) - order.indexOf(domain(b)));
+    const rooms = [], masters = [], pumps = [];
+    for (const ids of devices.values()) {
+      const climate = ids.find((id) => domain(id) === "climate");
+      const name = this._name(hass, climate || ids[0]);
+      if (climate) rooms.push({ name, climate, alarm: ids.find((id) => domain(id) === "binary_sensor") });
+      else (ids.some((id) => domain(id) === "select") ? masters : pumps).push({ name, ids: list(ids) });
+    }
+    const byName = (a, b) => a.name.localeCompare(b.name, hass.language, { numeric: true });
+    [rooms, masters, pumps].forEach((found) => found.sort(byName));
+
+    const alarms = rooms.filter((r) => r.alarm);
+    const cards = [];
+    if (alarms.length) cards.push({ type: "conditional",
+      conditions: [{ condition: "or", conditions: alarms.map((r) => ({ condition: "state", entity: r.alarm, state: "on" })) }],
+      card: { type: "markdown", content: this._heatAlarms(t, alarms) } });
+    for (const { name, ids } of masters) {
+      cards.push({ type: "entities", title: name, show_header_toggle: false, entities: ids.map((entity) => ({
+        entity, ...(domain(entity) === "select" && hass.states[entity]?.attributes.friendly_name === name
+          ? { name: t.mode } : this._short(hass, entity)) })) });
+    }
+    if (rooms.length) cards.push({ type: "markdown", title: t.overview, content: this._heatTable(t, rooms) });
+    for (const { name, ids } of pumps) {
+      cards.push({ type: "entities", title: `${t.pump}: ${name}`, show_header_toggle: false,
+        entities: ids.map((entity) => ({ entity, ...this._short(hass, entity) })) });
+    }
+    for (const { name, climate } of rooms) {
+      const valve = hass.states[climate]?.attributes.heater_switch;
+      cards.push({ type: "custom:advanced-floor-heating-card", entity: climate, name, show_name: true,
+        ...(typeof valve === "string" ? { switch_entity: valve } : {}) });
+    }
+    return cards;
+  }
+
+  static _heatRooms(rooms) {
+    return `{% set rooms = ${JSON.stringify(rooms.map((r) => [r.name.replace(/[|{}<>]/g, " "), r.climate]))} %}`;
+  }
+
+  static _heatAlarms(t, rooms) {
+    return `${this._heatRooms(rooms)}<ha-alert alert-type="error" title="${t.heatAlarm}">
+{% for name, c in rooms if state_attr(c, 'alarm') %}<b>{{ name }}:</b> {{ (state_attr(c, 'alarms') or []) | join(', ') }}<br>{% endfor %}
+</ha-alert>`;
+  }
+
+  static _heatTable(t, rooms) {
+    return `${this._heatRooms(rooms)}
+{% macro tal(v) %}{{ '%g' | format(v | float | round(1)) if v is number else '–' }}{% endmacro %}
+| | ${t.room} | ${t.floor} | % | ${t.valve} |
+|:--|:-:|:-:|--:|:-:|
+{% for name, c in rooms -%}
+{%- set a = states[c].attributes if states[c] else {} -%}
+{%- set gulv = a.get('floor_sensor') and states(a.floor_sensor) in ['unavailable', 'unknown'] -%}
+{%- set ventil = states(a.heater_switch) if a.get('heater_switch') is string else '' -%}
+| {{ '⚠️ ' if a.get('alarm') or a.get('room_sensor_problem') or gulv }}{{ name }}{{ ' 🪟' if a.get('window_open') }} \
+| {% if a.get('room_sensor') %}{{ tal(a.get('room_temperature')) }}/{{ tal(a.get('room_target_temperature')) }}{% else %}–{% endif %} \
+| {% if gulv %}${t.missing}{% elif a.get('floor_sensor') %}{{ tal(a.get('floor_temperature')) }}/{{ tal(a.get('floor_target_temperature')) }}{% else %}–{% endif %} \
+| {{ '${t.off}' if is_state(c, 'off') else (a.get('control_output') or 0) | round(0) | int }} \
+| {{ {'on': '${t.open}', 'off': '${t.closed}'}.get(ventil, '–') }} |
+{% endfor %}
+
+<sub>${t.heatNote}</sub>`;
+  }
+
   static _tub(hass, t, entities) {
     const ids = Object.fromEntries(entities.map((e) => [`${e.entity_id.split(".")[0]}.${e.translation_key}`, e.entity_id]));
     const status = ids["sensor.status"];
@@ -143,13 +229,7 @@ class AdvancedDashboardStrategy extends HTMLElement {
     const full = { grid_options: { columns: "full" } };
     const when = (key, condition) => ({ visibility: [{ entity: ids[key], ...condition }] });
     const is = (key, state) => when(key, { condition: "state", state });
-    // "Advanced Hot Tub Næste bad" bliver til "Næste bad", så navnet kan være på en smal flise
-    const short = (id) => {
-      const s = hass.states[id];
-      const device = `${this._name(hass, id)} `;
-      const name = (s && s.attributes.friendly_name) || "";
-      return name.startsWith(device) ? { name: name.slice(device.length) } : {};
-    };
+    const short = (id) => this._short(hass, id);
     const tile = (key, options = {}) => (ids[key] ? [{ type: "tile", entity: ids[key], ...short(ids[key]), ...options }] : []);
     const note = (key, content, visible) => (ids[key] ? [{ type: "markdown", content, ...full, ...visible }] : []);
     const rows = (keys) => keys.filter((k) => ids[k]).map((k) => ({
