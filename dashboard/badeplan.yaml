@@ -2586,7 +2586,8 @@ views:
       data_generator: |
         const ud = [[Date.now(), 0]];
         for (const p of entity.attributes.plan || []) {
-          const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+          const til = new Date(p.slut).getTime(), fra = Math.max(Date.now(), new Date(p.start).getTime());
+          if (til <= fra) continue;
           ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
         }
         ud.push([Date.now() + 48 * 3600000, 0]);
@@ -2695,7 +2696,8 @@ views:
       data_generator: |
         const ud = [[Date.now(), 0]];
         for (const p of entity.attributes.plan || []) {
-          const fra = new Date(p.start).getTime(), til = new Date(p.slut).getTime();
+          const til = new Date(p.slut).getTime(), fra = Math.max(Date.now(), new Date(p.start).getTime());
+          if (til <= fra) continue;
           ud.push([fra, 0], [fra, 1], [til, 1], [til, 0]);
         }
         ud.push([Date.now() + 7 * 86400000, 0]);
