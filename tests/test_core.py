@@ -409,16 +409,26 @@ class ThermalTest(unittest.TestCase):
         self.assertLess(model.last_ratio, 1.3)
         normal = model.loss
         temp = 38.0
-        for window in (1, 2):  # laaget af: to vinduer laeres der ikke af
+        for window in (1, 2):  # noget hurtigere: to vinduer laeres der ikke af
             t += timedelta(hours=6)
-            temp -= 5.0
+            temp -= 3.5
             model.observe(t, temp, 0.0, False)
             self.assertGreater(model.last_ratio, 1.6)
             self.assertEqual(model.loss, normal, window)
         t += timedelta(hours=6)
-        temp -= 5.0
+        temp -= 3.5
         model.observe(t, temp, 0.0, False)  # det tredje: det er nu det nye normale
         self.assertGreater(model.loss, normal)
+
+    def test_lid_off_for_days_is_never_learned(self):
+        model = ThermalModel(0.96, 0.0033)
+        t, temp = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc), 40.0
+        model.observe(t, temp, 4.0, False)
+        for _ in range(12):  # tre doegn
+            t += timedelta(hours=6)
+            temp = 4.0 + (temp - 4.0) * 0.8
+            model.observe(t, temp, 4.0, False)
+        self.assertEqual(model.loss, 0.0033)
 
     def test_learns_loss_and_rate(self):
         model = ThermalModel(1.46, 0.008)

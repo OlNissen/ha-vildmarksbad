@@ -288,7 +288,7 @@ Integrationen gemmer prognosen for hver dag og sammenligner den med de rigtige p
 
 ### Glemt låg, besked om klar og feriemode
 
-- **Glemt låg:** integrationen måler, hvor hurtigt badet køler, og sammenligner med det normale. Køler det over 1,6 gange så hurtigt, får du en besked. Sensoren "Varmetab i forhold til normalt" viser tallet i procent. Tal over 160 % kan også komme af hård blæst, så det er et tip, ikke en sikker dom. Måling, der ser ud til at stamme fra et åbent låg, bruges ikke til at lære varmetabet.
+- **Glemt låg:** integrationen måler, hvor hurtigt badet køler, og sammenligner med det normale. Køler det over 1,6 gange så hurtigt, får du en besked. Sensoren "Varmetab i forhold til normalt" viser tallet i procent. Tal over 160 % kan også komme af hård blæst, så det er et tip, ikke en sikker dom. Køler badet over 3 gange så hurtigt som normalt, bruges målingen aldrig til at lære varmetabet, uanset hvor længe låget er af.
 - **Besked når badet er klar:** inden for 3 timer før et planlagt bad får du en besked, når vandet har nået badetemperaturen. En time før får du i stedet besked, hvis badet ikke når den til tiden, med det tidspunkt, det tidligst er klar. Kan slås fra med "Besked når badet er klar".
 - **Feriemode:** slå "Feriemode" til og vælg "Ferie fra" og "Hjemme igen" (den første dag, I er hjemme). I perioden springes ugeplanens og det ekstra bad over, og badet holdes frostfrit. Planen starter selv opvarmningen i tide til første bad efter ferien, så det varer cirka halvanden dag at varme op fra frostgrader. Er "Hjemme igen" tom, varer ferien, til du slår den fra.
 

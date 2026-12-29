@@ -373,7 +373,7 @@ class SmokeTest(unittest.TestCase):
         self.co._store.saved = {"loss": 0.005, "heat_rate": 0.9, "specs": [1000, 1700]}
         asyncio.run(self.co.async_setup())
         self.assertEqual((self.co.model.loss, self.co.model.heat_rate), (default, 0.9))
-        self.co._store.saved = {"loss": 0.005, "model": 2}
+        self.co._store.saved = {"loss": 0.005, "model": 3}
         asyncio.run(self.co.async_setup())
         self.assertEqual(self.co.model.loss, 0.005)
 

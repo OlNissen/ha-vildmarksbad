@@ -10,7 +10,8 @@ WEIGHT = 0.3  # ny maalings vaegt
 DEFAULT_UA = 6.2
 LID_RATIO = 1.6  # saa meget hurtigere afkoling end normalt tyder paa et laag, der er af
 LID_SKIP = 2  # vinduer i traek, der ikke laeres af; derefter er det nye normalen
-MODEL_VERSION = 2  # haev, naar et gemt varmetab skal kasseres
+LID_SURE = 3.0  # saa hurtigt koeler intet bad med laag paa: det laeres der aldrig af
+MODEL_VERSION = 3  # haev, naar et gemt varmetab skal kasseres
 
 
 def _blend(old: float, new: float, limits: tuple[float, float]) -> float:
@@ -63,6 +64,8 @@ class ThermalModel:
             return False
         measured = (start_temp - temp) / hours / above
         self.last_ratio = measured / self.loss
+        if self.last_ratio >= LID_SURE:
+            return True  # laaget er af, uanset hvor laenge det varer
         if self.last_ratio > LID_RATIO and self._high < LID_SKIP:
             self._high += 1  # formentlig laaget af: det maa ikke blive det nye normale
             return True
